@@ -3,9 +3,10 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
-import { Candidate } from "@/types";
+import { Candidate, DisputeItem } from "@/types";
 import { exportTransactionsCsv, openPrintableVatInvoice } from "@/lib/invoice";
 import CandidateProfileModal from "@/components/employer/CandidateProfileModal";
+import ScheduleInterviewModal from "@/components/employer/ScheduleInterviewModal";
 import {
   ShieldCheck,
   Building2,
@@ -90,6 +91,7 @@ export default function AdminDashboardView() {
   const [activeCategory, setActiveCategory] = useState<AdminCategory>("moderation");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedTalentCandidate, setSelectedTalentCandidate] = useState<Candidate | null>(null);
+  const [scheduleTalentCandidate, setScheduleTalentCandidate] = useState<Candidate | null>(null);
 
   const [searchFilter, setSearchFilter] = useState("");
 
@@ -165,6 +167,19 @@ export default function AdminDashboardView() {
                 verified: u.verified,
               }))
             );
+          }
+        } catch {
+          // Keep loaded state when offline
+        }
+      })();
+    }
+    if (adminTab === "disputes") {
+      void (async () => {
+        try {
+          const res = await fetch("/api/admin/disputes", { credentials: "include" });
+          const data = (await res.json()) as { ok?: boolean; disputes?: DisputeItem[] };
+          if (res.ok && data?.ok && Array.isArray(data.disputes) && data.disputes.length > 0) {
+            setDisputes(data.disputes);
           }
         } catch {
           // Keep loaded state when offline
@@ -335,11 +350,52 @@ export default function AdminDashboardView() {
     }
   };
 
-  const handleResolveDispute = (dispId: string, action: "dismiss" | "suspend") => {
-    setDisputes((prev) =>
-      prev.map((d) => (d.id === dispId ? { ...d, status: action === "suspend" ? "Sanction Applied" : "Dismissed" } : d))
-    );
-    showToast(action === "suspend" ? "Employer sanctioned and warning issued!" : "Dispute dismissed as benign.", "info");
+  const handleResolveDispute = async (dispId: string, action: "dismiss" | "suspend") => {
+    try {
+      const res = await fetch(`/api/admin/disputes/${encodeURIComponent(dispId)}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; dispute?: DisputeItem; error?: string } | null;
+      if (!res.ok || !data?.ok || !data.dispute) {
+        showToast(data?.error || "Could not update dispute status.", "error");
+        return;
+      }
+      setDisputes((prev) => prev.map((d) => (d.id === dispId ? data.dispute! : d)));
+      showToast(action === "suspend" ? "Employer sanctioned and warning issued!" : "Dispute dismissed as benign.", "info");
+    } catch {
+      showToast("Network error updating dispute.", "error");
+    }
+  };
+
+  const handleAdminResetPassword = async (userId: string, email: string) => {
+    try {
+      const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}/reset-password`, {
+        method: "POST",
+        credentials: "include",
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        channel?: string;
+        identifier?: string;
+        devCode?: string;
+        error?: string;
+      } | null;
+      if (!res.ok || !data?.ok) {
+        showToast(data?.error || "Could not dispatch password reset code.", "error");
+        return;
+      }
+      showToast(
+        data.devCode
+          ? `Reset OTP generated for ${data.identifier || email}: ${data.devCode}`
+          : `Password reset OTP dispatched via ${data.channel || "SMS/email"} to ${data.identifier || email}!`,
+        "success"
+      );
+    } catch {
+      showToast("Network error dispatching password reset.", "error");
+    }
   };
 
   const handleManualTelegramBroadcast = async () => {
@@ -983,7 +1039,7 @@ export default function AdminDashboardView() {
                           {usr.status === "Active" ? t(lang, "suspendAccount") : t(lang, "reinstateUser")}
                         </button>
                         <button
-                          onClick={() => showToast(`Password reset link dispatched to ${usr.email}`)}
+                          onClick={() => handleAdminResetPassword(usr.id, usr.email)}
                           className="px-2 py-1 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs hover:bg-slate-100 cursor-pointer"
                         >
                           Reset Pass
@@ -1194,8 +1250,15 @@ export default function AdminDashboardView() {
           onClose={() => setSelectedTalentCandidate(null)}
           onScheduleInterview={(cand) => {
             setSelectedTalentCandidate(null);
-            showToast(`Direct interview invite sent to ${cand.name}!`, "success");
+            setScheduleTalentCandidate(cand);
           }}
+        />
+      )}
+
+      {scheduleTalentCandidate && (
+        <ScheduleInterviewModal
+          candidate={scheduleTalentCandidate}
+          onClose={() => setScheduleTalentCandidate(null)}
         />
       )}
     </div>

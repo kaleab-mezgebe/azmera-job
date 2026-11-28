@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import { Conversation, MessageItem } from "@/types";
+import ScheduleInterviewModal from "@/components/employer/ScheduleInterviewModal";
 import {
   MessageSquare,
   Search,
@@ -22,7 +23,7 @@ import {
 } from "lucide-react";
 
 export default function MessagesView() {
-  const { role, currentUser, seeker, company, showToast, setTab, lang } = useApp();
+  const { role, currentUser, seeker, company, candidates, showToast, setTab, lang } = useApp();
 
   // Initial mock conversations
   const [conversations, setConversations] = useState<Conversation[]>([
@@ -143,6 +144,9 @@ export default function MessagesView() {
   const [mobileShowThread, setMobileShowThread] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [inputMessage, setInputMessage] = useState("");
+  const [uploadingAttachment, setUploadingAttachment] = useState(false);
+  const [isScheduleOpen, setIsScheduleOpen] = useState(false);
+  const attachmentInputRef = useRef<HTMLInputElement | null>(null);
 
   const activeConv = conversations.find((c) => c.id === activeConvId) || conversations[0];
 
@@ -170,15 +174,15 @@ export default function MessagesView() {
       c.lastMessage.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleSendMessage = () => {
-    if (!inputMessage.trim()) return;
+  const sendMessageContent = (content: string) => {
+    if (!content.trim() || !activeConv) return;
 
     const newMsg: MessageItem = {
       id: `m-${Date.now()}`,
-      senderId: role === "employer" ? "user-emp-skylight" : "cand-1",
+      senderId: currentUser?.id || (role === "employer" ? "user-emp-skylight" : "cand-1"),
       senderName: currentUser?.name || (role === "employer" ? company.name : seeker.name),
       senderRole: role === "employer" ? "employer" : "seeker",
-      content: inputMessage.trim(),
+      content: content.trim(),
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       read: true,
     };
@@ -196,7 +200,6 @@ export default function MessagesView() {
     });
 
     setConversations(updatedConvs);
-    setInputMessage("");
     const base = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_PATH || "";
     void fetch(`${base}/api/messages`, {
       method: "POST",
@@ -204,40 +207,56 @@ export default function MessagesView() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ conversationId: activeConv.id, message: newMsg }),
     }).catch(() => {});
+  };
 
-    // Simulated auto-reply after 1.5 seconds persisted to SQLite
-    setTimeout(() => {
-      const replyMsg: MessageItem = {
-        id: `m-reply-${Date.now()}`,
-        senderId: activeConv.participantId,
-        senderName: activeConv.participantName,
-        senderRole: activeConv.participantRole,
-        content: `Got it! Thank you for the update. We are reviewing this through the Azmera Recruitment System and will coordinate next steps shortly.`,
-        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        read: true,
-      };
+  const handleSendMessage = () => {
+    if (!inputMessage.trim()) return;
+    sendMessageContent(inputMessage);
+    setInputMessage("");
+  };
 
-      setConversations((prev) =>
-        prev.map((c) => {
-          if (c.id === activeConv.id) {
-            return {
-              ...c,
-              lastMessage: replyMsg.content,
-              lastMessageTime: "Just now",
-              messages: [...c.messages, replyMsg],
-            };
-          }
-          return c;
-        })
-      );
-      void fetch(`${base}/api/messages`, {
+  const handleAttachmentSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("Attachment must be 5 MB or smaller.", "error");
+      return;
+    }
+    setUploadingAttachment(true);
+    try {
+      const dataBase64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+        reader.onerror = () => reject(new Error("Read failed"));
+        reader.readAsDataURL(file);
+      });
+      const res = await fetch("/api/uploads", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ conversationId: activeConv.id, message: replyMsg }),
-      }).catch(() => {});
-      showToast(`New message from ${activeConv.participantName}`, "info");
-    }, 1500);
+        body: JSON.stringify({
+          filename: file.name,
+          mimeType: file.type || "application/pdf",
+          dataBase64,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        file?: { originalName: string; url: string; sizeLabel: string };
+      } | null;
+      if (!res.ok || !data?.ok || !data.file) {
+        showToast(data?.error || "Attachment upload failed.", "error");
+        return;
+      }
+      sendMessageContent(`Attachment: ${data.file.originalName} (${data.file.sizeLabel}) — ${data.file.url}`);
+      showToast(`Sent attachment "${data.file.originalName}"!`, "success");
+    } catch {
+      showToast("Error uploading attachment.", "error");
+    } finally {
+      setUploadingAttachment(false);
+    }
   };
 
   return (
@@ -398,13 +417,16 @@ export default function MessagesView() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => {
-                  showToast("Scheduling interview with " + activeConv.participantName);
-                  setTab("interviews");
+                  if (role === "employer") {
+                    setIsScheduleOpen(true);
+                  } else {
+                    setTab("applications");
+                  }
                 }}
                 className="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-[#F59E0B] hover:bg-amber-100 text-xs font-bold border border-amber-200 dark:border-amber-900 flex items-center gap-1.5 cursor-pointer"
               >
                 <CalendarCheck className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Schedule Interview</span>
+                <span className="hidden sm:inline">{role === "employer" ? "Schedule Interview" : "My Interviews"}</span>
               </button>
             </div>
           </div>
@@ -455,10 +477,19 @@ export default function MessagesView() {
 
           {/* Message Input Bar */}
           <div className="p-3.5 bg-white dark:bg-[#101E33] border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
+            <input
+              ref={attachmentInputRef}
+              type="file"
+              accept=".pdf,image/png,image/jpeg,image/webp,.docx"
+              className="hidden"
+              onChange={handleAttachmentSelect}
+            />
             <button
-              onClick={() => showToast("Attachment upload (PDF CV, Portfolio) enabled", "info")}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              title="Attach Document"
+              type="button"
+              disabled={uploadingAttachment}
+              onClick={() => attachmentInputRef.current?.click()}
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
+              title="Attach Document (PDF, Image, DOCX)"
             >
               <Paperclip className="w-4 h-4" />
             </button>
@@ -488,6 +519,13 @@ export default function MessagesView() {
           </div>
         </div>
       </div>
+
+      {isScheduleOpen && role === "employer" && (
+        <ScheduleInterviewModal
+          candidate={candidates.find((c) => c.id === activeConv?.participantId) || candidates[0]}
+          onClose={() => setIsScheduleOpen(false)}
+        />
+      )}
     </div>
   );
 }

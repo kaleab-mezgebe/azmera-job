@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 
 export default function ManageJobsView() {
-  const { jobs, company, closeJob, setTab, selectJob, setEditingJob, postNewJob, showToast, lang } = useApp();
+  const { jobs, company, updateJob, closeJob, deleteJob, setTab, selectJob, setEditingJob, postNewJob, showToast, lang } = useApp();
   const [filter, setFilter] = useState<"All" | "Active" | "Draft" | "Paused" | "Closed">("All");
 
   // Analytics modal state
@@ -39,15 +39,9 @@ export default function ManageJobsView() {
   const [extendJob, setExtendJob] = useState<Job | null>(null);
   const [extendDays, setExtendDays] = useState<number>(14);
 
-  // Local status overrides for pause/resume simulation
-  const [pausedJobIds, setPausedJobIds] = useState<Set<string>>(new Set());
-
   const companyJobs = jobs.filter((j) => j.companyId === company.id);
 
-  const getEffectiveStatus = (job: Job) => {
-    if (pausedJobIds.has(job.id)) return "Paused";
-    return job.status;
-  };
+  const getEffectiveStatus = (job: Job) => job.status;
 
   const filteredJobs = companyJobs.filter((j) => {
     const st = getEffectiveStatus(j);
@@ -85,23 +79,27 @@ export default function ManageJobsView() {
   };
 
   const handleTogglePause = (jobId: string, currentStatus: string) => {
-    setPausedJobIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(jobId)) {
-        next.delete(jobId);
-        showToast("Recruitment resumed. Vacancy is now Active and receiving candidates.", "success");
-      } else {
-        next.add(jobId);
-        showToast("Recruitment paused. Candidates cannot apply until resumed.", "info");
-      }
-      return next;
-    });
+    const nextStatus = currentStatus === "Paused" ? "Active" : "Paused";
+    updateJob(jobId, { status: nextStatus });
+    if (nextStatus === "Active") {
+      showToast("Recruitment resumed. Vacancy is now Active and receiving candidates.", "success");
+    } else {
+      showToast("Recruitment paused. Candidates cannot apply until resumed.", "info");
+    }
   };
 
   const handleConfirmExtendDeadline = () => {
     if (!extendJob) return;
+    const baseDate = Date.parse(extendJob.deadline);
+    const targetMs = (Number.isNaN(baseDate) ? Date.now() : baseDate) + extendDays * 86400000;
+    const nextDeadline = new Date(targetMs).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    updateJob(extendJob.id, { deadline: nextDeadline, status: "Active" });
     showToast(
-      `Deadline for "${extendJob.title}" extended by +${extendDays} days! Notification sent to candidates.`,
+      `Deadline for "${extendJob.title}" extended to ${nextDeadline} (+${extendDays} days)!`,
       "success"
     );
     setExtendJob(null);
@@ -323,6 +321,19 @@ export default function ManageJobsView() {
                             }`}
                           >
                             {job.status === "Active" ? "Close" : "Reopen"}
+                          </button>
+
+                          {/* Delete Vacancy */}
+                          <button
+                            onClick={() => {
+                              if (window.confirm(`Delete vacancy "${job.title}" permanently?`)) {
+                                deleteJob(job.id);
+                              }
+                            }}
+                            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-950/40 text-red-500 cursor-pointer"
+                            title="Delete Vacancy"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </td>

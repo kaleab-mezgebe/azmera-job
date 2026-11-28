@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t, tJobType, tWorkplaceType } from "@/lib/i18n";
+import { downloadDocumentOrSummary } from "@/lib/invoice";
 import {
   MapPin,
   Briefcase,
@@ -451,7 +452,27 @@ export default function JobDetailsView() {
                     </div>
 
                     <button
-                      onClick={() => showToast(`Downloading ${file.name}...`)}
+                      onClick={() => {
+                        const summary = [
+                          `AZMERA JOBS — OFFICIAL VACANCY CIRCULAR`,
+                          `Document: ${file.name}`,
+                          `Position: ${selectedJob.title}`,
+                          `Organization: ${selectedJob.companyName}`,
+                          `Location: ${selectedJob.location} (${selectedJob.workplaceType})`,
+                          `Deadline: ${selectedJob.deadline}`,
+                          ``,
+                          `DESCRIPTION`,
+                          selectedJob.description,
+                          ``,
+                          `RESPONSIBILITIES`,
+                          ...selectedJob.responsibilities.map((r) => `- ${r}`),
+                          ``,
+                          `QUALIFICATIONS`,
+                          ...selectedJob.qualifications.map((q) => `- ${q}`),
+                        ].join("\n");
+                        downloadDocumentOrSummary(file.name, summary, file.url);
+                        showToast(`Downloaded ${file.name}!`, "success");
+                      }}
                       className="px-3.5 py-2 rounded-xl bg-[#0A2540] hover:bg-[#07192C] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-transform hover:scale-105 shrink-0 ml-2 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5 text-[#F59E0B]" />

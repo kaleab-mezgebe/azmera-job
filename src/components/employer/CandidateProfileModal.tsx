@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { Candidate, Application } from "@/types";
+import { downloadDocumentOrSummary } from "@/lib/invoice";
 import {
   X,
   Mail,
@@ -167,7 +168,23 @@ export default function CandidateProfileModal({
             )}
 
             <button
-              onClick={() => showToast(`Opening ${candidate.cvFileName}...`)}
+              onClick={() => {
+                const summary = [
+                  `AZMERA JOBS — CANDIDATE PROFILE & CV`,
+                  `Name: ${candidate.name}`,
+                  `Title: ${candidate.title}`,
+                  `Location: ${candidate.location}`,
+                  `Email: ${candidate.email} | Phone: ${candidate.phone}`,
+                  `Skills: ${candidate.skills.join(", ")}`,
+                  `\nBIO\n${candidate.bio}`,
+                ].join("\n");
+                downloadDocumentOrSummary(
+                  candidate.cvFileName || `${candidate.name}_CV.pdf`,
+                  summary,
+                  application?.cvUrl || candidate.cvList?.[0]?.url
+                );
+                showToast(`Downloaded ${candidate.cvFileName}!`, "success");
+              }}
               className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl flex items-center gap-1.5 ml-auto cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />

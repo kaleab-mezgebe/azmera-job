@@ -110,7 +110,7 @@ export interface Job {
   postedDate: string;
   deadline: string;
   applicantCount: number;
-  status: "Active" | "Closed" | "Draft";
+  status: "Active" | "Paused" | "Closed" | "Draft";
   approved?: boolean;
   featured?: boolean;
   packageType?: "standard" | "featured" | "vip_broadcast";
@@ -155,7 +155,7 @@ export interface Candidate {
   };
   cvFileName: string;
   cvFileSize: string;
-  cvList?: { id: string; name: string; size: string; updatedAt: string }[];
+  cvList?: { id: string; name: string; size: string; updatedAt: string; url?: string }[];
   preferences?: {
     desiredRole: string;
     minSalary: number;
@@ -180,6 +180,7 @@ export interface Application {
   statusNotes?: string;
   coverLetter: string;
   cvFileName: string;
+  cvUrl?: string;
   interviewDate?: string;
   aiMatchScore?: number; // e.g. 94%
   rating?: number; // 1 to 5 stars
@@ -222,6 +223,26 @@ export interface Company {
   bannerUrl: string;
   kycDocumentName?: string;
   kycDocumentUrl?: string;
+  teamMembers?: {
+    id: string;
+    name: string;
+    email: string;
+    title: string;
+    role: "Company Admin" | "Recruiter" | "Interviewer";
+    avatar: string;
+    status: "Active" | "Invited";
+  }[];
+}
+
+export interface DisputeItem {
+  id: string;
+  reportedItem: string;
+  reporterName: string;
+  category: string;
+  reason: string;
+  status: "Pending Action" | "Sanction Applied" | "Dismissed";
+  severity: "High" | "Medium" | "Low";
+  timestamp: string;
 }
 
 export interface NotificationItem {

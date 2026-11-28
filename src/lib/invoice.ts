@@ -168,3 +168,27 @@ export function exportTransactionsCsv(transactions: PaymentTransaction[]): void 
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+export function downloadDocumentOrSummary(filename: string, fallbackContent: string, url?: string): void {
+  if (url && (/^https?:\/\//i.test(url) || url.startsWith("/api/"))) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return;
+  }
+  const safeName = filename.includes(".") ? filename.replace(/\.(pdf|docx)$/i, ".txt") : `${filename}.txt`;
+  const blob = new Blob([fallbackContent], { type: "text/plain;charset=utf-8" });
+  const blobUrl = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = blobUrl;
+  a.download = safeName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(blobUrl);
+}

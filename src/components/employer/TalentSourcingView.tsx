@@ -143,16 +143,34 @@ export default function TalentSourcingView() {
     }
   };
 
-  const handleSendInvitation = () => {
+  const handleSendInvitation = async () => {
     if (!inviteCandidate || !selectedJobToInvite) {
       showToast("Please choose a job opportunity to invite for.", "error");
       return;
     }
     const targetJob = jobs.find((j) => j.id === selectedJobToInvite);
-    showToast(
-      `Invitation sent to ${inviteCandidate.name} for "${targetJob?.title || "role"}"!`,
-      "success"
-    );
+    const jobTitle = targetJob?.title || "role";
+    try {
+      const res = await fetch("/api/notifications/invite", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          candidateId: inviteCandidate.id,
+          candidateName: inviteCandidate.name,
+          jobTitle,
+          message: inviteMessage,
+        }),
+      });
+      if (!res.ok) {
+        showToast("Could not persist invite — please check your employer session.", "error");
+        return;
+      }
+      showToast(`Invitation sent to ${inviteCandidate.name} for "${jobTitle}"!`, "success");
+    } catch {
+      showToast("Network error sending invitation.", "error");
+      return;
+    }
     setInviteCandidate(null);
     setSelectedJobToInvite("");
     setInviteMessage("");

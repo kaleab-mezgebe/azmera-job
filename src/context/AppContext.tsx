@@ -99,6 +99,7 @@ interface AppContextType {
   postNewJob: (job: Omit<Job, "id" | "postedDate" | "applicantCount"> & { paymentTxRef?: string }) => void;
   updateJob: (jobId: string, updates: Partial<Job>) => void;
   closeJob: (jobId: string) => void;
+  deleteJob: (jobId: string) => void;
   toggleJobApproval: (jobId: string) => void;
   // ── Applications ──
   applications: Application[];
@@ -106,10 +107,11 @@ interface AppContextType {
     jobId: string,
     coverLetter: string,
     cvFileName: string,
-    screeningAnswers?: Record<string, string>
+    screeningAnswers?: Record<string, string>,
+    cvUrl?: string
   ) => boolean;
   withdrawApplication: (appId: string) => void;
-  updateApplicationStatus: (appId: string, newStatus: ApplicationStatus, notes?: string) => void;
+  updateApplicationStatus: (appId: string, newStatus: ApplicationStatus, notes?: string, rating?: number) => void;
   hasApplied: (jobId: string) => boolean;
   // ── Candidates ──
   candidates: Candidate[];
@@ -118,7 +120,10 @@ interface AppContextType {
   // ── Interviews ──
   interviews: Interview[];
   scheduleInterview: (interview: Omit<Interview, "id">) => void;
-  respondToInterview: (interviewId: string, status: "Confirmed" | "Reschedule Requested" | "Cancelled") => void;
+  respondToInterview: (
+    interviewId: string,
+    status: "Confirmed" | "Reschedule Requested" | "Completed" | "Cancelled"
+  ) => void;
   // ── Job Alerts ──
   jobAlertPrefs: {
     enabled: boolean;
@@ -624,7 +629,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     jobId: string,
     coverLetter: string,
     cvFileName: string,
-    screeningAnswers?: Record<string, string>
+    screeningAnswers?: Record<string, string>,
+    cvUrl?: string
   ) => {
     const job = jobs.find((j) => j.id === jobId);
     if (!job) return false;
@@ -650,6 +656,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       statusNotes: "Your application was submitted and sent to HR.",
       coverLetter,
       cvFileName: cvFileName || seeker.cvFileName,
+      cvUrl,
       screeningAnswers,
     };
 
@@ -682,6 +689,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             candidateTitle: seeker.title,
             coverLetter,
             cvFileName: cvFileName || seeker.cvFileName,
+            cvUrl,
             screeningAnswers,
           }),
         }
@@ -707,18 +715,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     void apiFetch(`/api/applications/${appId}`, { method: "DELETE" });
   };
 
-  const updateApplicationStatus = (appId: string, newStatus: ApplicationStatus, notes?: string) => {
+  const updateApplicationStatus = (
+    appId: string,
+    newStatus: ApplicationStatus,
+    notes?: string,
+    rating?: number
+  ) => {
     setApplications((prev) =>
       prev.map((app) =>
         app.id === appId
-          ? { ...app, status: newStatus, statusNotes: notes || `Status updated to ${newStatus}.` }
+          ? {
+              ...app,
+              status: newStatus,
+              rating: typeof rating === "number" ? rating : app.rating,
+              statusNotes: notes || (app.status !== newStatus ? `Status updated to ${newStatus}.` : app.statusNotes),
+            }
           : app
       )
     );
-    showToast(`Status updated: ${newStatus}`);
+    if (typeof rating !== "number" || notes) {
+      showToast(`Status updated: ${newStatus}`);
+    }
     void apiFetch(`/api/applications/${appId}`, {
       method: "PATCH",
-      body: JSON.stringify({ status: newStatus, notes }),
+      body: JSON.stringify({ status: newStatus, notes, rating }),
     });
   };
 
@@ -764,6 +784,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       method: "PATCH",
       body: JSON.stringify({ status: nextStatus }),
     });
+  };
+
+  const deleteJob = (jobId: string) => {
+    setJobs((prev) => prev.filter((j) => j.id !== jobId));
+    showToast("Vacancy deleted.", "info");
+    void apiFetch(`/api/jobs/${jobId}`, { method: "DELETE" });
   };
 
   const toggleJobApproval = (jobId: string) => {
@@ -842,16 +868,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const respondToInterview = (
     interviewId: string,
-    status: "Confirmed" | "Reschedule Requested" | "Cancelled"
+    status: "Confirmed" | "Reschedule Requested" | "Completed" | "Cancelled"
   ) => {
     setInterviews((prev) => prev.map((i) => (i.id === interviewId ? { ...i, status } : i)));
     showToast(
       status === "Confirmed"
         ? "Interview attendance confirmed!"
+        : status === "Completed"
+        ? "Interview marked as completed!"
         : status === "Reschedule Requested"
         ? "Reschedule request sent to hiring team."
         : "Interview declined.",
-      status === "Confirmed" ? "success" : "info"
+      status === "Confirmed" || status === "Completed" ? "success" : "info"
     );
     void apiFetch(`/api/interviews/${interviewId}`, {
       method: "PATCH",
@@ -923,6 +951,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         postNewJob,
         updateJob,
         closeJob,
+        deleteJob,
         toggleJobApproval,
         applications,
         applyToJob,

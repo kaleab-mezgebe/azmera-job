@@ -24,38 +24,100 @@ interface ApplyJobModalProps {
 }
 
 export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
-  const { seeker, applyToJob, showToast, lang } = useApp();
+  const { seeker, setSeeker, applyToJob, showToast, lang } = useApp();
 
   const [step, setStep] = useState<1 | 2>(1);
   const [selectedCv, setSelectedCv] = useState<string>(seeker.cvFileName);
   const [customCvName, setCustomCvName] = useState<string | null>(null);
+  const [customCvUrl, setCustomCvUrl] = useState<string | undefined>(undefined);
+  const [isUploadingCv, setIsUploadingCv] = useState(false);
   const [availabilityAnswer, setAvailabilityAnswer] = useState<string>("Immediate / 2 weeks notice");
   const [coverLetter, setCoverLetter] = useState(
     `Dear ${job.companyName} Hiring Team,\n\nI am writing to express my strong interest in the ${job.title} position at your organization. With my practical background in ${job.skills.slice(0, 3).join(", ")}, I am confident I can contribute to your team's goals.\n\nThank you for considering my application.\n\nSincerely,\n${seeker.name}`
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setCustomCvName(file.name);
-      setSelectedCv(file.name);
-      showToast(`Uploaded ${file.name}`);
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("CV file must be 5 MB or smaller.", "error");
+      return;
+    }
+    setIsUploadingCv(true);
+    try {
+      const dataBase64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+        reader.onerror = () => reject(new Error("Read failed"));
+        reader.readAsDataURL(file);
+      });
+      const res = await fetch("/api/uploads", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: file.name,
+          mimeType: file.type || "application/pdf",
+          dataBase64,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        file?: { originalName?: string; sizeLabel?: string; url?: string };
+      } | null;
+      if (!res.ok || !data?.ok || !data.file) {
+        showToast(data?.error || "CV upload failed. Please sign in and retry.", "error");
+        return;
+      }
+      const uploadedName = data.file.originalName || file.name;
+      setCustomCvName(uploadedName);
+      setCustomCvUrl(data.file.url);
+      setSelectedCv(uploadedName);
+      setSeeker((prev) => ({
+        ...prev,
+        cvFileName: uploadedName,
+        cvFileSize: data.file?.sizeLabel || prev.cvFileSize,
+        cvList: [
+          {
+            id: `cv-${Date.now()}`,
+            name: uploadedName,
+            size: data.file?.sizeLabel || "PDF",
+            updatedAt: "Just now",
+            url: data.file?.url,
+          },
+          ...(prev.cvList || []),
+        ],
+      }));
+      showToast(`Uploaded ${uploadedName} securely!`);
+    } catch {
+      showToast("Error uploading CV file.", "error");
+    } finally {
+      setIsUploadingCv(false);
     }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isUploadingCv) return;
     setIsSubmitting(true);
+    const matchingCv = seeker.cvList?.find((cv) => cv.name === selectedCv);
+    const resolvedUrl = customCvUrl || matchingCv?.url;
     setTimeout(() => {
-      const ok = applyToJob(job.id, coverLetter, selectedCv, {
-        availability: availabilityAnswer,
-      });
+      const ok = applyToJob(
+        job.id,
+        coverLetter,
+        selectedCv,
+        { availability: availabilityAnswer },
+        resolvedUrl
+      );
       setIsSubmitting(false);
       if (ok) {
         onClose();
       }
-    }, 500);
+    }, 300);
   };
 
   return (

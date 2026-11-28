@@ -19,9 +19,10 @@ import {
 import ScheduleInterviewModal from "./ScheduleInterviewModal";
 
 export default function InterviewManagementView() {
-  const { interviews, candidates, showToast, lang } = useApp();
+  const { interviews, candidates, respondToInterview, showToast, lang } = useApp();
   const [filter, setFilter] = useState<"All" | "Scheduled" | "Completed">("All");
   const [isScheduleOpen, setIsScheduleOpen] = useState(false);
+  const [scheduleCandidateId, setScheduleCandidateId] = useState<string | null>(null);
 
   const filtered = interviews.filter((i) => {
     if (filter === "All") return true;
@@ -159,7 +160,18 @@ export default function InterviewManagementView() {
               <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
                 {item.type === "Google Meet" ? (
                   <button
-                    onClick={() => showToast("Opening video conference...")}
+                    onClick={() => {
+                      const link = item.locationOrLink?.trim() || "";
+                      if (/^https?:\/\//i.test(link)) {
+                        window.open(link, "_blank", "noopener,noreferrer");
+                        showToast("Opened live video conference room.", "success");
+                      } else if (link) {
+                        void navigator.clipboard?.writeText(link).catch(() => {});
+                        showToast(`Meeting room / link: ${link}`, "info");
+                      } else {
+                        showToast("No video link configured on this schedule.", "info");
+                      }
+                    }}
                     className="px-4 py-2 bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                   >
                     <Video className="w-3.5 h-3.5" />
@@ -167,17 +179,22 @@ export default function InterviewManagementView() {
                   </button>
                 ) : (
                   <span className="text-xs font-semibold text-[#0A2540] dark:text-[#F59E0B]">
-                    In-Person at Bole Office
+                    {item.locationOrLink || "In-Person / Office"}
                   </span>
                 )}
 
                 <button
-                  onClick={() =>
-                    showToast(`Updated interview status for ${item.candidateName}`)
-                  }
+                  onClick={() => {
+                    if (item.status === "Scheduled" || item.status === "Confirmed") {
+                      respondToInterview(item.id, "Completed");
+                    } else {
+                      setScheduleCandidateId(item.candidateId);
+                      setIsScheduleOpen(true);
+                    }
+                  }}
                   className="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
-                  {item.status === "Scheduled" ? "Mark Completed" : "Reschedule"}
+                  {item.status === "Scheduled" || item.status === "Confirmed" ? "Mark Completed" : "Reschedule"}
                 </button>
               </div>
             </div>
@@ -187,8 +204,11 @@ export default function InterviewManagementView() {
 
       {isScheduleOpen && (
         <ScheduleInterviewModal
-          candidate={candidates[0]}
-          onClose={() => setIsScheduleOpen(false)}
+          candidate={candidates.find((c) => c.id === scheduleCandidateId) || candidates[0]}
+          onClose={() => {
+            setIsScheduleOpen(false);
+            setScheduleCandidateId(null);
+          }}
         />
       )}
     </div>

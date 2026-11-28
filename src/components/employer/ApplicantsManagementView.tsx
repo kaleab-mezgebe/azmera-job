@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { Candidate, Application, ApplicationStatus } from "@/types";
 import { t } from "@/lib/i18n";
+import { downloadDocumentOrSummary } from "@/lib/invoice";
 import {
   Users,
   Search,
@@ -151,6 +152,10 @@ export default function ApplicantsManagementView() {
 
   const handleSetRating = (appId: string, rating: number) => {
     setRatings((prev) => ({ ...prev, [appId]: rating }));
+    const targetApp = applications.find((a) => a.id === appId);
+    if (targetApp) {
+      updateApplicationStatus(appId, targetApp.status, undefined, rating);
+    }
     showToast(`Rated ${rating} stars!`, "success");
   };
 
@@ -336,7 +341,7 @@ export default function ApplicantsManagementView() {
                               >
                                 <Star
                                   className={`w-3.5 h-3.5 ${
-                                    (ratings[app.id] || 4) >= star
+                                    (ratings[app.id] ?? app.rating ?? 4) >= star
                                       ? "fill-[#F59E0B] text-[#F59E0B]"
                                       : "text-slate-300 dark:text-slate-600"
                                   }`}
@@ -653,7 +658,7 @@ export default function ApplicantsManagementView() {
                       <div><strong>Location:</strong> {app.location}</div>
                       <div><strong>Stage:</strong> {app.status}</div>
                       <div><strong>Match:</strong> {app.aiMatchScore || 92}%</div>
-                      <div><strong>Rating:</strong> {"★".repeat(ratings[app.id] || 4)}</div>
+                      <div><strong>Rating:</strong> {"★".repeat(ratings[app.id] ?? app.rating ?? 4)}</div>
                     </div>
                   </div>
                 ))}
@@ -687,7 +692,22 @@ export default function ApplicantsManagementView() {
               </p>
               <button
                 onClick={() => {
-                  showToast(`Downloading ${cvPreviewUrl}...`);
+                  const matchedApp = applications.find((a) => a.cvFileName === cvPreviewUrl);
+                  const matchedCand = matchedApp ? candidates.find((c) => c.id === matchedApp.candidateId) : undefined;
+                  const summary = [
+                    `AZMERA JOBS — CANDIDATE CV`,
+                    `File: ${cvPreviewUrl}`,
+                    `Candidate: ${matchedApp?.candidateName || matchedCand?.name || "Verified Candidate"}`,
+                    `Title: ${matchedApp?.candidateTitle || matchedCand?.title || ""}`,
+                    `Role Applied: ${matchedApp?.jobTitle || ""}`,
+                    matchedCand?.email ? `Email: ${matchedCand.email}` : "",
+                    matchedCand?.phone ? `Phone: ${matchedCand.phone}` : "",
+                    matchedApp?.coverLetter ? `\nCOVER LETTER\n${matchedApp.coverLetter}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join("\n");
+                  downloadDocumentOrSummary(cvPreviewUrl, summary, matchedApp?.cvUrl || matchedCand?.cvList?.[0]?.url);
+                  showToast(`Downloaded ${cvPreviewUrl}!`, "success");
                   setCvPreviewUrl(null);
                 }}
                 className="px-4 py-2 bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold rounded-xl cursor-pointer"

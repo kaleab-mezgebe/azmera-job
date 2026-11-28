@@ -289,9 +289,18 @@ export default function SeekerApplicationsView() {
                       return (
                         <div className="flex flex-wrap items-center gap-1.5">
                           <button
-                            onClick={() =>
-                              showToast("Connecting to Google Meet interview room...")
-                            }
+                            onClick={() => {
+                              const link = matchingInterview?.locationOrLink?.trim() || "";
+                              if (/^https?:\/\//i.test(link)) {
+                                window.open(link, "_blank", "noopener,noreferrer");
+                                showToast("Opened live interview room in a new tab.", "success");
+                              } else if (link) {
+                                void navigator.clipboard?.writeText(link).catch(() => {});
+                                showToast(`Interview location/link: ${link}`, "info");
+                              } else {
+                                showToast("Interview schedule details will appear once finalized by HR.", "info");
+                              }
+                            }}
                             className="px-3.5 py-1.5 rounded-xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] font-bold transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
                           >
                             <Video className="w-3.5 h-3.5" />

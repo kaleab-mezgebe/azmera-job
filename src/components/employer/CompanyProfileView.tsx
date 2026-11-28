@@ -107,8 +107,8 @@ export default function CompanyProfileView() {
     }
   };
 
-  // Team members state
-  const [teamMembers, setTeamMembers] = useState<HRTeamMember[]>([
+  // Team members state (persisted on company.teamMembers)
+  const defaultTeam: HRTeamMember[] = [
     {
       id: "tm-1",
       name: "Selamawit Tadesse",
@@ -136,7 +136,8 @@ export default function CompanyProfileView() {
       avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
       status: "Active",
     },
-  ]);
+  ];
+  const teamMembers = company.teamMembers && company.teamMembers.length > 0 ? company.teamMembers : defaultTeam;
 
   // Invite modal state
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -179,7 +180,7 @@ export default function CompanyProfileView() {
       status: "Invited",
     };
 
-    setTeamMembers((prev) => [...prev, newMember]);
+    setCompany({ ...company, teamMembers: [...teamMembers, newMember] });
     showToast(`Invitation sent to ${inviteEmail} as ${inviteRole}!`, "success");
     setIsInviteOpen(false);
     setInviteName("");
@@ -188,7 +189,7 @@ export default function CompanyProfileView() {
   };
 
   const handleRemoveMember = (id: string, memberName: string) => {
-    setTeamMembers((prev) => prev.filter((m) => m.id !== id));
+    setCompany({ ...company, teamMembers: teamMembers.filter((m) => m.id !== id) });
     showToast(`Removed ${memberName} from company workspace.`, "info");
   };
 

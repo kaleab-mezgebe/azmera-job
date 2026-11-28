@@ -551,8 +551,18 @@ export default function SeekerProfileView() {
                 </div>
                 <input
                   type="checkbox"
-                  defaultChecked
-                  onChange={(e) => showToast(e.target.checked ? "Discoverable in candidate search" : "Profile set to private")}
+                  checked={seeker.privacySettings?.allowDatabaseSearch ?? true}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setSeeker({
+                      ...seeker,
+                      privacySettings: {
+                        hideContactUntilShortlisted: seeker.privacySettings?.hideContactUntilShortlisted ?? true,
+                        allowDatabaseSearch: checked,
+                      },
+                    });
+                    showToast(checked ? "Discoverable in candidate search" : "Profile set to private");
+                  }}
                   className="w-4 h-4 accent-[#0A2540] dark:accent-[#F59E0B] cursor-pointer"
                 />
               </div>
@@ -568,8 +578,18 @@ export default function SeekerProfileView() {
                 </div>
                 <input
                   type="checkbox"
-                  defaultChecked
-                  onChange={(e) => showToast(e.target.checked ? "Contact details masked" : "Contact details visible")}
+                  checked={seeker.privacySettings?.hideContactUntilShortlisted ?? true}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setSeeker({
+                      ...seeker,
+                      privacySettings: {
+                        allowDatabaseSearch: seeker.privacySettings?.allowDatabaseSearch ?? true,
+                        hideContactUntilShortlisted: checked,
+                      },
+                    });
+                    showToast(checked ? "Contact details masked" : "Contact details visible");
+                  }}
                   className="w-4 h-4 accent-[#0A2540] dark:accent-[#F59E0B] cursor-pointer"
                 />
               </div>
@@ -577,9 +597,23 @@ export default function SeekerProfileView() {
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
-                  onClick={() => {
-                    showToast("Account deactivated. Signed out of session.", "info");
-                    logout();
+                  onClick={async () => {
+                    if (!window.confirm("Deactivate your Azmera Jobs account and sign out?")) return;
+                    try {
+                      const res = await fetch("/api/auth/deactivate", {
+                        method: "POST",
+                        credentials: "include",
+                      });
+                      const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+                      if (!res.ok || !data?.ok) {
+                        showToast(data?.error || "Could not deactivate account.", "error");
+                        return;
+                      }
+                      showToast("Account deactivated. Signed out of session.", "info");
+                      logout();
+                    } catch {
+                      showToast("Network error while deactivating account.", "error");
+                    }
                   }}
                   className="w-full py-2 rounded-xl border border-red-200 dark:border-red-900 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 font-bold text-xs cursor-pointer transition-colors"
                 >
