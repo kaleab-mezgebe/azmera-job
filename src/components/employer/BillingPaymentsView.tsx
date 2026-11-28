@@ -34,7 +34,16 @@ export default function BillingPaymentsView() {
   const totalSpent = transactions.reduce((acc, t) => acc + t.amount, 0);
 
   const handlePurchasePackage = (pkg: PricingPackage) => {
+    const resolvedSku =
+      pkg.id === "pkg-standard"
+        ? "job_post_standard"
+        : pkg.id === "pkg-featured"
+        ? "job_post_featured"
+        : pkg.id === "pkg-broadcast"
+        ? "social_broadcast_vip"
+        : "employer_subscription";
     openPaymentModal({
+      sku: resolvedSku,
       amount: pkg.price,
       purpose:
         pkg.id === "pkg-standard"

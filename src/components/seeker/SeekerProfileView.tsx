@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
+import { downloadDocumentOrSummary } from "@/lib/invoice";
 import {
   User,
   Mail,
@@ -371,7 +372,12 @@ export default function SeekerProfileView() {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setCvBuilderOpen(true);
+                        if (cv.url) {
+                          downloadDocumentOrSummary(cv.name, "", cv.url);
+                          showToast(`Downloading ${cv.name}!`, "success");
+                        } else {
+                          setCvBuilderOpen(true);
+                        }
                       }}
                       className="p-2 rounded-xl bg-white dark:bg-slate-800 text-[#0A2540] dark:text-white hover:bg-[#0A2540] hover:text-white transition-colors cursor-pointer border border-slate-200 dark:border-slate-700 shrink-0"
                       title={t(lang, "downloadCV")}

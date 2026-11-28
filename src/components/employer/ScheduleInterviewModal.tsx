@@ -26,10 +26,16 @@ export default function ScheduleInterviewModal({
 }: ScheduleInterviewModalProps) {
   const { scheduleInterview, showToast } = useApp();
 
-  const [date, setDate] = useState("2026-11-28");
+  const createLiveRoomUrl = () => {
+    const slug = (candidate.name || "candidate").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 18);
+    const code = Math.random().toString(36).slice(2, 7);
+    return `https://meet.jit.si/AzmeraJobs-${slug}-${code}`;
+  };
+
+  const [date, setDate] = useState(() => new Date(Date.now() + 86400000).toISOString().slice(0, 10));
   const [time, setTime] = useState("2:00 PM - 3:00 PM (EAT)");
   const [type, setType] = useState<"Google Meet" | "In-person" | "Phone">("Google Meet");
-  const [locationOrLink, setLocationOrLink] = useState("https://meet.google.com/azm-interview");
+  const [locationOrLink, setLocationOrLink] = useState(() => createLiveRoomUrl());
   const [interviewerName, setInterviewerName] = useState("Yared Molla (Lead Recruiter)");
   const [notes, setNotes] = useState(
     "Discussion regarding technical architecture, experience with high-load platforms, and team culture."
@@ -38,9 +44,9 @@ export default function ScheduleInterviewModal({
   const handleTypeChange = (newType: "Google Meet" | "In-person" | "Phone") => {
     setType(newType);
     if (newType === "Google Meet") {
-      setLocationOrLink("https://meet.google.com/azm-interview");
+      setLocationOrLink(createLiveRoomUrl());
     } else if (newType === "In-person") {
-      setLocationOrLink("Chapa HQ, Bole Medhanialem Tower 5th Floor, Addis Ababa");
+      setLocationOrLink("Bole Medhanialem Tower 5th Floor, Addis Ababa");
     } else {
       setLocationOrLink("+251 91 144 8822");
     }
@@ -141,13 +147,24 @@ export default function ScheduleInterviewModal({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
-              {type === "Google Meet"
-                ? "Meeting Link"
-                : type === "In-person"
-                ? "Venue / Office Address"
-                : "Phone Number"}
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-xs font-bold text-slate-900 dark:text-white">
+                {type === "Google Meet"
+                  ? "Live Video Room Link (Jitsi / Google Meet / Zoom)"
+                  : type === "In-person"
+                  ? "Venue / Office Address"
+                  : "Phone Number"}
+              </label>
+              {type === "Google Meet" && (
+                <button
+                  type="button"
+                  onClick={() => setLocationOrLink(createLiveRoomUrl())}
+                  className="text-[11px] font-bold text-[#0A2540] dark:text-[#F59E0B] hover:underline cursor-pointer"
+                >
+                  Generate New Room
+                </button>
+              )}
+            </div>
             <input
               type="text"
               required

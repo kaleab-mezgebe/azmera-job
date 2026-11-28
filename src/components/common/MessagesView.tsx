@@ -325,10 +325,17 @@ export default function MessagesView() {
                   onClick={() => {
                     setActiveConvId(conv.id);
                     setMobileShowThread(true);
-                    // Mark as read
+                    // Mark as read in local state + PostgreSQL
                     setConversations((prev) =>
                       prev.map((c) => (c.id === conv.id ? { ...c, unreadCount: 0 } : c))
                     );
+                    const base = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_PATH || "";
+                    void fetch(`${base}/api/messages`, {
+                      method: "PATCH",
+                      credentials: "include",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ conversationId: conv.id }),
+                    }).catch(() => {});
                   }}
                   className={`w-full p-4 text-left flex items-start gap-3 transition-colors cursor-pointer ${
                     isActive
@@ -416,6 +423,21 @@ export default function MessagesView() {
 
             <div className="flex items-center gap-2">
               <button
+                type="button"
+                onClick={() => {
+                  const roomSlug = activeConv.id.replace(/[^a-zA-Z0-9-]/g, "");
+                  const roomUrl = `https://meet.jit.si/AzmeraCall-${roomSlug}-${Date.now().toString(36).slice(-4)}`;
+                  sendMessageContent(`Video Call Room started — Join live: ${roomUrl}`);
+                  window.open(roomUrl, "_blank", "noopener,noreferrer");
+                  showToast("Video call room opened and link shared in chat!", "success");
+                }}
+                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+                title="Start Live Browser Video Call"
+              >
+                <Video className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Video Call</span>
+              </button>
+              <button
                 onClick={() => {
                   if (role === "employer") {
                     setIsScheduleOpen(true);
@@ -455,13 +477,44 @@ export default function MessagesView() {
                   </div>
 
                   <div
-                    className={`max-w-md p-3.5 rounded-2xl text-xs leading-relaxed shadow-2xs ${
+                    className={`max-w-md p-3.5 rounded-2xl text-xs leading-relaxed shadow-2xs space-y-2 ${
                       isMe
                         ? "bg-[#0A2540] text-white rounded-tr-none dark:bg-[#F59E0B] dark:text-[#0A2540] font-medium"
                         : "bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-none border border-slate-200 dark:border-slate-700"
                     }`}
                   >
-                    {m.content}
+                    <p>{m.content}</p>
+                    {(() => {
+                      const uploadMatch = m.content.match(/\/api\/uploads\/[A-Za-z0-9._-]+/);
+                      const videoMatch = m.content.match(/https:\/\/meet\.jit\.si\/[A-Za-z0-9._-]+/);
+                      return (
+                        <>
+                          {uploadMatch && (
+                            <a
+                              href={uploadMatch[0]}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              download
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/10 dark:bg-white/15 hover:underline font-bold text-[11px]"
+                            >
+                              <Paperclip className="w-3 h-3" />
+                              <span>Download Attachment</span>
+                            </a>
+                          )}
+                          {videoMatch && (
+                            <a
+                              href={videoMatch[0]}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 font-bold text-[11px]"
+                            >
+                              <Video className="w-3 h-3" />
+                              <span>Join Video Call</span>
+                            </a>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
 
                   {isMe && (
