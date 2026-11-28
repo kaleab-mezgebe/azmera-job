@@ -24,7 +24,12 @@ export default function ScheduleInterviewModal({
   application,
   onClose,
 }: ScheduleInterviewModalProps) {
-  const { scheduleInterview, showToast } = useApp();
+  const { jobs, company, currentUser, scheduleInterview, showToast } = useApp();
+
+  const activeCompanyId = currentUser?.companyId || company.id;
+  const companyJobs = jobs.filter((j) => j.companyId === activeCompanyId);
+  const fallbackJob = companyJobs[0] || jobs[0];
+  const [selectedJobId, setSelectedJobId] = useState(application?.jobId || fallbackJob?.id || "job-1");
 
   const createLiveRoomUrl = () => {
     const slug = (candidate.name || "candidate").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 18);
@@ -36,7 +41,9 @@ export default function ScheduleInterviewModal({
   const [time, setTime] = useState("2:00 PM - 3:00 PM (EAT)");
   const [type, setType] = useState<"Google Meet" | "In-person" | "Phone">("Google Meet");
   const [locationOrLink, setLocationOrLink] = useState(() => createLiveRoomUrl());
-  const [interviewerName, setInterviewerName] = useState("Yared Molla (Lead Recruiter)");
+  const [interviewerName, setInterviewerName] = useState(
+    currentUser?.name ? `${currentUser.name} (${currentUser.title || "Recruiter"})` : "Hiring Manager"
+  );
   const [notes, setNotes] = useState(
     "Discussion regarding technical architecture, experience with high-load platforms, and team culture."
   );
@@ -46,18 +53,19 @@ export default function ScheduleInterviewModal({
     if (newType === "Google Meet") {
       setLocationOrLink(createLiveRoomUrl());
     } else if (newType === "In-person") {
-      setLocationOrLink("Bole Medhanialem Tower 5th Floor, Addis Ababa");
+      setLocationOrLink(`${company.location || "Bole Medhanialem Tower"}, Addis Ababa`);
     } else {
-      setLocationOrLink("+251 91 144 8822");
+      setLocationOrLink(company.phone || "+251 91 144 8822");
     }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const chosenJob = jobs.find((j) => j.id === selectedJobId) || fallbackJob;
     scheduleInterview({
       applicationId: application?.id || `app-${Date.now()}`,
-      jobId: application?.jobId || "job-1",
-      jobTitle: application?.jobTitle || "Senior Full Stack Engineer",
+      jobId: application?.jobId || chosenJob?.id || selectedJobId,
+      jobTitle: application?.jobTitle || chosenJob?.title || "Open Position",
       candidateId: candidate.id,
       candidateName: candidate.name,
       candidateAvatar: candidate.avatar,
@@ -95,6 +103,25 @@ export default function ScheduleInterviewModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {!application && companyJobs.length > 0 && (
+            <div>
+              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                Position / Vacancy *
+              </label>
+              <select
+                value={selectedJobId}
+                onChange={(e) => setSelectedJobId(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white outline-none"
+              >
+                {companyJobs.map((j) => (
+                  <option key={j.id} value={j.id}>
+                    {j.title} ({j.location})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {/* Format selection */}
           <div>
             <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
