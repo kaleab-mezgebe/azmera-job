@@ -144,14 +144,14 @@ export default function FeatureGuideDock() {
             </button>
 
             <a
-              href="https://t.me/AzmeraJobConnect"
+              href="https://t.me/Azmera_Jobs"
               target="_blank"
               rel="noreferrer"
               className="w-full p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-300 font-bold flex items-center justify-between cursor-pointer"
             >
               <div className="flex items-center gap-2">
                 <Send className="w-4 h-4 text-sky-600" />
-                <span>@AzmeraJobConnect Channel</span>
+                <span>@Azmera_Jobs Channel</span>
               </div>
               <ExternalLink className="w-3.5 h-3.5 text-sky-600" />
             </a>

@@ -420,7 +420,7 @@ export default function AdminDashboardView() {
       setLastTelegramBroadcast("Just now");
       showToast(
         data.delivered
-          ? `Broadcast published live to ${data.channelId || "@AzmeraJobConnect"}!`
+          ? `Broadcast published live to ${data.channelId || "@Azmera_Jobs"}!`
           : `Broadcast recorded & queued (set TELEGRAM_BOT_TOKEN in .env for auto-posting).`,
         data.delivered ? "success" : "info"
       );
@@ -1126,7 +1126,7 @@ export default function AdminDashboardView() {
                 Telegram Channel &amp; Social Broadcast Hub
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Automated syndication pipeline from Azmera Database to @AzmeraJobConnect channel.
+                Automated syndication pipeline from Azmera Database to @Azmera_Jobs channel.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -1168,7 +1168,7 @@ export default function AdminDashboardView() {
               <div className="text-xs space-y-2 pt-2 border-t border-slate-200 dark:border-slate-700">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Target Channel:</span>
-                  <span className="font-mono font-bold text-[#0A2540] dark:text-[#F59E0B]">@AzmeraJobConnect</span>
+                  <span className="font-mono font-bold text-[#0A2540] dark:text-[#F59E0B]">@Azmera_Jobs</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Subscriber Base:</span>
@@ -1200,7 +1200,7 @@ export default function AdminDashboardView() {
                 <p>💼 Senior Full Stack Software Engineer (Hotel Tech)</p>
                 <p>💰 <strong>50,000 - 85,000 ETB / Month</strong></p>
                 <p>⚡ <strong>Fast-Track Apply:</strong> https://azmerajobs.com/jobs/skylight-101</p>
-                <p className="text-[11px] text-slate-400">💬 Or message directly: @AzmeraJobConnect</p>
+                <p className="text-[11px] text-slate-400">💬 Direct apply: @No_iz1 • Channel: @Azmera_Jobs</p>
               </div>
             </div>
           </div>

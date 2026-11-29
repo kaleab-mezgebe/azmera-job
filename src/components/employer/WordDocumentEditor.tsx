@@ -227,9 +227,9 @@ export default function WordDocumentEditor({
       calloutHtml = `
 <div class="p-4 my-3.5 rounded-2xl border-l-4 border-[#F59E0B] bg-amber-50/90 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100 shadow-2xs text-xs sm:text-sm font-medium leading-relaxed">
   <strong class="font-bold block mb-1">⚡ FAST-TRACK RECRUITMENT NOTICE</strong>
-  Candidates may apply directly through Azmera Job Connect via Telegram (@AzmeraJobConnect) or Phone (+251 91 100 0000) for immediate interview scheduling.
+  Candidates may apply directly through Azmera Job Connect via Telegram (@No_iz1) or channel @Azmera_Jobs for immediate interview scheduling.
 </div><p></p>`;
-      calloutMarkdown = `\n\n> ⚡ **FAST-TRACK RECRUITMENT NOTICE**\n> Candidates may apply directly through Azmera Job Connect via Telegram (@AzmeraJobConnect) or Phone (+251 91 100 0000) for immediate interview scheduling.\n\n`;
+      calloutMarkdown = `\n\n> ⚡ **FAST-TRACK RECRUITMENT NOTICE**\n> Candidates may apply directly through Azmera Job Connect via Telegram (@No_iz1) or channel @Azmera_Jobs for immediate interview scheduling.\n\n`;
     }
 
     if (viewMode === "visual" && canvasRef.current) {

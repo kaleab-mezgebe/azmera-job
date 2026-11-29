@@ -52,7 +52,7 @@ export function buildVatInvoiceHtml(tx: PaymentTransaction): string {
     <div class="header">
       <div>
         <div class="brand">AZMERA JOBS</div>
-        <div style="font-size:12px;color:#475569;margin-top:2px;">Addis Ababa, Ethiopia • +251 91 100 0000 • @AzmeraJobConnect</div>
+        <div style="font-size:12px;color:#475569;margin-top:2px;">Addis Ababa, Ethiopia • +251 91 100 0000 • @Azmera_Jobs</div>
         <span class="tag">Official Ethiopian VAT E-Receipt</span>
       </div>
       <div class="meta">

@@ -826,7 +826,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const tempId = `job-${Date.now()}`;
     const optimistic: Job = {
       ...jobData,
-      approved: jobData.status === "Draft" ? false : Boolean(jobData.paymentTxRef),
+      approved: jobData.status === "Draft" ? false : role === "admin",
       id: tempId,
       postedDate: "Just now",
       applicantCount: 0,
@@ -845,7 +845,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       );
       if (res?.ok && res.job) {
         setJobs((prev) => prev.map((j) => (j.id === tempId ? res.job! : j)));
-        showToast(jobData.status === "Draft" ? "Vacancy saved as draft!" : "Vacancy published successfully!");
+        showToast(
+          jobData.status === "Draft"
+            ? "Vacancy saved as draft!"
+            : role === "admin"
+              ? "Vacancy approved and published live!"
+              : "Vacancy sent to Azmera Admin for approval & @Azmera_Jobs broadcast!",
+          "success"
+        );
       }
     })();
   };
@@ -929,7 +936,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (res?.ok) {
         showToast(
           nextApproved
-            ? "Job listing verified and approved for live broadcast!"
+            ? "Vacancy verified, published live & syndicated to @Azmera_Jobs!"
             : "Job listing set to Pending Review",
           nextApproved ? "success" : "info"
         );

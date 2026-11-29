@@ -193,7 +193,7 @@ We are seeking an exceptionally talented and motivated **${jobTitle}** to join o
 4. Coordinate field missions, rapid vulnerability assessments, and transparent distribution networks.
 
 > ⚡ **FAST-TRACK RECRUITMENT NOTICE**
-> Qualified candidates can submit their CV below or apply directly via Azmera Job Connect on Telegram (@AzmeraJobConnect) or Phone (+251 91 100 0000).`
+> Qualified candidates can submit their CV below or apply directly via Azmera Job Connect on Telegram (@No_iz1) or channel @Azmera_Jobs.`
       );
       setAttachments([
         {
@@ -492,8 +492,8 @@ We are building high-resilience payment infrastructure powering digital commerce
             ? "job_post_featured"
             : "social_broadcast",
       purposeLabel: `${pkgTitle} • "${title}"`,
-      title: `Publish Vacancy with ${pkgTitle}`,
-      description: `Settle your payment via Telebirr, CBE Bank, or M-Pesa to activate this vacancy across Ethiopian hiring channels.`,
+      title: `Submit Vacancy for Admin Approval (${pkgTitle})`,
+      description: `Settle your payment via Telebirr, CBE Bank, or M-Pesa. Once verified, your vacancy is queued for Azmera Admin approval and @Azmera_Jobs broadcast.`,
       metadata: {
         jobTitle: title,
         packageType: selectedPackage,
@@ -924,7 +924,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                   <span className="text-base">⚡</span> {t(lang, "directApplyBadge")}
                 </span>
                 <p className="text-[11px] text-amber-900/80 dark:text-amber-300/80 mt-0.5">
-                  Candidates apply directly to Azmera agents via Telegram (@AzmeraJobConnect) for rapid phone screening in under 48 hours.
+                  Candidates apply directly to Azmera coordinator on Telegram (@No_iz1) for rapid screening and channel syndication on @Azmera_Jobs.
                 </p>
               </div>
               <input

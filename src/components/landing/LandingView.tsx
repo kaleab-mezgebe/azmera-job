@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { t, tCategory, tWorkplaceType, tJobType } from "@/lib/i18n";
 import { MOCK_CATEGORIES, ETHIOPIAN_LOCATIONS } from "@/data/mockData";
 import { BASE_PATH } from "@/lib/constants";
+import { formatSalaryRange } from "@/lib/validation";
 import { stripRichFormatting } from "@/components/common/RichDocumentRenderer";
 import FeatureQuickHub from "@/components/common/FeatureQuickHub";
 import {
@@ -360,7 +361,7 @@ export default function LandingView() {
 
             <div className="flex items-center gap-3 w-full md:w-auto shrink-0">
               <a
-                href="https://t.me/AzmeraJobConnect"
+                href="https://t.me/Azmera_Jobs"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 md:flex-initial px-5 py-3 rounded-2xl bg-[#0088cc] hover:bg-[#0077b5] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-md cursor-pointer transition-transform hover:scale-[1.02]"
@@ -684,10 +685,7 @@ export default function LandingView() {
                         {t(lang, "salary")}
                       </span>
                       <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-[#FBBF24]">
-                        {job.salaryMin.toLocaleString()} - {job.salaryMax.toLocaleString()}{" "}
-                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                          ETB
-                        </span>
+                        {formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency || "ETB")}
                       </span>
                     </div>
 
@@ -1156,7 +1154,7 @@ export default function LandingView() {
                   </li>
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Telegram @AzmeraJobConnect alert (92k+ reach)</span>
+                    <span>Telegram @Azmera_Jobs alert (92k+ reach)</span>
                   </li>
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -1255,7 +1253,7 @@ export default function LandingView() {
             </button>
 
             <a
-              href="https://t.me/AzmeraJobConnect"
+              href="https://t.me/Azmera_Jobs"
               target="_blank"
               rel="noopener noreferrer"
               className="px-8 py-4 bg-[#0088cc] hover:bg-[#0077b5] text-white font-bold text-sm rounded-2xl transition-all shadow-md flex items-center gap-2 cursor-pointer hover:scale-105"
@@ -1312,7 +1310,7 @@ export default function LandingView() {
                 {[
                   {
                     name: "Telegram",
-                    href: "https://t.me/AzmeraJobConnect",
+                    href: "https://t.me/Azmera_Jobs",
                     label: "TG",
                     cls: "hover:bg-[#0088cc] hover:text-white hover:border-[#0088cc]",
                   },
@@ -1390,7 +1388,7 @@ export default function LandingView() {
                 </button>
               </li>
               <li>
-                <a href="https://t.me/AzmeraJobConnect" target="_blank" rel="noopener noreferrer" className="hover:text-[#F59E0B] transition-colors flex items-center gap-1">
+                <a href="https://t.me/Azmera_Jobs" target="_blank" rel="noopener noreferrer" className="hover:text-[#F59E0B] transition-colors flex items-center gap-1">
                   Telegram Job Alerts
                 </a>
               </li>

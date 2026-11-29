@@ -41,3 +41,10 @@ export function getApiErrorMessage(data: unknown, fallback: string): string {
   if (typeof obj.message === "string" && obj.message.trim()) return obj.message;
   return fallback;
 }
+
+export function formatSalaryRange(min: number, max: number, currency = "ETB"): string {
+  if (!min && !max) return "Negotiable (ብስምምዕ)";
+  if (min === max) return `${min.toLocaleString()} ${currency}`;
+  if (!min && max) return `Up to ${max.toLocaleString()} ${currency}`;
+  return `${min.toLocaleString()} - ${max.toLocaleString()} ${currency}`;
+}

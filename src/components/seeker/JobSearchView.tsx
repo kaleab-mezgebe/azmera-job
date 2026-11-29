@@ -4,6 +4,7 @@ import React, { useState, useMemo } from "react";
 import { useApp } from "@/context/AppContext";
 import { t, tCategory, tWorkplaceType, tJobType } from "@/lib/i18n";
 import { ETHIOPIAN_LOCATIONS, MOCK_CATEGORIES } from "@/data/mockData";
+import { formatSalaryRange } from "@/lib/validation";
 import {
   Search,
   MapPin,
@@ -493,8 +494,7 @@ export default function JobSearchView() {
                             Salary (Monthly)
                           </span>
                           <span className="text-sm font-black text-slate-900 dark:text-[#FBBF24]">
-                            {job.salaryMin.toLocaleString()} - {job.salaryMax.toLocaleString()}{" "}
-                            <span className="text-xs font-bold text-slate-500">ETB</span>
+                            {formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency || "ETB")}
                           </span>
                         </div>
 

@@ -63,7 +63,7 @@ export default function SocialBroadcastCard() {
         .filter(Boolean)
         .join(",");
 
-      return `📢 ሎሚቕነ ኣብ Azmera Job connect ዝወፁ ስራሕቲታት\n\n${list}\n\n👉 ኣቲኹም ርኣዩ\n⚡ ${directNums || "1,4,5,6,7"} ኸዓ ናባይ ቀጥታ ኣመልክቱ\n\n📞 Telegram: @AzmeraJobConnect\n📱 Phone: +251 91 100 0000\n🌐 azmerajobs.com`;
+      return `📢 ሎሚቕነ ኣብ @Azmera_Jobs ዝወፁ ስራሕቲታት\n\n${list}\n\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም\nብ Telegram: @No_iz1 ለኣኹለይ\n⚡ ቀጥታዊ ምዝገባ (#${directNums || "1,4,5,6,7"})\n🌐 https://t.me/Azmera_Jobs`;
     }
 
     if (selectedLang === "am") {
@@ -89,7 +89,7 @@ export default function SocialBroadcastCard() {
         .filter(Boolean)
         .join(",");
 
-      return `📢 በዛሬው እለት በ Azmera Job connect የወጡ ክፍት የስራ ቦታዎች\n\n${list}\n\n👉 ገብታችሁ ተመልከቱ\n⚡ ቁጥር ${directNums || "1,4,5,6,7"} በቀጥታ በእኔ በኩል ማመልከት ትችላላችሁ\n\n📞 Telegram: @AzmeraJobConnect\n📱 ስልክ: +251 91 100 0000\n🌐 azmerajobs.com`;
+      return `📢 በዛሬው እለት በ @Azmera_Jobs የወጡ ክፍት የስራ ቦታዎች\n\n${list}\n\n👉 ስምዎን፣ ስልክዎን እና የስራውን አይነት በመላክ\nብ Telegram: @No_iz1 በቀጥታ ያመልክቱ (ቁጥር ${directNums || "1,4,5,6,7"})\n🌐 https://t.me/Azmera_Jobs`;
     }
 
     if (selectedLang === "om") {
@@ -102,7 +102,7 @@ export default function SocialBroadcastCard() {
         })
         .join("\n");
 
-      return `📢 Iddoowwan Hojii Banaa Haaraa Azmera Job Connect\n\n${list}\n\n👉 Seenaa ilaalaa\n⚡ Kallattiin karaa Azmera iyyadhaa\n\n📞 Telegram: @AzmeraJobConnect\n📱 Bilbila: +251 91 100 0000\n🌐 azmerajobs.com`;
+      return `📢 Iddoowwan Hojii Banaa Haaraa @Azmera_Jobs\n\n${list}\n\n👉 Maqaa, bilbila fi gosa hojii erguun kallattiin @No_iz1 irratti iyyadhaa\n🌐 https://t.me/Azmera_Jobs`;
     }
 
     // English
@@ -114,7 +114,7 @@ export default function SocialBroadcastCard() {
       })
       .join("\n");
 
-    return `📢 Latest Verified Job Openings on Azmera Job Connect\n\n${list}\n\n👉 Visit platform: azmerajobs.com\n⚡ Fast-track direct agent applications available for positions 1, 4, 5, 6, 7!\n\n📞 Telegram: @AzmeraJobConnect\n📱 Phone: +251 91 100 0000`;
+    return `📢 Latest Verified Job Openings on @Azmera_Jobs\n\n${list}\n\n⚡ Send your Name, Phone & Role directly on Telegram: @No_iz1\n🌐 https://t.me/Azmera_Jobs`;
   };
 
   const handleCopy = () => {
@@ -147,10 +147,10 @@ export default function SocialBroadcastCard() {
         return;
       }
       if (data.delivered) {
-        showToast(`Published live to ${data.channelId || "@AzmeraJobConnect"}!`, "success");
+        showToast(`Published live to ${data.channelId || "@Azmera_Jobs"}!`, "success");
       } else {
         showToast(
-          `Broadcast logged! Add TELEGRAM_BOT_TOKEN in .env to auto-post to ${data.channelId || "@AzmeraJobConnect"}.`,
+          `Broadcast logged! Add TELEGRAM_BOT_TOKEN in .env to auto-post to ${data.channelId || "@Azmera_Jobs"}.`,
           "info"
         );
       }
@@ -240,7 +240,7 @@ export default function SocialBroadcastCard() {
                 sku: "social_broadcast_digest",
                 amount: 800,
                 purpose: "social_broadcast",
-                purposeLabel: "Sponsored Social Broadcast (Telegram @AzmeraJobConnect)",
+                purposeLabel: "Sponsored Social Broadcast (Telegram @Azmera_Jobs)",
                 title: "Launch Paid Telegram & FB Broadcast",
                 description: "Boost today's vacancy digest to 92,000+ job seekers across Addis Ababa, Mekelle, Hawassa via Telebirr, CBE Bank, or M-Pesa.",
                 onSuccess: () => {
@@ -324,13 +324,13 @@ export default function SocialBroadcastCard() {
 
         <div className="flex flex-wrap items-center gap-2">
           <a
-            href="https://t.me/AzmeraJobConnect"
+            href="https://t.me/Azmera_Jobs"
             target="_blank"
             rel="noopener noreferrer"
             className="text-xs text-[#F59E0B] hover:text-white flex items-center gap-1 hover:underline font-semibold"
           >
             <Send className="w-3 h-3" />
-            <span>@AzmeraJobConnect</span>
+            <span>@Azmera_Jobs</span>
           </a>
           <span className="text-white/20">•</span>
           <a

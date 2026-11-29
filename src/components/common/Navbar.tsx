@@ -1019,7 +1019,7 @@ export default function Navbar() {
                   {
                     num: "2",
                     title: "Apply Online or Fast-Track via Telegram",
-                    desc: "Browse verified vacancies with transparent ETB compensation. For priority roles, message Azmera directly on Telegram (@AzmeraJobConnect) or call (+251 91 100 0000).",
+                    desc: "Browse verified vacancies with transparent ETB compensation. For priority roles, message Azmera directly on Telegram (@No_iz1) or follow @Azmera_Jobs.",
                   },
                   {
                     num: "3",
