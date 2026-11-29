@@ -96,6 +96,7 @@ export interface Job {
   category: string;
   type: JobType;
   experienceLevel: ExperienceLevel;
+  workingHours?: string;
   salaryMin: number;
   salaryMax: number;
   salaryCurrency: string; // "ETB"

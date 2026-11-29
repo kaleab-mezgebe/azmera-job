@@ -19,14 +19,33 @@ import {
   X,
   ShieldCheck,
   ArrowRight,
+  ArrowLeft,
   Zap,
   FileText,
   Check,
+  Clock,
 } from "lucide-react";
+
+const WORKING_HOUR_PRESETS = [
+  "Full-time (8:00 AM - 5:00 PM EAT)",
+  "Flexible / Hybrid Hours",
+  "Shift-based (Morning / Evening)",
+  "Part-time (20 hrs/week)",
+  "Weekend / Night Shift",
+] as const;
+
+function toDateInputValue(raw?: string): string {
+  if (!raw) return new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const parsed = Date.parse(raw);
+  if (!Number.isNaN(parsed)) return new Date(parsed).toISOString().slice(0, 10);
+  return new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+}
 
 export default function PostJobView() {
   const { company, postNewJob, updateJob, editingJob, setEditingJob, setTab, showToast, openPaymentModal, lang } = useApp();
 
+  const [step, setStep] = useState<1 | 2>(1);
   const [title, setTitle] = useState(editingJob?.title || "");
   const [category, setCategory] = useState(editingJob?.category || "Software & IT");
   const [workplaceType, setWorkplaceType] = useState<"On-site" | "Hybrid" | "Remote">(editingJob?.workplaceType || "Hybrid");
@@ -34,10 +53,14 @@ export default function PostJobView() {
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>(
     editingJob?.experienceLevel || "Mid Level (2-4 yrs)"
   );
+  const [workingHours, setWorkingHours] = useState<string>(
+    editingJob?.workingHours || WORKING_HOUR_PRESETS[0]
+  );
   const [location, setLocation] = useState(editingJob?.location || "Addis Ababa (Bole)");
   const [salaryMin, setSalaryMin] = useState<number>(editingJob?.salaryMin || 35000);
   const [salaryMax, setSalaryMax] = useState<number>(editingJob?.salaryMax || 55000);
-  const [deadline, setDeadline] = useState(editingJob?.deadline || "Dec 31, 2026");
+  const [salaryPeriod, setSalaryPeriod] = useState<"monthly" | "yearly">(editingJob?.salaryPeriod || "monthly");
+  const [deadline, setDeadline] = useState(() => toDateInputValue(editingJob?.deadline));
   const [selectedPackage, setSelectedPackage] = useState<"standard" | "featured" | "vip_broadcast">(editingJob?.packageType || "featured");
   const [postMode, setPostMode] = useState<"express" | "advanced">("express");
   const [openingsCount, setOpeningsCount] = useState<number>(editingJob?.openingsCount || 1);
@@ -295,6 +318,37 @@ We are building high-resilience payment infrastructure powering digital commerce
     }
   };
 
+  const formattedDeadline = (() => {
+    const ms = Date.parse(deadline);
+    if (Number.isNaN(ms)) return deadline;
+    return new Date(ms).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  })();
+
+  const handleGoToReview = () => {
+    if (!title.trim() || title.trim().length < 3) {
+      showToast("Please enter a Job title (at least 3 characters).", "error");
+      return;
+    }
+    if (!deadline.trim()) {
+      showToast("Please select an Application Deadline.", "error");
+      return;
+    }
+    if (!workingHours.trim()) {
+      showToast("Please specify Working hours.", "error");
+      return;
+    }
+    if (!description.trim()) {
+      showToast("Please add Role & requirements / job description.", "error");
+      return;
+    }
+    setStep(2);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleSaveDraft = () => {
     if (!title.trim()) {
       showToast("Please add a job title before saving as draft.", "error");
@@ -308,10 +362,12 @@ We are building high-resilience payment infrastructure powering digital commerce
         category,
         type,
         experienceLevel,
+        workingHours,
         salaryMin: Number(salaryMin),
         salaryMax: Number(salaryMax),
+        salaryPeriod,
         description,
-        deadline,
+        deadline: formattedDeadline,
         status: "Draft",
         openingsCount: Number(openingsCount) || 1,
         directAgentApply: isDirectApply,
@@ -328,15 +384,16 @@ We are building high-resilience payment infrastructure powering digital commerce
         category,
         type,
         experienceLevel,
+        workingHours,
         salaryMin: Number(salaryMin),
         salaryMax: Number(salaryMax),
         salaryCurrency: "ETB",
-        salaryPeriod: "monthly",
+        salaryPeriod,
         description,
         responsibilities: responsibilities.length ? responsibilities : ["Deliver quality operations."],
         qualifications: qualifications.length ? qualifications : ["Relevant qualifications."],
         skills: skills.length ? skills : ["Communication", "Problem Solving"],
-        deadline,
+        deadline: formattedDeadline,
         status: "Draft",
         featured: false,
         packageType: selectedPackage,
@@ -350,8 +407,13 @@ We are building high-resilience payment infrastructure powering digital commerce
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !description.trim()) {
-      showToast("Please provide job title and description.");
+    if (step === 1) {
+      handleGoToReview();
+      return;
+    }
+    if (!title.trim() || !description.trim() || !deadline.trim() || !workingHours.trim()) {
+      showToast("Please complete all required (*) job details.", "error");
+      setStep(1);
       return;
     }
 
@@ -363,14 +425,16 @@ We are building high-resilience payment infrastructure powering digital commerce
         category,
         type,
         experienceLevel,
+        workingHours,
         salaryMin: Number(salaryMin),
         salaryMax: Number(salaryMax),
+        salaryPeriod,
         description,
         richDescriptionHtml: description,
         responsibilities: responsibilities.length ? responsibilities : ["Deliver quality operations."],
         qualifications: qualifications.length ? qualifications : ["Relevant qualifications."],
         skills: skills.length ? skills : ["Communication", "Problem Solving"],
-        deadline,
+        deadline: formattedDeadline,
         status: "Active",
         featured: selectedPackage !== "standard",
         packageType: selectedPackage,
@@ -396,6 +460,12 @@ We are building high-resilience payment infrastructure powering digital commerce
           : "Omnichannel VIP Broadcast (2,500 ETB)";
 
     openPaymentModal({
+      sku:
+        selectedPackage === "standard"
+          ? "job_post_standard"
+          : selectedPackage === "featured"
+            ? "job_post_featured"
+            : "social_broadcast_vip",
       amount: pkgPrice,
       purpose:
         selectedPackage === "standard"
@@ -422,10 +492,11 @@ We are building high-resilience payment infrastructure powering digital commerce
           category,
           type,
           experienceLevel,
+          workingHours,
           salaryMin: Number(salaryMin),
           salaryMax: Number(salaryMax),
           salaryCurrency: "ETB",
-          salaryPeriod: "monthly",
+          salaryPeriod,
           description,
           richDescriptionHtml: description,
           attachments: attachments.length ? attachments : undefined,
@@ -433,7 +504,7 @@ We are building high-resilience payment infrastructure powering digital commerce
           responsibilities: responsibilities.length ? responsibilities : ["Deliver quality operations."],
           qualifications: qualifications.length ? qualifications : ["Relevant qualifications."],
           skills: skills.length ? skills : ["Communication", "Problem Solving"],
-          deadline,
+          deadline: formattedDeadline,
           status: "Active",
           featured: selectedPackage !== "standard",
           packageType: selectedPackage,
@@ -476,38 +547,101 @@ We are building high-resilience payment infrastructure powering digital commerce
         </div>
       </div>
 
-      {/* Mode Switcher Tabs (Feature-Based & Easy for Users) */}
-      <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-0 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700">
-        <button
-          type="button"
-          onClick={() => setPostMode("express")}
-          className={`flex-1 py-3 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${postMode === "express"
-            ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] shadow-md"
-            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
-        >
-          <Zap className="w-4 h-4 text-[#F59E0B] dark:text-[#0A2540]" />
-          <span>⚡ {t(lang, "expressModeLabel")}</span>
-          <span className="text-[10px] bg-white/20 dark:bg-[#0A2540]/20 px-2 py-0.5 rounded-full font-bold">
-            Recommended
-          </span>
-        </button>
+      {/* 2-Step Stepper: 1 Job details -> 2 Review & submit */}
+      <div className="bg-white dark:bg-[#101E33] p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-5">
+          <button
+            type="button"
+            onClick={() => setStep(1)}
+            className="flex items-center gap-2.5 text-left cursor-pointer"
+          >
+            <span
+              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${
+                step === 1
+                  ? "bg-[#0A2540] text-white dark:bg-[#F59E0B] dark:text-[#0A2540]"
+                  : "bg-emerald-600 text-white"
+              }`}
+            >
+              {step > 1 ? <Check className="w-4 h-4" /> : "1"}
+            </span>
+            <div>
+              <span className="text-xs font-extrabold text-slate-900 dark:text-white block">
+                Job details
+              </span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                {step === 1 ? "Current step" : "Completed"}
+              </span>
+            </div>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setPostMode("advanced")}
-          className={`flex-1 py-3 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${postMode === "advanced"
-            ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] shadow-md"
-            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
-        >
-          <FileText className="w-4 h-4" />
-          <span>📄 {t(lang, "advancedWordModeLabel")}</span>
-        </button>
+          <div className="hidden sm:block h-px w-8 bg-slate-200 dark:bg-slate-700" />
+
+          <button
+            type="button"
+            onClick={handleGoToReview}
+            className="flex items-center gap-2.5 text-left cursor-pointer"
+          >
+            <span
+              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${
+                step === 2
+                  ? "bg-[#0A2540] text-white dark:bg-[#F59E0B] dark:text-[#0A2540]"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700"
+              }`}
+            >
+              2
+            </span>
+            <div>
+              <span className="text-xs font-extrabold text-slate-900 dark:text-white block">
+                Review &amp; submit
+              </span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                {step === 2 ? "Current step" : "Verify & publish"}
+              </span>
+            </div>
+          </button>
+        </div>
+
+        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          Fields marked <span className="text-red-500 font-bold">*</span> are required.
+        </span>
       </div>
 
-      {/* ── EXPRESS 60-SECOND FORM ── */}
-      {postMode === "express" ? (
+      {step === 1 && (
+        <>
+          {/* Mode Switcher Tabs (Feature-Based & Easy for Users) */}
+          <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-0 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <button
+              type="button"
+              onClick={() => setPostMode("express")}
+              className={`flex-1 py-3 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${postMode === "express"
+                ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] shadow-md"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+            >
+              <Zap className="w-4 h-4 text-[#F59E0B] dark:text-[#0A2540]" />
+              <span>⚡ {t(lang, "expressModeLabel")}</span>
+              <span className="text-[10px] bg-white/20 dark:bg-[#0A2540]/20 px-2 py-0.5 rounded-full font-bold">
+                Recommended
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPostMode("advanced")}
+              className={`flex-1 py-3 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${postMode === "advanced"
+                ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] shadow-md"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+            >
+              <FileText className="w-4 h-4" />
+              <span>📄 {t(lang, "advancedWordModeLabel")}</span>
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* ── EXPRESS 60-SECOND FORM (STEP 1) ── */}
+      {step === 1 && postMode === "express" ? (
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
             {/* 1-Click Popular Job Presets */}
@@ -542,12 +676,12 @@ We are building high-resilience payment infrastructure powering digital commerce
               </div>
             </div>
 
-            {/* Title & Category */}
+            {/* Job Title * & Deadline * */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-xs font-bold text-slate-900 dark:text-white">
-                    Job Position Title *
+                    Job title <span className="text-red-500">*</span>
                   </label>
                   <button
                     type="button"
@@ -562,10 +696,28 @@ We are building high-resilience payment infrastructure powering digital commerce
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Dining Host, Barista, Software Engineer..."
+                  maxLength={100}
+                  placeholder="e.g. Dining Host, Barista, Senior Full Stack Software Engineer..."
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none focus:border-[#F59E0B]"
+                />
+                <div className="flex items-center justify-between mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span>Clear, specific titles attract 2x more qualified applicants.</span>
+                  <span className="font-mono font-semibold">{title.length}/100 characters</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                  Deadline <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={deadline}
+                  onChange={(e) => setDeadline(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none focus:border-[#F59E0B]"
                 />
               </div>
 
@@ -585,64 +737,165 @@ We are building high-resilience payment infrastructure powering digital commerce
                   ))}
                 </select>
               </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
-                  Location (City / Sub-City)
-                </label>
-                <select
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
-                >
-                  {ETHIOPIAN_LOCATIONS.filter((l) => !l.includes("All Locations")).map((loc) => (
-                    <option key={loc} value={loc}>
-                      {loc}
-                    </option>
-                  ))}
-                </select>
-              </div>
             </div>
 
-            {/* Openings & ETB Salary */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
-                  Number of Openings
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  value={openingsCount}
-                  onChange={(e) => setOpeningsCount(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
-                />
+            {/* Role & requirements */}
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0A2540] dark:text-[#F59E0B]">
+                Role &amp; requirements
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                    Job type <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    required
+                    value={type}
+                    onChange={(e) => setType(e.target.value as JobType)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
+                  >
+                    <option value="Full-time">Full-time</option>
+                    <option value="Contract">Contract</option>
+                    <option value="Part-time">Part-time</option>
+                    <option value="Internship">Internship</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                    Experience level <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    required
+                    value={experienceLevel}
+                    onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
+                  >
+                    <option value="Entry Level (0-1 yrs)">Entry Level (0-1 yrs)</option>
+                    <option value="Mid Level (2-4 yrs)">Mid Level (2-4 yrs)</option>
+                    <option value="Senior Level (5+ yrs)">Senior Level (5+ yrs)</option>
+                    <option value="Lead / Director">Lead / Director</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                    Working hours <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    list="working-hours-presets"
+                    value={workingHours}
+                    onChange={(e) => setWorkingHours(e.target.value)}
+                    placeholder="e.g. 8:00 AM - 5:00 PM EAT"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none focus:border-[#F59E0B]"
+                  />
+                  <datalist id="working-hours-presets">
+                    {WORKING_HOUR_PRESETS.map((preset) => (
+                      <option key={preset} value={preset} />
+                    ))}
+                  </datalist>
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
-                  Min Monthly ETB Salary
-                </label>
-                <input
-                  type="number"
-                  step="1000"
-                  value={salaryMin}
-                  onChange={(e) => setSalaryMin(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                    Location
+                  </label>
+                  <select
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
+                  >
+                    {ETHIOPIAN_LOCATIONS.filter((l) => !l.includes("All Locations")).map((loc) => (
+                      <option key={loc} value={loc}>
+                        {loc}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                    Workplace Model
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(["On-site", "Hybrid", "Remote"] as const).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setWorkplaceType(m)}
+                        className={`py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                          workplaceType === m
+                            ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] border-[#0A2540] dark:border-[#F59E0B] shadow-xs"
+                            : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700"
+                        }`}
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
-                  Max Monthly ETB Salary
-                </label>
-                <input
-                  type="number"
-                  step="1000"
-                  value={salaryMax}
-                  onChange={(e) => setSalaryMax(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
-                />
+              {/* Salary & Openings */}
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                    Openings
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={openingsCount}
+                    onChange={(e) => setOpeningsCount(Number(e.target.value))}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                    Salary Min (ETB)
+                  </label>
+                  <input
+                    type="number"
+                    step="1000"
+                    value={salaryMin}
+                    onChange={(e) => setSalaryMin(Number(e.target.value))}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                    Salary Max (ETB)
+                  </label>
+                  <input
+                    type="number"
+                    step="1000"
+                    value={salaryMax}
+                    onChange={(e) => setSalaryMax(Number(e.target.value))}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                    Salary Period
+                  </label>
+                  <select
+                    value={salaryPeriod}
+                    onChange={(e) => setSalaryPeriod(e.target.value as "monthly" | "yearly")}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
+                  >
+                    <option value="monthly">Monthly</option>
+                    <option value="yearly">Yearly</option>
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -666,115 +919,26 @@ We are building high-resilience payment infrastructure powering digital commerce
 
             {/* Quick Description */}
             <div>
-              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
-                Short Duties &amp; Requirements
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-bold text-slate-900 dark:text-white">
+                  Role &amp; requirements description <span className="text-red-500">*</span>
+                </label>
+                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  {description.trim().length}/100 min characters
+                </span>
+              </div>
               <textarea
-                rows={3}
+                rows={4}
+                required
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Briefly describe key shift times, customer service expectations, or qualifications..."
+                placeholder="Describe daily responsibilities, shift expectations, and qualifications..."
                 className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none resize-none"
               />
             </div>
           </div>
 
-          {/* Section 5: Monetization & Promotion Tier (Telebirr, CBE, M-Pesa) */}
-          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] flex items-center justify-center text-xs font-black">
-                  ★
-                </span>
-                Choose Promotion Package &amp; Settlement
-              </h2>
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
-                <span>Pay via:</span>
-                <span className="text-[#00843D] bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded">Telebirr</span>
-                <span className="text-[#0A2540] dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">CBE Bank</span>
-                <span className="text-[#00B04F] bg-green-50 dark:bg-green-950/60 px-1.5 py-0.5 rounded">M-Pesa</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-              {/* Standard Post */}
-              <div
-                onClick={() => setSelectedPackage("standard")}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "standard"
-                  ? "border-[#0A2540] dark:border-[#F59E0B] bg-slate-50/80 dark:bg-slate-800/80 ring-2 ring-[#0A2540]/20 dark:ring-[#F59E0B]/20"
-                  : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
-                  }`}
-              >
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Basic
-                  </span>
-                  <span className="text-sm font-black text-slate-900 dark:text-white">
-                    500 ETB
-                  </span>
-                </div>
-                <h3 className="font-bold text-xs text-slate-900 dark:text-white">
-                  Standard Vacancy
-                </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Live for 30 days on portal with applicant resume tracking.
-                </p>
-              </div>
-
-              {/* Featured Post (Recommended) */}
-              <div
-                onClick={() => setSelectedPackage("featured")}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "featured"
-                  ? "border-amber-500 bg-amber-50/40 dark:bg-amber-950/30 ring-2 ring-amber-500/30"
-                  : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
-                  }`}
-              >
-                <div className="absolute -top-2.5 right-4 px-2 py-0.5 bg-amber-500 text-white text-[9px] font-black rounded-full uppercase">
-                  Most Popular
-                </div>
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                    🔥 Recommended
-                  </span>
-                  <span className="text-sm font-black text-amber-600 dark:text-amber-400">
-                    1,500 ETB
-                  </span>
-                </div>
-                <h3 className="font-bold text-xs text-slate-900 dark:text-white">
-                  Featured + 48h Match
-                </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Pinned gold badge at the top + Telegram alert + fast 48h screening.
-                </p>
-              </div>
-
-              {/* Omnichannel VIP Broadcast */}
-              <div
-                onClick={() => setSelectedPackage("vip_broadcast")}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "vip_broadcast"
-                  ? "border-[#0A2540] dark:border-[#F59E0B] bg-[#0A2540]/5 dark:bg-[#F59E0B]/10 ring-2 ring-[#0A2540]/20 dark:ring-[#F59E0B]/30"
-                  : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
-                  }`}
-              >
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0A2540] dark:text-[#F59E0B]">
-                    👑 Omnichannel VIP
-                  </span>
-                  <span className="text-sm font-black text-[#0A2540] dark:text-[#F59E0B]">
-                    2,500 ETB
-                  </span>
-                </div>
-                <h3 className="font-bold text-xs text-slate-900 dark:text-white">
-                  VIP Mega Broadcast
-                </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  92k+ Telegram reach in 3 languages + FB syndication + 14-day staff replacement.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Actions */}
+          {/* Bottom Actions Step 1 */}
           <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
             <button
               type="button"
@@ -794,13 +958,13 @@ We are building high-resilience payment infrastructure powering digital commerce
               type="submit"
               className="px-8 py-3.5 rounded-xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-black shadow-lg shadow-[#0A2540]/20 flex items-center gap-2 cursor-pointer transition-transform hover:scale-[1.01]"
             >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>{editingJob ? t(lang, "updateVacancy") : t(lang, "publishJob")}</span>
+              <span>Continue to Review &amp; Submit</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </form>
-      ) : (
-        /* ── ADVANCED WORD CIRCULAR FORM ── */
+      ) : step === 1 ? (
+        /* ── ADVANCED WORD CIRCULAR FORM (STEP 1) ── */
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Section 1: Basic Information */}
           <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
@@ -808,21 +972,38 @@ We are building high-resilience payment infrastructure powering digital commerce
               <span className="w-6 h-6 rounded-lg bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] flex items-center justify-center text-xs font-black">
                 1
               </span>
-              Basic Information
+              Job Details &amp; Role Requirements
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
-                  Job Title *
+                  Job title <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
+                  maxLength={100}
                   placeholder="e.g. Senior Full Stack Engineer (Next.js & Python)"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs text-slate-900 dark:text-white outline-none"
+                />
+                <div className="text-right mt-1 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  {title.length}/100 characters
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                  Deadline <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={deadline}
+                  onChange={(e) => setDeadline(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] text-xs text-slate-900 dark:text-white outline-none"
                 />
               </div>
 
@@ -845,9 +1026,10 @@ We are building high-resilience payment infrastructure powering digital commerce
 
               <div>
                 <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
-                  Employment Type *
+                  Job type <span className="text-red-500">*</span>
                 </label>
                 <select
+                  required
                   value={type}
                   onChange={(e) => setType(e.target.value as JobType)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
@@ -857,6 +1039,43 @@ We are building high-resilience payment infrastructure powering digital commerce
                   <option value="Part-time" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Part-time</option>
                   <option value="Internship" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Internship</option>
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                  Experience level <span className="text-red-500">*</span>
+                </label>
+                <select
+                  required
+                  value={experienceLevel}
+                  onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
+                >
+                  <option value="Entry Level (0-1 yrs)" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Entry Level (0-1 yrs)</option>
+                  <option value="Mid Level (2-4 yrs)" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Mid Level (2-4 yrs)</option>
+                  <option value="Senior Level (5+ yrs)" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Senior Level (5+ yrs)</option>
+                  <option value="Lead / Director" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Lead / Director</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                  Working hours <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  list="working-hours-presets-adv"
+                  value={workingHours}
+                  onChange={(e) => setWorkingHours(e.target.value)}
+                  placeholder="e.g. Full-time (8:00 AM - 5:00 PM EAT)"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] text-xs text-slate-900 dark:text-white outline-none"
+                />
+                <datalist id="working-hours-presets-adv">
+                  {WORKING_HOUR_PRESETS.map((preset) => (
+                    <option key={preset} value={preset} />
+                  ))}
+                </datalist>
               </div>
 
               <div>
@@ -878,22 +1097,6 @@ We are building high-resilience payment infrastructure powering digital commerce
                     </button>
                   ))}
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
-                  Experience Level *
-                </label>
-                <select
-                  value={experienceLevel}
-                  onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
-                >
-                  <option value="Entry Level (0-1 yrs)" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Entry Level (0-1 yrs)</option>
-                  <option value="Mid Level (2-4 yrs)" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Mid Level (2-4 yrs)</option>
-                  <option value="Senior Level (5+ yrs)" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Senior Level (5+ yrs)</option>
-                  <option value="Lead / Director" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Lead / Director</option>
-                </select>
               </div>
             </div>
           </div>
@@ -1152,127 +1355,7 @@ We are building high-resilience payment infrastructure powering digital commerce
             </div>
           </div>
 
-          {/* Section 4: Application Settings */}
-          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
-            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] flex items-center justify-center text-xs font-black">
-                4
-              </span>
-              Application Settings
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
-                  Application Deadline
-                </label>
-                <input
-                  type="text"
-                  value={deadline}
-                  onChange={(e) => setDeadline(e.target.value)}
-                  placeholder="e.g. Dec 31, 2026"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Section 5: Monetization & Promotion Tier (Telebirr, CBE, M-Pesa) */}
-          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] flex items-center justify-center text-xs font-black">
-                  5
-                </span>
-                Choose Publication Package & Promotion Tier
-              </h2>
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
-                <span>Pay via:</span>
-                <span className="text-[#00843D] bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded">Telebirr</span>
-                <span className="text-[#0A2540] dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">CBE Bank</span>
-                <span className="text-[#00B04F] bg-green-50 dark:bg-green-950/60 px-1.5 py-0.5 rounded">M-Pesa</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-              {/* Standard Post */}
-              <div
-                onClick={() => setSelectedPackage("standard")}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "standard"
-                  ? "border-[#0A2540] dark:border-[#F59E0B] bg-slate-50/80 dark:bg-slate-800/80 ring-2 ring-[#0A2540]/20 dark:ring-[#F59E0B]/20"
-                  : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
-                  }`}
-              >
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Basic
-                  </span>
-                  <span className="text-sm font-black text-slate-900 dark:text-white">
-                    500 ETB
-                  </span>
-                </div>
-                <h3 className="font-bold text-xs text-slate-900 dark:text-white">
-                  Standard Vacancy
-                </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Live for 30 days on portal with applicant resume tracking.
-                </p>
-              </div>
-
-              {/* Featured Post (Recommended) */}
-              <div
-                onClick={() => setSelectedPackage("featured")}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "featured"
-                  ? "border-amber-500 bg-amber-50/40 dark:bg-amber-950/30 ring-2 ring-amber-500/30"
-                  : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
-                  }`}
-              >
-                <div className="absolute -top-2.5 right-4 px-2 py-0.5 bg-amber-500 text-white text-[9px] font-black rounded-full uppercase">
-                  Most Popular
-                </div>
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                    🔥 Recommended
-                  </span>
-                  <span className="text-sm font-black text-amber-600 dark:text-amber-400">
-                    1,500 ETB
-                  </span>
-                </div>
-                <h3 className="font-bold text-xs text-slate-900 dark:text-white">
-                  Featured + 48h Match
-                </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Pinned gold badge at the top of category + Telegram alert + fast 48h screening.
-                </p>
-              </div>
-
-              {/* Omnichannel VIP Broadcast */}
-              <div
-                onClick={() => setSelectedPackage("vip_broadcast")}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "vip_broadcast"
-                  ? "border-[#0A2540] dark:border-[#F59E0B] bg-[#0A2540]/5 dark:bg-[#F59E0B]/10 ring-2 ring-[#0A2540]/20 dark:ring-[#F59E0B]/30"
-                  : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
-                  }`}
-              >
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0A2540] dark:text-[#F59E0B]">
-                    👑 Omnichannel VIP
-                  </span>
-                  <span className="text-sm font-black text-[#0A2540] dark:text-[#F59E0B]">
-                    2,500 ETB
-                  </span>
-                </div>
-                <h3 className="font-bold text-xs text-slate-900 dark:text-white">
-                  VIP Mega Broadcast
-                </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  92k+ Telegram reach in 3 languages + FB syndication + 14-day staff replacement.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Actions */}
+          {/* Step 1 Bottom Actions -> Continue to Review & Submit */}
           <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
             <button
               type="button"
@@ -1292,9 +1375,185 @@ We are building high-resilience payment infrastructure powering digital commerce
               type="submit"
               className="px-8 py-3 rounded-xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-extrabold shadow-md shadow-[#0A2540]/20 flex items-center gap-2 cursor-pointer transition-transform hover:scale-[1.01]"
             >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>{editingJob ? t(lang, "updateVacancy") : t(lang, "publishJob")}</span>
+              <span>Continue to Review &amp; Submit</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
+          </div>
+        </form>
+      ) : (
+        /* ── STEP 2: REVIEW & SUBMIT ── */
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  Step 2 of 2 • Review &amp; Submit
+                </span>
+                <h2 className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
+                  {title}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {company.name} • {category}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-[#0A2540] dark:text-[#F59E0B] hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer self-start"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Edit Job Details</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">Deadline</span>
+                <strong className="text-slate-900 dark:text-white">{formattedDeadline}</strong>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">Job type</span>
+                <strong className="text-slate-900 dark:text-white">{type} ({workplaceType})</strong>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">Experience level</span>
+                <strong className="text-slate-900 dark:text-white">{experienceLevel}</strong>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">Working hours</span>
+                <strong className="text-slate-900 dark:text-white">{workingHours}</strong>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">Location</span>
+                <strong className="text-slate-900 dark:text-white">{location}</strong>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">Salary</span>
+                <strong className="text-emerald-600 dark:text-emerald-400">
+                  {Number(salaryMin).toLocaleString()} – {Number(salaryMax).toLocaleString()} ETB / {salaryPeriod}
+                </strong>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
+              <span className="text-[10px] font-bold uppercase text-slate-400 block">Role &amp; requirements</span>
+              <RichDocumentRenderer content={description} />
+              {skills.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-2">
+                  {skills.map((s) => (
+                    <span
+                      key={s}
+                      className="px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-800 text-[#0A2540] dark:text-[#FBBF24] font-bold border border-slate-200 dark:border-slate-700"
+                    >
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Publication Package & Settlement Tier */}
+          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                <span className="w-6 h-6 rounded-lg bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] flex items-center justify-center text-xs font-black">
+                  ★
+                </span>
+                Choose Publication Package &amp; Settlement
+              </h2>
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+                <span>Pay via:</span>
+                <span className="text-[#00843D] bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded">Telebirr</span>
+                <span className="text-[#0A2540] dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">CBE Bank</span>
+                <span className="text-[#00B04F] bg-green-50 dark:bg-green-950/60 px-1.5 py-0.5 rounded">M-Pesa</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div
+                onClick={() => setSelectedPackage("standard")}
+                className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "standard"
+                  ? "border-[#0A2540] dark:border-[#F59E0B] bg-slate-50/80 dark:bg-slate-800/80 ring-2 ring-[#0A2540]/20 dark:ring-[#F59E0B]/20"
+                  : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
+                  }`}
+              >
+                <div className="flex justify-between items-start mb-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Basic</span>
+                  <span className="text-sm font-black text-slate-900 dark:text-white">500 ETB</span>
+                </div>
+                <h3 className="font-bold text-xs text-slate-900 dark:text-white">Standard Vacancy</h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                  Live for 30 days on portal with applicant resume tracking.
+                </p>
+              </div>
+
+              <div
+                onClick={() => setSelectedPackage("featured")}
+                className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "featured"
+                  ? "border-amber-500 bg-amber-50/40 dark:bg-amber-950/30 ring-2 ring-amber-500/30"
+                  : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
+                  }`}
+              >
+                <div className="absolute -top-2.5 right-4 px-2 py-0.5 bg-amber-500 text-white text-[9px] font-black rounded-full uppercase">
+                  Most Popular
+                </div>
+                <div className="flex justify-between items-start mb-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">🔥 Recommended</span>
+                  <span className="text-sm font-black text-amber-600 dark:text-amber-400">1,500 ETB</span>
+                </div>
+                <h3 className="font-bold text-xs text-slate-900 dark:text-white">Featured + 48h Match</h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                  Pinned gold badge + Telegram alert + fast 48h screening.
+                </p>
+              </div>
+
+              <div
+                onClick={() => setSelectedPackage("vip_broadcast")}
+                className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "vip_broadcast"
+                  ? "border-[#0A2540] dark:border-[#F59E0B] bg-[#0A2540]/5 dark:bg-[#F59E0B]/10 ring-2 ring-[#0A2540]/20 dark:ring-[#F59E0B]/30"
+                  : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
+                  }`}
+              >
+                <div className="flex justify-between items-start mb-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0A2540] dark:text-[#F59E0B]">👑 Omnichannel VIP</span>
+                  <span className="text-sm font-black text-[#0A2540] dark:text-[#F59E0B]">2,500 ETB</span>
+                </div>
+                <h3 className="font-bold text-xs text-slate-900 dark:text-white">VIP Mega Broadcast</h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                  92k+ Telegram reach + FB syndication + 14-day replacement.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Step 2 Bottom Actions */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1.5 cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Job details</span>
+            </button>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleSaveDraft}
+                className="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-xs font-bold text-slate-800 dark:text-white cursor-pointer"
+              >
+                {t(lang, "saveAsDraft")}
+              </button>
+              <button
+                type="submit"
+                className="px-8 py-3.5 rounded-xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-black shadow-md shadow-[#0A2540]/20 flex items-center gap-2 cursor-pointer transition-transform hover:scale-[1.01]"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>{editingJob ? t(lang, "updateVacancy") : t(lang, "publishJob")}</span>
+              </button>
+            </div>
           </div>
         </form>
       )}
@@ -1321,12 +1580,14 @@ We are building high-resilience payment infrastructure powering digital commerce
               </button>
             </div>
 
-            <div className="p-3.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 rounded-2xl flex items-center justify-between text-xs">
+            <div className="p-3.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-amber-950 dark:text-amber-200 font-bold">
                 Salary: {Number(salaryMin).toLocaleString()} -{" "}
-                {Number(salaryMax).toLocaleString()} ETB / month
+                {Number(salaryMax).toLocaleString()} ETB / {salaryPeriod}
               </span>
-              <span className="text-[#0A2540] dark:text-[#38BDF8] font-semibold">{type}</span>
+              <span className="text-[#0A2540] dark:text-[#38BDF8] font-semibold">
+                {type} • {experienceLevel} • {workingHours} • Deadline: {formattedDeadline}
+              </span>
             </div>
 
             <div className="space-y-2 text-xs text-slate-900 dark:text-white">

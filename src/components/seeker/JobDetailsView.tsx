@@ -273,13 +273,19 @@ export default function JobDetailsView() {
           </div>
         </div>
 
-        {/* Badges for Openings or Circular */}
-        {(selectedJob.openingsCount || selectedJob.sourceCircular) && (
+        {/* Badges for Openings, Working Hours or Circular */}
+        {(selectedJob.openingsCount || selectedJob.workingHours || selectedJob.sourceCircular) && (
           <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             {selectedJob.openingsCount && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60">
                 <Flame className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B]" />
                 {selectedJob.openingsCount} Vacancies Available
+              </span>
+            )}
+            {selectedJob.workingHours && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-[#EEF4FA] dark:bg-slate-800 text-[#0A2540] dark:text-[#F59E0B] border border-slate-200 dark:border-slate-700">
+                <Clock className="w-3.5 h-3.5" />
+                {selectedJob.workingHours}
               </span>
             )}
             {selectedJob.sourceCircular && (
