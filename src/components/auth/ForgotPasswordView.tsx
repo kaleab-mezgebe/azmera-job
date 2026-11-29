@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
+import { getApiErrorMessage, isValidEmail, isValidEthiopianPhone } from "@/lib/validation";
 import { Mail, Phone, ArrowRight, ArrowLeft, KeyRound, CheckCircle2 } from "lucide-react";
 
 export default function ForgotPasswordView() {
@@ -18,18 +19,30 @@ export default function ForgotPasswordView() {
 
   const handleSendCode = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!identifier.trim()) return;
+    const trimmed = identifier.trim();
+    if (!trimmed) {
+      showToast("Please enter your phone number or email address.", "error");
+      return;
+    }
+    if (method === "email" && !isValidEmail(trimmed)) {
+      showToast("Please enter a valid email address.", "error");
+      return;
+    }
+    if (method === "phone" && !isValidEthiopianPhone(trimmed)) {
+      showToast("Please enter a valid Ethiopian phone number (e.g. +251 91 144 8822).", "error");
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch("/api/auth/otp/request", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier: identifier.trim(), purpose: "reset" }),
+        body: JSON.stringify({ identifier: trimmed, purpose: "reset" }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; devCode?: string };
       if (!res.ok || !data?.ok) {
-        showToast(data?.error || "Could not send verification code.", "error");
+        showToast(getApiErrorMessage(data, "Could not send verification code."), "error");
         setSubmitting(false);
         return;
       }
@@ -135,7 +148,10 @@ export default function ForgotPasswordView() {
             <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
               <button
                 type="button"
-                onClick={() => setMethod("phone")}
+                onClick={() => {
+                  setMethod("phone");
+                  setIdentifier("+251 9");
+                }}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                   method === "phone"
                     ? "bg-white dark:bg-[#0A2540] text-[#0A2540] dark:text-[#F59E0B] shadow-xs"
@@ -146,7 +162,10 @@ export default function ForgotPasswordView() {
               </button>
               <button
                 type="button"
-                onClick={() => setMethod("email")}
+                onClick={() => {
+                  setMethod("email");
+                  setIdentifier("");
+                }}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                   method === "email"
                     ? "bg-white dark:bg-[#0A2540] text-[#0A2540] dark:text-[#F59E0B] shadow-xs"

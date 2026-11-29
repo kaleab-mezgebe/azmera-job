@@ -23,8 +23,12 @@ export default function SignInView() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email.trim() || !password) {
+      showToast("Please enter both your email/phone and password.", "error");
+      return;
+    }
     setSubmitting(true);
-    await authenticateCredentials(email, password, userRole);
+    await authenticateCredentials(email.trim(), password, userRole);
     setSubmitting(false);
   };
 

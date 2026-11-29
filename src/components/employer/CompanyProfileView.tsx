@@ -3,6 +3,7 @@
 import React, { useRef, useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
+import { isValidEmail, isValidEthiopianPhone, isValidUrl } from "@/lib/validation";
 import {
   Building2,
   MapPin,
@@ -148,15 +149,31 @@ export default function CompanyProfileView() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!name.trim() || name.trim().length < 2) {
+      showToast("Organization name must be at least 2 characters.", "error");
+      return;
+    }
+    if (!isValidEmail(email)) {
+      showToast("Please enter a valid recruitment email address.", "error");
+      return;
+    }
+    if (!isValidEthiopianPhone(phone)) {
+      showToast("Please enter a valid Ethiopian contact phone number.", "error");
+      return;
+    }
+    if (website.trim() && !isValidUrl(website)) {
+      showToast("Website URL must start with https:// or http://.", "error");
+      return;
+    }
     setCompany({
       ...company,
-      name,
-      industry,
-      description,
-      location,
-      website,
-      email,
-      phone,
+      name: name.trim(),
+      industry: industry.trim(),
+      description: description.trim(),
+      location: location.trim(),
+      website: website.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
       employeeCount,
     });
     setIsEditing(false);
@@ -165,8 +182,8 @@ export default function CompanyProfileView() {
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inviteName.trim() || !inviteEmail.trim()) {
-      showToast("Please enter the team member's full name and email.", "error");
+    if (!inviteName.trim() || inviteName.trim().length < 2 || !isValidEmail(inviteEmail)) {
+      showToast("Please enter the team member's full name and a valid email address.", "error");
       return;
     }
 

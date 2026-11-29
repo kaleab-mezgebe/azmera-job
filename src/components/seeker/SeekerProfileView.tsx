@@ -142,11 +142,20 @@ export default function SeekerProfileView() {
   };
 
   const handleSavePreferences = () => {
+    const parsedSalary = Number(desiredSalary);
+    if (!Number.isFinite(parsedSalary) || parsedSalary < 0) {
+      showToast("Minimum expected salary must be 0 ETB or higher.", "error");
+      return;
+    }
+    if (!desiredRole.trim()) {
+      showToast("Please enter your desired job title.", "error");
+      return;
+    }
     setSeeker({
       ...seeker,
       preferences: {
-        desiredRole,
-        minSalary: Number(desiredSalary),
+        desiredRole: desiredRole.trim(),
+        minSalary: parsedSalary,
         preferredLocation: seeker.location,
       },
     });

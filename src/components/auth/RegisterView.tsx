@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
+import { getApiErrorMessage, isValidEmail, isValidEthiopianPhone } from "@/lib/validation";
 import {
   User,
   Building2,
@@ -40,6 +41,23 @@ export default function RegisterView() {
       showToast("Please agree to the Terms of Service.", "error");
       return;
     }
+    const displayName = roleType === "seeker" ? fullName.trim() : companyName.trim();
+    if (displayName.length < 2) {
+      showToast(roleType === "seeker" ? "Please enter your full name." : "Please enter your company name.", "error");
+      return;
+    }
+    if (!isValidEmail(email)) {
+      showToast("Please enter a valid email address.", "error");
+      return;
+    }
+    if (!isValidEthiopianPhone(phone)) {
+      showToast("Please enter a valid Ethiopian phone number (e.g. +251 91 123 4567).", "error");
+      return;
+    }
+    if (password.length < 8) {
+      showToast("Password must be at least 8 characters long.", "error");
+      return;
+    }
     if (!otpStep) {
       setSubmitting(true);
       try {
@@ -60,7 +78,7 @@ export default function RegisterView() {
           devCode?: string;
         };
         if (!res.ok || !data?.ok) {
-          showToast(data?.error || "Could not send verification OTP.", "error");
+          showToast(getApiErrorMessage(data, "Could not send verification OTP."), "error");
           setSubmitting(false);
           return;
         }
@@ -79,6 +97,10 @@ export default function RegisterView() {
       } finally {
         setSubmitting(false);
       }
+      return;
+    }
+    if (!/^\d{6}$/.test(otpCode.trim())) {
+      showToast("Please enter the 6-digit verification code.", "error");
       return;
     }
     setSubmitting(true);

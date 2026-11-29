@@ -266,7 +266,7 @@ export default function ApplicantsManagementView() {
             return (
               <div
                 key={col.status}
-                className="w-80 shrink-0 bg-slate-50 dark:bg-[#0C1726] rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[750px]"
+                className="w-[84vw] max-w-xs sm:w-80 shrink-0 bg-slate-50 dark:bg-[#0C1726] rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[750px]"
               >
                 {/* Column header */}
                 <div className={`p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between rounded-t-3xl border-t-4 ${col.color}`}>

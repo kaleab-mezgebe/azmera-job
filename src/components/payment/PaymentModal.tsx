@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { PaymentMethodType, PaymentTransaction, PaymentModalOptions } from "@/types";
 import { openPrintableVatInvoice } from "@/lib/invoice";
+import { getApiErrorMessage, isValidEthiopianPhone } from "@/lib/validation";
 import { MOCK_PAYMENT_GATEWAYS } from "@/data/mockData";
 import {
   X,
@@ -66,6 +67,15 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
   };
 
   const handleConfirmPayment = async () => {
+    if (selectedMethod === "telebirr" && !isValidEthiopianPhone(phoneNumber)) {
+      showToast("Enter a valid Ethiopian phone number (e.g. 0911234567 or +251911234567).", "error");
+      return;
+    }
+    if (selectedMethod === "mpesa" && !isValidEthiopianPhone(safaricomNumber)) {
+      showToast("Enter a valid Safaricom M-Pesa number (e.g. 0712345678).", "error");
+      return;
+    }
+
     setStep("processing");
 
     const payerAccount =
@@ -101,7 +111,7 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
 
       if (!initRes.ok || !initData?.ok || !initData.txRef) {
         setStep("details");
-        showToast(initData?.error || "Payment initialization failed.", "error");
+        showToast(getApiErrorMessage(initData, "Payment initialization failed."), "error");
         return;
       }
 
@@ -731,7 +741,7 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
                     <span className="text-[10px] text-slate-400 font-bold uppercase block">Payment Method</span>
                     <span className="font-bold text-slate-900 dark:text-white uppercase">

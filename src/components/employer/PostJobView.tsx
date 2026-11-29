@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
+import { isTodayOrFutureDate } from "@/lib/validation";
 import { Job, JobType, ExperienceLevel, JobAttachment } from "@/types";
 import { ETHIOPIAN_LOCATIONS, MOCK_CATEGORIES } from "@/data/mockData";
 import WordDocumentEditor from "./WordDocumentEditor";
@@ -328,32 +329,49 @@ We are building high-resilience payment infrastructure powering digital commerce
     });
   })();
 
-  const handleGoToReview = () => {
-    if (!title.trim() || title.trim().length < 3) {
+  const validateJobFields = (requireDeadlineAndDesc: boolean): boolean => {
+    const cleanTitle = title.trim();
+    if (!cleanTitle || cleanTitle.length < 3) {
       showToast("Please enter a Job title (at least 3 characters).", "error");
-      return;
+      return false;
     }
-    if (!deadline.trim()) {
-      showToast("Please select an Application Deadline.", "error");
-      return;
+    if (cleanTitle.length > 100) {
+      showToast("Job title cannot exceed 100 characters.", "error");
+      return false;
     }
-    if (!workingHours.trim()) {
-      showToast("Please specify Working hours.", "error");
-      return;
+    if (salaryMin < 0 || salaryMax < 0 || Number(salaryMax) < Number(salaryMin)) {
+      showToast("Maximum salary (ETB) must be greater than or equal to minimum salary.", "error");
+      return false;
     }
-    if (!description.trim()) {
-      showToast("Please add Role & requirements / job description.", "error");
-      return;
+    if (!Number.isFinite(openingsCount) || openingsCount < 1) {
+      showToast("Number of openings must be at least 1.", "error");
+      return false;
     }
+    if (!requireDeadlineAndDesc) return true;
+
+    if (!deadline.trim() || !isTodayOrFutureDate(deadline)) {
+      showToast("Please select a valid Deadline (today or a future date).", "error");
+      return false;
+    }
+    if (!workingHours.trim() || workingHours.trim().length < 3) {
+      showToast("Please specify valid Working hours.", "error");
+      return false;
+    }
+    if (!description.trim() || description.trim().length < 20) {
+      showToast("Please provide Role & requirements description (at least 20 characters).", "error");
+      return false;
+    }
+    return true;
+  };
+
+  const handleGoToReview = () => {
+    if (!validateJobFields(true)) return;
     setStep(2);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleSaveDraft = () => {
-    if (!title.trim()) {
-      showToast("Please add a job title before saving as draft.", "error");
-      return;
-    }
+    if (!validateJobFields(false)) return;
     if (editingJob) {
       updateJob(editingJob.id, {
         title,

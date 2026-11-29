@@ -1,0 +1,43 @@
+export function isValidEmail(raw: string): boolean {
+  const email = raw.trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
+export function isValidEthiopianPhone(raw: string): boolean {
+  const digits = raw.replace(/[\s()-]/g, "");
+  return /^(?:\+?251[97]\d{8}|0[97]\d{8}|\+?\d{9,15})$/.test(digits);
+}
+
+export function isValidUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+export function isTodayOrFutureDate(dateStr: string): boolean {
+  const trimmed = dateStr.trim();
+  if (!trimmed) return false;
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
+    ? new Date(`${trimmed}T23:59:59`)
+    : new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return false;
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  return parsed.getTime() >= startOfToday.getTime();
+}
+
+export function getApiErrorMessage(data: unknown, fallback: string): string {
+  if (!data || typeof data !== "object") return fallback;
+  const obj = data as { error?: unknown; message?: unknown };
+  if (typeof obj.error === "string" && obj.error.trim()) return obj.error;
+  if (Array.isArray(obj.message) && obj.message.length > 0) {
+    return String(obj.message[0]);
+  }
+  if (typeof obj.message === "string" && obj.message.trim()) return obj.message;
+  return fallback;
+}

@@ -28,6 +28,7 @@ import {
 } from "@/data/mockData";
 import PaymentModal from "@/components/payment/PaymentModal";
 import { LangCode } from "@/lib/i18n";
+import { getApiErrorMessage } from "@/lib/validation";
 
 export type Theme = "light" | "dark";
 
@@ -40,9 +41,20 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T | null> 
       headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
       ...init,
     });
-    const data = (await res.json()) as T;
-    if (!res.ok) return data;
-    return data;
+    const text = await res.text();
+    let data: unknown = null;
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch {
+      data = { error: text || `Request failed (${res.status})` };
+    }
+    if (!res.ok) {
+      if (data && typeof data === "object") {
+        return { ...(data as Record<string, unknown>), ok: false } as T;
+      }
+      return { ok: false, error: `Request failed (${res.status})` } as T;
+    }
+    return data as T;
   } catch {
     return null;
   }
@@ -193,29 +205,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [companies, setCompanies] = useState<Company[]>(MOCK_COMPANIES);
   const [company, setCompanyState] = useState<Company>(MOCK_COMPANIES[1] || MOCK_COMPANIES[0]);
 
-  const setSeeker: React.Dispatch<React.SetStateAction<Candidate>> = useCallback((updater) => {
-    setSeekerState((prev) => {
-      const next = typeof updater === "function" ? updater(prev) : updater;
-      void apiFetch("/api/profile", {
-        method: "PATCH",
-        body: JSON.stringify({ id: next.id, updates: next }),
-      });
-      return next;
-    });
-  }, []);
-
-  const setCompany: React.Dispatch<React.SetStateAction<Company>> = useCallback((updater) => {
-    setCompanyState((prev) => {
-      const next = typeof updater === "function" ? updater(prev) : updater;
-      setCompanies((list) => list.map((c) => (c.id === next.id ? next : c)));
-      void apiFetch("/api/companies", {
-        method: "PATCH",
-        body: JSON.stringify({ id: next.id, updates: next }),
-      });
-      return next;
-    });
-  }, []);
-
   const [jobs, setJobs] = useState<Job[]>(() =>
     MOCK_JOBS.map((j, idx) => ({ ...j, approved: idx < 5 }))
   );
@@ -234,17 +223,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     channels: { platform: true, email: true, telegram: true, sms: false },
     keyword: "Full Stack / React",
   });
-
-  const setJobAlertPrefs: typeof setJobAlertPrefsState = useCallback((updater) => {
-    setJobAlertPrefsState((prev) => {
-      const next = typeof updater === "function" ? updater(prev) : updater;
-      void apiFetch("/api/job-alerts", {
-        method: "PUT",
-        body: JSON.stringify(next),
-      });
-      return next;
-    });
-  }, []);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("All Locations (Ethiopia)");
@@ -270,6 +248,76 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setToastType(type);
     setTimeout(() => setToastMessage((curr) => (curr === msg ? null : curr)), 3500);
   }, []);
+
+  const syncMutation = useCallback(
+    async <T extends { ok?: boolean }>(
+      path: string,
+      init: RequestInit,
+      fallbackError: string,
+      rollback?: () => void
+    ): Promise<T | null> => {
+      const res = await apiFetch<T>(path, init);
+      if (!res || res.ok === false) {
+        rollback?.();
+        showToast(getApiErrorMessage(res, fallbackError), "error");
+        return null;
+      }
+      return res;
+    },
+    [showToast]
+  );
+
+  const setSeeker: React.Dispatch<React.SetStateAction<Candidate>> = useCallback((updater) => {
+    setSeekerState((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      void syncMutation(
+        "/api/profile",
+        {
+          method: "PATCH",
+          body: JSON.stringify({ id: next.id, updates: next }),
+        },
+        "Could not save profile changes. Please verify your session.",
+        () => setSeekerState(prev)
+      );
+      return next;
+    });
+  }, [syncMutation]);
+
+  const setCompany: React.Dispatch<React.SetStateAction<Company>> = useCallback((updater) => {
+    setCompanyState((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      setCompanies((list) => list.map((c) => (c.id === next.id ? next : c)));
+      void syncMutation(
+        "/api/companies",
+        {
+          method: "PATCH",
+          body: JSON.stringify({ id: next.id, updates: next }),
+        },
+        "Could not save company changes.",
+        () => {
+          setCompanyState(prev);
+          setCompanies((list) => list.map((c) => (c.id === prev.id ? prev : c)));
+        }
+      );
+      return next;
+    });
+  }, [syncMutation]);
+
+  const setJobAlertPrefs: typeof setJobAlertPrefsState = useCallback((updater) => {
+    setJobAlertPrefsState((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      void syncMutation(
+        "/api/job-alerts",
+        {
+          method: "PUT",
+          body: JSON.stringify(next),
+        },
+        "Sign in to save job alert preferences.",
+        () => setJobAlertPrefsState(prev)
+      );
+      return next;
+    });
+  }, [syncMutation]);
 
   const applySessionState = useCallback(
     (session: UserSession, availableCompanies: Company[] = MOCK_COMPANIES) => {
@@ -609,15 +657,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleSaveJob = (jobId: string) => {
-    setSavedJobIds((prev) => {
-      const exists = prev.includes(jobId);
-      showToast(exists ? "Removed from saved jobs" : "Job bookmarked!", "success");
-      return exists ? prev.filter((id) => id !== jobId) : [...prev, jobId];
-    });
-    void apiFetch("/api/saved-jobs", {
-      method: "POST",
-      body: JSON.stringify({ jobId, userId: seeker.id }),
-    });
+    const prevIds = savedJobIds;
+    const exists = prevIds.includes(jobId);
+    setSavedJobIds(exists ? prevIds.filter((id) => id !== jobId) : [...prevIds, jobId]);
+    void (async () => {
+      const res = await syncMutation<{ ok?: boolean }>(
+        "/api/saved-jobs",
+        {
+          method: "POST",
+          body: JSON.stringify({ jobId, userId: seeker.id }),
+        },
+        "Sign in to save jobs to your account.",
+        () => setSavedJobIds(prevIds)
+      );
+      if (res?.ok) {
+        showToast(exists ? "Removed from saved jobs" : "Job bookmarked!", "success");
+      }
+    })();
   };
 
   const isJobSaved = (jobId: string) => savedJobIds.includes(jobId);
@@ -662,22 +718,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     setApplications((prev) => [newApp, ...prev]);
     setJobs((prev) => prev.map((j) => (j.id === jobId ? { ...j, applicantCount: j.applicantCount + 1 } : j)));
-    setNotifications((prev) => [
-      {
-        id: `notif-${Date.now()}`,
-        title: "Application Received",
-        message: `Your application for "${job.title}" at ${job.companyName} was submitted.`,
-        timestamp: "Just now",
-        read: false,
-        type: "application",
-        targetRole: "seeker",
-      },
-      ...prev,
-    ]);
-    showToast("Application submitted successfully!");
 
     void (async () => {
-      const res = await apiFetch<{ ok?: boolean; application?: Application; notification?: NotificationItem }>(
+      const res = await syncMutation<{ ok?: boolean; application?: Application; notification?: NotificationItem }>(
         "/api/applications",
         {
           method: "POST",
@@ -692,10 +735,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             cvUrl,
             screeningAnswers,
           }),
+        },
+        "Could not submit application. Please sign in as a Job Seeker and try again.",
+        () => {
+          setApplications((prev) => prev.filter((a) => a.id !== tempId));
+          setJobs((prev) =>
+            prev.map((j) => (j.id === jobId ? { ...j, applicantCount: Math.max(0, j.applicantCount - 1) } : j))
+          );
         }
       );
       if (res?.ok && res.application) {
         setApplications((prev) => prev.map((a) => (a.id === tempId ? res.application! : a)));
+        if (res.notification) {
+          setNotifications((prev) => [res.notification!, ...prev]);
+        }
+        showToast("Application submitted successfully!");
       }
     })();
 
@@ -711,8 +765,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         j.id === target.jobId ? { ...j, applicantCount: Math.max(0, j.applicantCount - 1) } : j
       )
     );
-    showToast(`Application for "${target.jobTitle}" withdrawn.`, "info");
-    void apiFetch(`/api/applications/${appId}`, { method: "DELETE" });
+    void (async () => {
+      const res = await syncMutation<{ ok?: boolean }>(
+        `/api/applications/${appId}`,
+        { method: "DELETE" },
+        "Could not withdraw application.",
+        () => {
+          setApplications((prev) => [target, ...prev]);
+          setJobs((prev) =>
+            prev.map((j) => (j.id === target.jobId ? { ...j, applicantCount: j.applicantCount + 1 } : j))
+          );
+        }
+      );
+      if (res?.ok) {
+        showToast(`Application for "${target.jobTitle}" withdrawn.`, "info");
+      }
+    })();
   };
 
   const updateApplicationStatus = (
@@ -721,6 +789,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     notes?: string,
     rating?: number
   ) => {
+    const prevApp = applications.find((a) => a.id === appId);
     setApplications((prev) =>
       prev.map((app) =>
         app.id === appId
@@ -733,79 +802,139 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           : app
       )
     );
-    if (typeof rating !== "number" || notes) {
-      showToast(`Status updated: ${newStatus}`);
-    }
-    void apiFetch(`/api/applications/${appId}`, {
-      method: "PATCH",
-      body: JSON.stringify({ status: newStatus, notes, rating }),
-    });
+    void (async () => {
+      const res = await syncMutation<{ ok?: boolean; application?: Application }>(
+        `/api/applications/${appId}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ status: newStatus, notes, rating }),
+        },
+        "Could not update candidate application.",
+        () => {
+          if (prevApp) {
+            setApplications((prev) => prev.map((a) => (a.id === appId ? prevApp : a)));
+          }
+        }
+      );
+      if (res?.ok && (typeof rating !== "number" || notes)) {
+        showToast(`Status updated: ${newStatus}`);
+      }
+    })();
   };
 
   const postNewJob = (jobData: Omit<Job, "id" | "postedDate" | "applicantCount"> & { paymentTxRef?: string }) => {
     const tempId = `job-${Date.now()}`;
     const optimistic: Job = {
       ...jobData,
-      approved: true,
+      approved: jobData.status === "Draft" ? false : Boolean(jobData.paymentTxRef),
       id: tempId,
       postedDate: "Just now",
       applicantCount: 0,
     };
     setJobs((prev) => [optimistic, ...prev]);
-    showToast(jobData.status === "Draft" ? "Vacancy saved as draft!" : "Vacancy published successfully!");
 
     void (async () => {
-      const res = await apiFetch<{ ok?: boolean; job?: Job }>("/api/jobs", {
-        method: "POST",
-        body: JSON.stringify(jobData),
-      });
+      const res = await syncMutation<{ ok?: boolean; job?: Job }>(
+        "/api/jobs",
+        {
+          method: "POST",
+          body: JSON.stringify(jobData),
+        },
+        "Could not publish vacancy. Please verify payment and employer permissions.",
+        () => setJobs((prev) => prev.filter((j) => j.id !== tempId))
+      );
       if (res?.ok && res.job) {
         setJobs((prev) => prev.map((j) => (j.id === tempId ? res.job! : j)));
+        showToast(jobData.status === "Draft" ? "Vacancy saved as draft!" : "Vacancy published successfully!");
       }
     })();
   };
 
   const updateJob = (jobId: string, updates: Partial<Job>) => {
+    const prevJob = jobs.find((j) => j.id === jobId);
     setJobs((prev) => prev.map((j) => (j.id === jobId ? { ...j, ...updates } : j)));
     setEditingJob(null);
-    showToast("Vacancy updated successfully!", "success");
-    void apiFetch(`/api/jobs/${jobId}`, {
-      method: "PATCH",
-      body: JSON.stringify(updates),
-    });
+    void (async () => {
+      const res = await syncMutation<{ ok?: boolean; job?: Job }>(
+        `/api/jobs/${jobId}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify(updates),
+        },
+        "Could not update vacancy.",
+        () => {
+          if (prevJob) setJobs((prev) => prev.map((j) => (j.id === jobId ? prevJob : j)));
+        }
+      );
+      if (res?.ok) {
+        showToast("Vacancy updated successfully!", "success");
+      }
+    })();
   };
 
   const closeJob = (jobId: string) => {
     const target = jobs.find((j) => j.id === jobId);
-    const nextStatus = target?.status === "Active" ? "Closed" : "Active";
+    if (!target) return;
+    const nextStatus = target.status === "Active" ? "Closed" : "Active";
     setJobs((prev) => prev.map((j) => (j.id === jobId ? { ...j, status: nextStatus } : j)));
-    showToast("Job status updated");
-    void apiFetch(`/api/jobs/${jobId}`, {
-      method: "PATCH",
-      body: JSON.stringify({ status: nextStatus }),
-    });
+    void (async () => {
+      const res = await syncMutation<{ ok?: boolean }>(
+        `/api/jobs/${jobId}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ status: nextStatus }),
+        },
+        "Could not update job status.",
+        () => setJobs((prev) => prev.map((j) => (j.id === jobId ? target : j)))
+      );
+      if (res?.ok) {
+        showToast("Job status updated");
+      }
+    })();
   };
 
   const deleteJob = (jobId: string) => {
+    const target = jobs.find((j) => j.id === jobId);
     setJobs((prev) => prev.filter((j) => j.id !== jobId));
-    showToast("Vacancy deleted.", "info");
-    void apiFetch(`/api/jobs/${jobId}`, { method: "DELETE" });
+    void (async () => {
+      const res = await syncMutation<{ ok?: boolean }>(
+        `/api/jobs/${jobId}`,
+        { method: "DELETE" },
+        "Could not delete vacancy.",
+        () => {
+          if (target) setJobs((prev) => [target, ...prev]);
+        }
+      );
+      if (res?.ok) {
+        showToast("Vacancy deleted.", "info");
+      }
+    })();
   };
 
   const toggleJobApproval = (jobId: string) => {
     const target = jobs.find((j) => j.id === jobId);
-    const nextApproved = !target?.approved;
+    if (!target) return;
+    const nextApproved = !target.approved;
     setJobs((prev) => prev.map((j) => (j.id === jobId ? { ...j, approved: nextApproved } : j)));
-    showToast(
-      nextApproved
-        ? "Job listing verified and approved for live broadcast!"
-        : "Job listing set to Pending Review",
-      nextApproved ? "success" : "info"
-    );
-    void apiFetch(`/api/jobs/${jobId}`, {
-      method: "PATCH",
-      body: JSON.stringify({ approved: nextApproved }),
-    });
+    void (async () => {
+      const res = await syncMutation<{ ok?: boolean }>(
+        `/api/jobs/${jobId}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ approved: nextApproved }),
+        },
+        "Only administrators can approve or revoke vacancies.",
+        () => setJobs((prev) => prev.map((j) => (j.id === jobId ? target : j)))
+      );
+      if (res?.ok) {
+        showToast(
+          nextApproved
+            ? "Job listing verified and approved for live broadcast!"
+            : "Job listing set to Pending Review",
+          nextApproved ? "success" : "info"
+        );
+      }
+    })();
   };
 
   const switchEmployerCompany = (companyId: string) => {
@@ -818,7 +947,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const toggleCompanyVerified = (companyId: string) => {
     const target = companies.find((c) => c.id === companyId);
-    const next = !target?.verified;
+    if (!target) return;
+    const next = !target.verified;
     setCompanies((prev) =>
       prev.map((c) => {
         if (c.id !== companyId) return c;
@@ -826,13 +956,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return { ...c, verified: next };
       })
     );
-    if (target) {
-      showToast(`${target.name} KYC status: ${next ? "Verified" : "Pending"}`, next ? "success" : "info");
-    }
-    void apiFetch("/api/companies", {
-      method: "PATCH",
-      body: JSON.stringify({ id: companyId, updates: { verified: next } }),
-    });
+    void (async () => {
+      const res = await syncMutation<{ ok?: boolean }>(
+        "/api/companies",
+        {
+          method: "PATCH",
+          body: JSON.stringify({ id: companyId, updates: { verified: next } }),
+        },
+        "Only administrators can verify company KYC status.",
+        () => {
+          setCompanies((prev) => prev.map((c) => (c.id === companyId ? target : c)));
+          if (company.id === companyId) setCompanyState(target);
+        }
+      );
+      if (res?.ok) {
+        showToast(`${target.name} KYC status: ${next ? "Verified" : "Pending"}`, next ? "success" : "info");
+      }
+    })();
   };
 
   const selectCandidate = (candId: string | null) => setSelectedCandidateId(candId);
@@ -854,14 +994,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         )
       );
     }
-    showToast("Interview scheduled!");
     void (async () => {
-      const res = await apiFetch<{ ok?: boolean; interview?: Interview }>("/api/interviews", {
-        method: "POST",
-        body: JSON.stringify(interviewData),
-      });
+      const res = await syncMutation<{ ok?: boolean; interview?: Interview }>(
+        "/api/interviews",
+        {
+          method: "POST",
+          body: JSON.stringify(interviewData),
+        },
+        "Could not schedule interview.",
+        () => setInterviews((prev) => prev.filter((iv) => iv.id !== tempId))
+      );
       if (res?.ok && res.interview) {
         setInterviews((prev) => prev.map((iv) => (iv.id === tempId ? res.interview! : iv)));
+        showToast("Interview scheduled!");
       }
     })();
   };
@@ -870,21 +1015,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     interviewId: string,
     status: "Confirmed" | "Reschedule Requested" | "Completed" | "Cancelled"
   ) => {
+    const prevIv = interviews.find((i) => i.id === interviewId);
     setInterviews((prev) => prev.map((i) => (i.id === interviewId ? { ...i, status } : i)));
-    showToast(
-      status === "Confirmed"
-        ? "Interview attendance confirmed!"
-        : status === "Completed"
-        ? "Interview marked as completed!"
-        : status === "Reschedule Requested"
-        ? "Reschedule request sent to hiring team."
-        : "Interview declined.",
-      status === "Confirmed" || status === "Completed" ? "success" : "info"
-    );
-    void apiFetch(`/api/interviews/${interviewId}`, {
-      method: "PATCH",
-      body: JSON.stringify({ status }),
-    });
+    void (async () => {
+      const res = await syncMutation<{ ok?: boolean }>(
+        `/api/interviews/${interviewId}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ status }),
+        },
+        "Could not update interview status.",
+        () => {
+          if (prevIv) setInterviews((prev) => prev.map((i) => (i.id === interviewId ? prevIv : i)));
+        }
+      );
+      if (res?.ok) {
+        showToast(
+          status === "Confirmed"
+            ? "Interview attendance confirmed!"
+            : status === "Completed"
+            ? "Interview marked as completed!"
+            : status === "Reschedule Requested"
+            ? "Reschedule request sent to hiring team."
+            : "Interview declined.",
+          status === "Confirmed" || status === "Completed" ? "success" : "info"
+        );
+      }
+    })();
   };
 
   const markNotificationRead = (id: string) => {

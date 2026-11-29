@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { isTodayOrFutureDate, isValidEthiopianPhone, isValidUrl } from "@/lib/validation";
 import { Candidate, Application } from "@/types";
 import {
   X,
@@ -61,6 +62,26 @@ export default function ScheduleInterviewModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isTodayOrFutureDate(date)) {
+      showToast("Interview date must be today or in the future.", "error");
+      return;
+    }
+    if (!time.trim() || !interviewerName.trim()) {
+      showToast("Please fill in the time slot and interviewer name.", "error");
+      return;
+    }
+    if (type === "Google Meet" && !isValidUrl(locationOrLink)) {
+      showToast("Please enter a valid video meeting link starting with https:// or http://.", "error");
+      return;
+    }
+    if (type === "Phone" && !isValidEthiopianPhone(locationOrLink)) {
+      showToast("Please enter a valid Ethiopian/contact phone number.", "error");
+      return;
+    }
+    if (type === "In-person" && locationOrLink.trim().length < 5) {
+      showToast("Please enter the office address for the in-person interview.", "error");
+      return;
+    }
     const chosenJob = jobs.find((j) => j.id === selectedJobId) || fallbackJob;
     scheduleInterview({
       applicationId: application?.id || `app-${Date.now()}`,
