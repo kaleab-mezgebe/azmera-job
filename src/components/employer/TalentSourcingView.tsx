@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
+import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { Candidate, TalentPool, Job } from "@/types";
 import {
@@ -56,7 +57,7 @@ export default function TalentSourcingView() {
   useEffect(() => {
     void (async () => {
       try {
-        const res = await fetch("/api/talent-pools", { credentials: "include" });
+        const res = await apiFetchRaw("/api/talent-pools");
         const data = (await res.json()) as { ok?: boolean; pools?: TalentPool[] };
         if (res.ok && data?.ok && Array.isArray(data.pools)) {
           setTalentPools(data.pools);
@@ -98,10 +99,8 @@ export default function TalentSourcingView() {
     if (!newPoolName.trim()) return;
     const poolName = newPoolName.trim();
     try {
-      const res = await fetch("/api/talent-pools", {
+      const res = await apiFetchRaw("/api/talent-pools", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: poolName, candidateIds: [] }),
       });
       const data = (await res.json()) as { ok?: boolean; pool?: TalentPool; error?: string };
@@ -132,10 +131,8 @@ export default function TalentSourcingView() {
     showToast("Updated candidate in Talent Pool!", "success");
 
     try {
-      await fetch(`/api/talent-pools/${encodeURIComponent(poolId)}`, {
+      await apiFetchRaw(`/api/talent-pools/${encodeURIComponent(poolId)}`, {
         method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ candidateIds: nextIds }),
       });
     } catch {
@@ -151,10 +148,8 @@ export default function TalentSourcingView() {
     const targetJob = jobs.find((j) => j.id === selectedJobToInvite);
     const jobTitle = targetJob?.title || "role";
     try {
-      const res = await fetch("/api/notifications/invite", {
+      const res = await apiFetchRaw("/api/notifications/invite", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           candidateId: inviteCandidate.id,
           candidateName: inviteCandidate.name,

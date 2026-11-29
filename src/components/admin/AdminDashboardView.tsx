@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
+import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { Candidate, DisputeItem } from "@/types";
 import { exportTransactionsCsv, openPrintableVatInvoice } from "@/lib/invoice";
@@ -141,7 +142,7 @@ export default function AdminDashboardView() {
     if (adminTab === "users") {
       void (async () => {
         try {
-          const res = await fetch("/api/admin/users", { credentials: "include" });
+          const res = await apiFetchRaw("/api/admin/users");
           const data = (await res.json()) as {
             ok?: boolean;
             users?: Array<{
@@ -176,7 +177,7 @@ export default function AdminDashboardView() {
     if (adminTab === "disputes") {
       void (async () => {
         try {
-          const res = await fetch("/api/admin/disputes", { credentials: "include" });
+          const res = await apiFetchRaw("/api/admin/disputes");
           const data = (await res.json()) as { ok?: boolean; disputes?: DisputeItem[] };
           if (res.ok && data?.ok && Array.isArray(data.disputes) && data.disputes.length > 0) {
             setDisputes(data.disputes);
@@ -189,7 +190,7 @@ export default function AdminDashboardView() {
     if (adminTab !== "audit") return;
     void (async () => {
       try {
-        const res = await fetch("/api/audit-logs?limit=50", { credentials: "include" });
+        const res = await apiFetchRaw("/api/audit-logs?limit=50");
         const data = (await res.json()) as {
           ok?: boolean;
           logs?: Array<{
@@ -332,10 +333,8 @@ export default function AdminDashboardView() {
     if (!targetUser) return;
     const newStatus = targetUser.status === "Active" ? "Suspended" : "Active";
     try {
-      const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}/status`, {
+      const res = await apiFetchRaw(`/api/admin/users/${encodeURIComponent(userId)}/status`, {
         method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
       });
       const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; message?: string } | null;
@@ -352,10 +351,8 @@ export default function AdminDashboardView() {
 
   const handleResolveDispute = async (dispId: string, action: "dismiss" | "suspend") => {
     try {
-      const res = await fetch(`/api/admin/disputes/${encodeURIComponent(dispId)}`, {
+      const res = await apiFetchRaw(`/api/admin/disputes/${encodeURIComponent(dispId)}`, {
         method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action }),
       });
       const data = (await res.json().catch(() => null)) as { ok?: boolean; dispute?: DisputeItem; error?: string } | null;
@@ -372,9 +369,8 @@ export default function AdminDashboardView() {
 
   const handleAdminResetPassword = async (userId: string, email: string) => {
     try {
-      const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}/reset-password`, {
+      const res = await apiFetchRaw(`/api/admin/users/${encodeURIComponent(userId)}/reset-password`, {
         method: "POST",
-        credentials: "include",
       });
       const data = (await res.json().catch(() => null)) as {
         ok?: boolean;
@@ -406,10 +402,8 @@ export default function AdminDashboardView() {
       .join("\n");
     const text = `📢 Azmera Jobs Official Daily Digest\n\n${activeLines}\n\n🌐 Apply now on azmerajobs.com`;
     try {
-      const res = await fetch("/api/broadcast", {
+      const res = await apiFetchRaw("/api/broadcast", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, lang }),
       });
       const data = (await res.json()) as { ok?: boolean; delivered?: boolean; channelId?: string; error?: string };

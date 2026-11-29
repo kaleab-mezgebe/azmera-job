@@ -29,18 +29,13 @@ import {
 import PaymentModal from "@/components/payment/PaymentModal";
 import { LangCode } from "@/lib/i18n";
 import { getApiErrorMessage } from "@/lib/validation";
+import { apiFetchRaw, setAuthToken } from "@/lib/api";
 
 export type Theme = "light" | "dark";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_PATH || "";
-
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T | null> {
   try {
-    const res = await fetch(`${API_BASE}${path}`, {
-      credentials: "include",
-      headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
-      ...init,
-    });
+    const res = await apiFetchRaw(path, init);
     const text = await res.text();
     let data: unknown = null;
     try {
@@ -562,11 +557,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const authenticateCredentials = useCallback(
     async (identifier: string, password: string, targetRole?: "admin" | "employer" | "seeker") => {
-      const res = await apiFetch<{ ok?: boolean; user?: UserSession; error?: string }>("/api/auth/login", {
+      const res = await apiFetch<{ ok?: boolean; user?: UserSession; token?: string; error?: string }>("/api/auth/login", {
         method: "POST",
         body: JSON.stringify({ mode: "credentials", identifier, password, role: targetRole }),
       });
       if (res?.ok && res.user) {
+        if (res.token) setAuthToken(res.token);
         applySessionState(res.user, companies);
         await refreshBootstrap();
         showToast(`Signed in as ${res.user.name}`, "success");
@@ -590,11 +586,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       password: string;
       otpCode?: string;
     }) => {
-      const res = await apiFetch<{ ok?: boolean; user?: UserSession; error?: string }>("/api/auth/register", {
+      const res = await apiFetch<{ ok?: boolean; user?: UserSession; token?: string; error?: string }>("/api/auth/register", {
         method: "POST",
         body: JSON.stringify(payload),
       });
       if (res?.ok && res.user) {
+        if (res.token) setAuthToken(res.token);
         const freshCompanies = await apiFetch<{ companies?: Company[] }>("/api/companies");
         const nextCos = freshCompanies?.companies || companies;
         if (freshCompanies?.companies) setCompanies(freshCompanies.companies);
@@ -619,6 +616,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setNotifications([]);
     setTransactions([]);
     setSavedJobIds([]);
+    setAuthToken(null);
     localStorage.removeItem("azm_session");
     localStorage.removeItem("azm_role");
     localStorage.setItem("azm_tab", "landing");

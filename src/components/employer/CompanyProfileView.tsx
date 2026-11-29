@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { isValidEmail, isValidEthiopianPhone, isValidUrl } from "@/lib/validation";
 import {
@@ -76,10 +77,8 @@ export default function CompanyProfileView() {
         reader.onerror = () => reject(new Error("Could not read file"));
         reader.readAsDataURL(file);
       });
-      const res = await fetch("/api/uploads", {
+      const res = await apiFetchRaw("/api/uploads", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           filename: file.name,
           mimeType: file.type || "application/pdf",

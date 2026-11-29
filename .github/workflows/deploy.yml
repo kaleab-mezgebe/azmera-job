@@ -34,6 +34,9 @@ jobs:
         run: npm ci
 
       - name: Build with Next.js
+        env:
+          NEXT_OUTPUT_EXPORT: "true"
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || 'https://azmera-backend-h1xf.onrender.com' }}
         run: npx next build
 
       - name: Upload artifact

@@ -1,4 +1,5 @@
 import { PaymentTransaction } from "@/types";
+import { resolveApiAssetUrl } from "@/lib/api";
 
 function escapeHtml(raw: unknown): string {
   return String(raw ?? "")
@@ -170,9 +171,10 @@ export function exportTransactionsCsv(transactions: PaymentTransaction[]): void 
 }
 
 export function downloadDocumentOrSummary(filename: string, fallbackContent: string, url?: string): void {
-  if (url && (/^https?:\/\//i.test(url) || url.startsWith("/api/"))) {
+  const resolved = resolveApiAssetUrl(url);
+  if (resolved && (/^https?:\/\//i.test(resolved) || resolved.startsWith("/api/"))) {
     const a = document.createElement("a");
-    a.href = url;
+    a.href = resolved;
     a.download = filename;
     a.target = "_blank";
     a.rel = "noopener noreferrer";

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { resolveApiAssetUrl } from "@/lib/api";
 
 /**
  * Strips HTML tags and markdown symbols for compact card previews / search snippets.
@@ -198,7 +199,7 @@ export function renderJobDescriptionHtml(raw: string): string {
       .replace(/!\[(.*?)\]\((.*?)\)/g, (_m, alt: string, url: string) => {
         if (!isSafeImageUrl(url)) return "";
         const safeAlt = alt.replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        const safeUrl = url.trim().replace(/"/g, "&quot;");
+        const safeUrl = (resolveApiAssetUrl(url.trim()) || url.trim()).replace(/"/g, "&quot;");
         return `<div class="my-4 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm"><img src="${safeUrl}" alt="${safeAlt}" class="w-full max-h-80 object-cover"/><div class="p-2 text-[11px] text-center text-slate-500 font-medium">${safeAlt}</div></div>`;
       });
   };

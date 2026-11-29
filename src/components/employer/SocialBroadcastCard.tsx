@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
+import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import {
   Share2,
@@ -35,8 +36,10 @@ export default function SocialBroadcastCard() {
   const [salary, setSalary] = useState("20,000 - 30,000 ETB");
   const [isDirectApply, setIsDirectApply] = useState(true);
 
-  // Selected top customer vacancies for the broadcast
-  const broadcastJobs = jobs.slice(0, 8);
+  // Selected top live verified customer vacancies for the broadcast
+  const broadcastJobs = jobs
+    .filter((j) => j.approved !== false && j.status === "Active")
+    .slice(0, 8);
 
   // Generate formatted text based on language
   const generateBroadcastText = () => {
@@ -129,10 +132,8 @@ export default function SocialBroadcastCard() {
     setPublishingTg(true);
     try {
       const text = generateBroadcastText();
-      const res = await fetch("/api/broadcast", {
+      const res = await apiFetchRaw("/api/broadcast", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, lang: selectedLang }),
       });
       const data = (await res.json()) as {

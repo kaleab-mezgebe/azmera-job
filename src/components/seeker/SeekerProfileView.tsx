@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
 import {
@@ -81,10 +82,8 @@ export default function SeekerProfileView() {
       }
 
       try {
-        const res = await fetch("/api/uploads", {
+        const res = await apiFetchRaw("/api/uploads", {
           method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             filename: file.name,
             mimeType: file.type || "application/pdf",
@@ -615,9 +614,8 @@ export default function SeekerProfileView() {
                   onClick={async () => {
                     if (!window.confirm("Deactivate your Azmera Jobs account and sign out?")) return;
                     try {
-                      const res = await fetch("/api/auth/deactivate", {
+                      const res = await apiFetchRaw("/api/auth/deactivate", {
                         method: "POST",
-                        credentials: "include",
                       });
                       const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
                       if (!res.ok || !data?.ok) {

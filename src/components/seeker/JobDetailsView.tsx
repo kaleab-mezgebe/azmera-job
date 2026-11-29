@@ -289,9 +289,21 @@ export default function JobDetailsView() {
               </span>
             )}
             {selectedJob.sourceCircular && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                📋 Source: {selectedJob.sourceCircular}
-              </span>
+              /^https?:\/\//i.test(selectedJob.sourceCircular) ? (
+                <a
+                  href={selectedJob.sourceCircular}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-[#0A2540] text-white hover:bg-[#07192C] dark:bg-[#F59E0B] dark:text-[#0A2540] transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Apply on Official Portal</span>
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                  📋 Source: {selectedJob.sourceCircular}
+                </span>
+              )
             )}
           </div>
         )}

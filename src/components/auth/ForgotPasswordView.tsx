@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { getApiErrorMessage, isValidEmail, isValidEthiopianPhone } from "@/lib/validation";
 import { Mail, Phone, ArrowRight, ArrowLeft, KeyRound, CheckCircle2 } from "lucide-react";
@@ -34,10 +35,8 @@ export default function ForgotPasswordView() {
     }
     setSubmitting(true);
     try {
-      const res = await fetch("/api/auth/otp/request", {
+      const res = await apiFetchRaw("/api/auth/otp/request", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier: trimmed, purpose: "reset" }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; devCode?: string };
@@ -76,10 +75,8 @@ export default function ForgotPasswordView() {
     }
     setSubmitting(true);
     try {
-      const res = await fetch("/api/auth/reset-password", {
+      const res = await apiFetchRaw("/api/auth/reset-password", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier: identifier.trim(), code, newPassword }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };

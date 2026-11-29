@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { apiFetchRaw } from "@/lib/api";
 import { Job } from "@/types";
 import { t } from "@/lib/i18n";
 import {
@@ -53,10 +54,8 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
         reader.onerror = () => reject(new Error("Read failed"));
         reader.readAsDataURL(file);
       });
-      const res = await fetch("/api/uploads", {
+      const res = await apiFetchRaw("/api/uploads", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           filename: file.name,
           mimeType: file.type || "application/pdf",

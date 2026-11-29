@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useApp } from "@/context/AppContext";
+import { apiFetchRaw, resolveApiAssetUrl } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { Conversation, MessageItem } from "@/types";
 import ScheduleInterviewModal from "@/components/employer/ScheduleInterviewModal";
@@ -151,10 +152,9 @@ export default function MessagesView() {
   const activeConv = conversations.find((c) => c.id === activeConvId) || conversations[0];
 
   useEffect(() => {
-    const base = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_PATH || "";
     void (async () => {
       try {
-        const res = await fetch(`${base}/api/messages`, { credentials: "include" });
+        const res = await apiFetchRaw("/api/messages");
         if (res.ok) {
           const data = (await res.json()) as { conversations?: Conversation[] };
           if (Array.isArray(data.conversations) && data.conversations.length > 0) {
@@ -200,11 +200,8 @@ export default function MessagesView() {
     });
 
     setConversations(updatedConvs);
-    const base = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_PATH || "";
-    void fetch(`${base}/api/messages`, {
+    void apiFetchRaw("/api/messages", {
       method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ conversationId: activeConv.id, message: newMsg }),
     }).catch(() => {});
   };
@@ -231,10 +228,8 @@ export default function MessagesView() {
         reader.onerror = () => reject(new Error("Read failed"));
         reader.readAsDataURL(file);
       });
-      const res = await fetch("/api/uploads", {
+      const res = await apiFetchRaw("/api/uploads", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           filename: file.name,
           mimeType: file.type || "application/pdf",
@@ -250,7 +245,9 @@ export default function MessagesView() {
         showToast(data?.error || "Attachment upload failed.", "error");
         return;
       }
-      sendMessageContent(`Attachment: ${data.file.originalName} (${data.file.sizeLabel}) — ${data.file.url}`);
+      sendMessageContent(
+        `Attachment: ${data.file.originalName} (${data.file.sizeLabel}) — ${resolveApiAssetUrl(data.file.url)}`
+      );
       showToast(`Sent attachment "${data.file.originalName}"!`, "success");
     } catch {
       showToast("Error uploading attachment.", "error");
@@ -329,11 +326,8 @@ export default function MessagesView() {
                     setConversations((prev) =>
                       prev.map((c) => (c.id === conv.id ? { ...c, unreadCount: 0 } : c))
                     );
-                    const base = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_PATH || "";
-                    void fetch(`${base}/api/messages`, {
+                    void apiFetchRaw("/api/messages", {
                       method: "PATCH",
-                      credentials: "include",
-                      headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ conversationId: conv.id }),
                     }).catch(() => {});
                   }}

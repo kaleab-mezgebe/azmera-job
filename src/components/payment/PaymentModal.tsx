@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { apiFetchRaw } from "@/lib/api";
 import { PaymentMethodType, PaymentTransaction, PaymentModalOptions } from "@/types";
 import { openPrintableVatInvoice } from "@/lib/invoice";
 import { getApiErrorMessage, isValidEthiopianPhone } from "@/lib/validation";
@@ -86,10 +87,8 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
         : "1000 4829 ****";
 
     try {
-      const initRes = await fetch("/api/payments/initiate", {
+      const initRes = await apiFetchRaw("/api/payments/initiate", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           sku: options.sku,
           amount: options.amount,
@@ -124,10 +123,8 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
         return;
       }
 
-      const confirmRes = await fetch("/api/payments/confirm-sandbox", {
+      const confirmRes = await apiFetchRaw("/api/payments/confirm-sandbox", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           txRef: initData.txRef,
           method: selectedMethod,
@@ -165,10 +162,8 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
     if (!pendingTxRef) return;
     setVerifyingChapa(true);
     try {
-      const res = await fetch("/api/payments/verify", {
+      const res = await apiFetchRaw("/api/payments/verify", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ txRef: pendingTxRef }),
       });
       const data = (await res.json()) as {

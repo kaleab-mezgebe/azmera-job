@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { getApiErrorMessage, isValidEmail, isValidEthiopianPhone } from "@/lib/validation";
 import {
@@ -61,10 +62,8 @@ export default function RegisterView() {
     if (!otpStep) {
       setSubmitting(true);
       try {
-        const res = await fetch("/api/auth/otp/request", {
+        const res = await apiFetchRaw("/api/auth/otp/request", {
           method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             identifier: (phone.trim().length > 6 ? phone : email).trim(),
             phone: phone.trim() || undefined,
