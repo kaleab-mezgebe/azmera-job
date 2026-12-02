@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { Job } from "@/types";
 import { t, tStatus, tCategory, tJobType, tWorkplaceType } from "@/lib/i18n";
 import { formatSalaryRange } from "@/lib/validation";
+import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
 import {
   Briefcase,
   Users,
@@ -392,7 +393,7 @@ export default function ManageJobsView() {
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
                 <span className="text-[10px] font-bold uppercase text-slate-400">Telegram Views</span>
                 <p className="text-2xl font-black text-[#0A2540] dark:text-[#F59E0B] mt-1">980</p>
-                <span className="text-[10px] text-slate-500 font-bold">@Azmera_Jobs</span>
+                <span className="text-[10px] text-slate-500 font-bold">{AZMERA_TELEGRAM_HANDLE}</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">

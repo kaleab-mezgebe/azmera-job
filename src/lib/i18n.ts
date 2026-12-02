@@ -1,4 +1,6 @@
- export type LangCode = "en" | "am" | "om" | "ti";
+ import { AZMERA_TELEGRAM_HANDLE } from "./constants";
+
+export type LangCode = "en" | "am" | "om" | "ti";
 
 export type TranslationKey =
   | "home"
@@ -437,7 +439,7 @@ export const translations: Translations = {
     recruitmentAdvantageSubtitle: "A purpose-built platform engineered to eliminate ghost jobs, accelerate candidate screening, and offer 100% salary transparency.",
     modernRecruitmentStandard: "THE MODERN RECRUITMENT STANDARD",
     directScreeningTitle: "Direct Agent Screening & Fast-Track Application",
-    directScreeningDesc: "Skip the resume black hole. For direct customer orders (such as hospitality staff at Skylight, office/finance roles, or site engineers), candidates apply directly to Azmera via Telegram (@No_iz1) or follow @Azmera_Jobs, getting matched with hiring managers in under 48 hours.",
+    directScreeningDesc: `Skip the resume black hole. For direct customer orders (such as hospitality staff at Skylight, office/finance roles, or site engineers), candidates apply directly to Azmera via Telegram (${AZMERA_TELEGRAM_HANDLE}), getting matched with hiring managers in under 48 hours.`,
     zeroAgencyFee: "Zero agency fee for job seekers • Fast telephone screening",
     viewFastTrack: "View Fast-Track Openings",
     salaryTransparencyTitle: "Guaranteed ETB Salary Transparency",
@@ -456,7 +458,7 @@ export const translations: Translations = {
     apply: "Apply Now",
     telegramBannerTitle: "Join Ethiopia's Largest Job Network on Telegram",
     telegramBannerDesc: "Get instant vacancy circulars, interview invitations, and verified salary benchmarks delivered directly to your phone.",
-    joinTelegramBtn: "Join @Azmera_Jobs on Telegram",
+    joinTelegramBtn: `Join ${AZMERA_TELEGRAM_HANDLE} on Telegram`,
     // Search & Filters
     filterBySector: "Filter by Sector",
     employmentType: "Employment Type",
@@ -779,7 +781,7 @@ export const translations: Translations = {
     apply: "አሁን አመልክት",
     telegramBannerTitle: "በቴሌግራም የኢትዮጵያ ትልቁን የሥራ ማህበረሰብ ይቀላቀሉ",
     telegramBannerDesc: "አዳዲስ የሥራ ማስታወቂያዎችን፣ የቃለ-መጠይቅ ጥሪዎችን እና የደሞዝ መረጃዎችን በቀጥታ በስልክዎ ያግኙ።",
-    joinTelegramBtn: "@Azmera_Jobs ቴሌግራም ይቀላቀሉ",
+    joinTelegramBtn: `${AZMERA_TELEGRAM_HANDLE} ቴሌግራም ይቀላቀሉ`,
     // Search & Filters
     filterBySector: "በሥራ ዘርፍ ለይ",
     employmentType: "የቅጥር ሁኔታ",
@@ -1083,7 +1085,7 @@ export const translations: Translations = {
     recruitmentAdvantageSubtitle: "Beeksisa sobaa dhabamsiisuuf, sakatta'a ariifachiisaa fi mindaa 100% ifa ta'e dhiyeessuuf kan tolfame.",
     modernRecruitmentStandard: "ULAAGAA QACARII AMMAYYAA",
     directScreeningTitle: "Sakatta'a Ariifachiisaa fi Iyyannoo Kallattii",
-    directScreeningDesc: "Iyyannoo Telegiraamii (@No_iz1) ykn @Azmera_Jobs hordofuun sa'aatii 48 keessatti dursitoota qacarii wajjin wal qunnamaa.",
+    directScreeningDesc: `Iyyannoo Telegiraamii (${AZMERA_TELEGRAM_HANDLE}) hordofuun sa'aatii 48 keessatti dursitoota qacarii wajjin wal qunnamaa.`,
     zeroAgencyFee: "Kaffaltii tajaajilaa homaa malee • Sakatta'a bilbilaa ariifachiisaa",
     viewFastTrack: "Carraawwan Iyyannoo Ariifachiisaa",
     salaryTransparencyTitle: "Mindaa Birrii 100% Ifa Ta'e Mirkanaa'e",
@@ -1102,7 +1104,7 @@ export const translations: Translations = {
     apply: "Amma Gaafadhu",
     telegramBannerTitle: "Hawaasa Hojii Telegiraamii Isa Guddaa Itiyoophiyaa Dabalamaa",
     telegramBannerDesc: "Beeksisa hojii haaraa, waamicha interiviyuu fi odeeffannoo mindaa kallattiin bilbila keessan irratti argadhaa.",
-    joinTelegramBtn: "Chaanaalii @Azmera_Jobs Makamaa",
+    joinTelegramBtn: `Chaanaalii ${AZMERA_TELEGRAM_HANDLE} Makamaa`,
     // Search & Filters
     filterBySector: "Kutaadhaan Calali",
     employmentType: "Gosa Qacarii",
@@ -1406,7 +1408,7 @@ export const translations: Translations = {
     recruitmentAdvantageSubtitle: "ናይ ሓሶት ምልክታታት ንምውጋድ፣ ቅልጡፍ ምምራጽ ሕጹያትን 100% ግሉጽነት ደሞዝ ንምርግጋጽ ዝተዳለወ።",
     modernRecruitmentStandard: "ዘመናዊ መዐቀኒ ቅጥሪ",
     directScreeningTitle: "ቅልጡፍ ምጽራይን ቀጥታዊ ማመልከቻን",
-    directScreeningDesc: "ብቐጥታ ብቴሌግራም (@No_iz1) ብምምልካት ወይ @Azmera_Jobs ብምክትታል ኣብ ውሽጢ 48 ሰዓታት ምስ ቀጠርቲ ተራኸቡ።",
+    directScreeningDesc: `ብቐጥታ ብቴሌግራም (${AZMERA_TELEGRAM_HANDLE}) ብምምልካት ወይ ብምክትታል ኣብ ውሽጢ 48 ሰዓታት ምስ ቀጠርቲ ተራኸቡ።`,
     zeroAgencyFee: "ንደለይቲ ስራሕ ዝኾነ ክፍሊት የለን • ቅልጡፍ ናይ ቴሌፎን ምጽራይ",
     viewFastTrack: "ናይ ቀጥታዊ ማመልከቻ ዕድላት",
     salaryTransparencyTitle: "100% ዝተረጋገጸ ግሉጽነት ደሞዝ ብር",
@@ -1425,7 +1427,7 @@ export const translations: Translations = {
     apply: "ሕጂ ሕተት",
     telegramBannerTitle: "ኣብ ቴሌግራም ዝዓበየ ማሕበረሰብ ስራሕ ኢትዮጵያ ተጸንበሩ",
     telegramBannerDesc: "ሓደሽቲ ናይ ስራሕ ምልክታታት፣ ጻውዒት ቃለ-መሕትቶን ሓበሬታ ደሞዝን ብቐጥታ ኣብ ተንቀሳቓሲ ስልክኹም ርከቡ።",
-    joinTelegramBtn: "ኣብ ቴሌግራም @Azmera_Jobs ተጸንበሩ",
+    joinTelegramBtn: `ኣብ ቴሌግራም ${AZMERA_TELEGRAM_HANDLE} ተጸንበሩ`,
     // Search & Filters
     filterBySector: "ብዓውዲ ስራሕ ፍለይ",
     employmentType: "ዓይነት ቅጥሪ",

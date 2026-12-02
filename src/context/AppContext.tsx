@@ -27,6 +27,7 @@ import PaymentModal from "@/components/payment/PaymentModal";
 import { LangCode } from "@/lib/i18n";
 import { getApiErrorMessage } from "@/lib/validation";
 import { apiFetchRaw, setAuthToken } from "@/lib/api";
+import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
 
 export type Theme = "light" | "dark";
 
@@ -869,7 +870,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             ? "Vacancy saved as draft!"
             : role === "admin"
               ? "Vacancy approved and published live!"
-              : "Vacancy sent to Azmera Admin for approval & @Azmera_Jobs broadcast!",
+              : `Vacancy sent to Azmera Admin for approval & ${AZMERA_TELEGRAM_HANDLE} broadcast!`,
           "success"
         );
       }
@@ -955,7 +956,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (res?.ok) {
         showToast(
           nextApproved
-            ? "Vacancy verified, published live & syndicated to @Azmera_Jobs!"
+            ? `Vacancy verified, published live & syndicated to ${AZMERA_TELEGRAM_HANDLE}!`
             : "Job listing set to Pending Review",
           nextApproved ? "success" : "info"
         );

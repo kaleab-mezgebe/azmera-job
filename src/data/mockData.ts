@@ -10,6 +10,7 @@ import {
   PricingPackage,
   UserSession,
 } from "@/types";
+import { AZMERA_TELEGRAM_HANDLE, AZMERA_TELEGRAM_URL } from "@/lib/constants";
 
 export const DEMO_ADMIN_SESSION: UserSession = {
   id: "user-admin-01",
@@ -266,9 +267,9 @@ export const MOCK_COMPANIES: Company[] = [
     verified: true,
     industry: "Direct Recruitment & Staffing",
     description:
-      "Verified Ethiopian employers hiring directly through Azmera Job Connect coordinators. Direct applications accepted via Telegram (@No_iz1) and announced on @Azmera_Jobs.",
+      `Verified Ethiopian employers hiring directly through Azmera Job Connect coordinators. Direct applications and job announcements are handled via Telegram (${AZMERA_TELEGRAM_HANDLE}).`,
     location: "Mexico Senga Tera Trading Union Bldg, Addis Ababa",
-    website: "https://t.me/Azmera_Jobs",
+    website: AZMERA_TELEGRAM_URL,
     email: "direct@azmerajobs.com",
     phone: "+251 91 100 0000",
     employeeCount: "Verified Partner Network",
@@ -317,7 +318,7 @@ export const MOCK_JOBS: Job[] = [
     salaryPeriod: "monthly",
     openingsCount: 5,
     description:
-      "ስራሕ — Job ID: AJC0130\n• ዓይነት ስራሕ: Excavator Operator\n• ዝድለ በዝሒ: 5\n• ስራሕ ቦታ: መኢሶን ድሬዳዋን መንገዲ (Meiso – Dire Dawa Highway Project)\n• ደመወዝ: 50,000 ETB ወርሓዊ (50k Monthly)\n\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: @No_iz1 ለኣኹለይ",
+      `ስራሕ — Job ID: AJC0130\n• ዓይነት ስራሕ: Excavator Operator\n• ዝድለ በዝሒ: 5\n• ስራሕ ቦታ: መኢሶን ድሬዳዋን መንገዲ (Meiso – Dire Dawa Highway Project)\n• ደመወዝ: 50,000 ETB ወርሓዊ (50k Monthly)\n\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: ${AZMERA_TELEGRAM_HANDLE} ለኣኹለይ`,
     responsibilities: [
       "Operate heavy hydraulic excavators safely and efficiently along the Meiso–Dire Dawa road construction corridor.",
       "Perform daily pre-operation inspections, routine lubrication, and basic field equipment care.",
@@ -326,7 +327,7 @@ export const MOCK_JOBS: Job[] = [
     qualifications: [
       "Valid heavy machinery / excavator operator license and proven roadwork experience.",
       "Willingness to mobilize immediately to the Meiso – Dire Dawa project site.",
-      "Apply via Telegram @No_iz1 with Name, Phone Number, and Role (Job ID: AJC0130).",
+      `Apply via Telegram ${AZMERA_TELEGRAM_HANDLE} with Name, Phone Number, and Role (Job ID: AJC0130).`,
     ],
     skills: ["Excavator Operation", "Road Construction", "Heavy Machinery", "Site Safety"],
     postedDate: "2026-11-28",
@@ -337,8 +338,8 @@ export const MOCK_JOBS: Job[] = [
     featured: true,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
-    sourceCircular: "Azmera Job Connect (@Azmera_Jobs) — Job ID: AJC0130",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
+    sourceCircular: `Azmera Job Connect (${AZMERA_TELEGRAM_HANDLE}) — Job ID: AJC0130`,
   },
   {
     id: "ajc-0129",
@@ -359,7 +360,7 @@ export const MOCK_JOBS: Job[] = [
     salaryPeriod: "monthly",
     openingsCount: 1,
     description:
-      "#ህፁፅ_ስራሕ — Job ID: AJC0129\n• ዓይነት ስራሕ: DVM (Doctor of Veterinary Medicine) Sales\n• ዝድለ በዝሒ: 1\n• ፆታ: ኣንስተይቲ (Female)\n• ስራሕ ቦታ: ቦሌ ኢድና ሞል (Bole Edna Mall)\n• Mandatory requirement English: Very good\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: @No_iz1 ለኣኹለይ",
+      `#ህፁፅ_ስራሕ — Job ID: AJC0129\n• ዓይነት ስራሕ: DVM (Doctor of Veterinary Medicine) Sales\n• ዝድለ በዝሒ: 1\n• ፆታ: ኣንስተይቲ (Female)\n• ስራሕ ቦታ: ቦሌ ኢድና ሞል (Bole Edna Mall)\n• Mandatory requirement English: Very good\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: ${AZMERA_TELEGRAM_HANDLE} ለኣኹለይ`,
     responsibilities: [
       "Provide technical veterinary product advisory and B2B/clinic sales coverage from Bole Edna Mall.",
       "Present veterinary pharmaceuticals, nutrition, and clinical solutions to partners.",
@@ -379,8 +380,8 @@ export const MOCK_JOBS: Job[] = [
     featured: true,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
-    sourceCircular: "Azmera Job Connect (@Azmera_Jobs) — Job ID: AJC0129",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
+    sourceCircular: `Azmera Job Connect (${AZMERA_TELEGRAM_HANDLE}) — Job ID: AJC0129`,
   },
   {
     id: "ajc-0128",
@@ -401,7 +402,7 @@ export const MOCK_JOBS: Job[] = [
     salaryPeriod: "monthly",
     openingsCount: 1,
     description:
-      "#ህፁፅ_ስራሕ — Job ID: AJC0128\n• ዓይነት ስራሕ: ኬክ ምስራሕ ዝኽእል (Skilled Cake Maker / Pastry Chef)\n• ዝድለ በዝሒ: 1\n• ስራሕ ሰዓት: Full-time / Part-time\n• ስራሕ ቦታ: ኣያት ኣደባባይ ከባቢ (Ayat Roundabout Area)\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: @No_iz1 ለኣኹለይ",
+      `#ህፁፅ_ስራሕ — Job ID: AJC0128\n• ዓይነት ስራሕ: ኬክ ምስራሕ ዝኽእል (Skilled Cake Maker / Pastry Chef)\n• ዝድለ በዝሒ: 1\n• ስራሕ ሰዓት: Full-time / Part-time\n• ስራሕ ቦታ: ኣያት ኣደባባይ ከባቢ (Ayat Roundabout Area)\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: ${AZMERA_TELEGRAM_HANDLE} ለኣኹለይ`,
     responsibilities: [
       "Bake, decorate, and prepare fresh cakes, pastries, and specialty desserts daily.",
       "Maintain food hygiene, ingredient freshness, and kitchen presentation near Ayat Roundabout.",
@@ -410,7 +411,7 @@ export const MOCK_JOBS: Job[] = [
     qualifications: [
       "Hands-on cake baking and decorating experience.",
       "Flexible availability for Full-time or Part-time shifts near Ayat Roundabout.",
-      "Apply directly via Telegram @No_iz1 with Name, Phone, and Role.",
+      `Apply directly via Telegram ${AZMERA_TELEGRAM_HANDLE} with Name, Phone, and Role.`,
     ],
     skills: ["Cake Baking", "Pastry Decoration", "Kitchen Hygiene", "Custom Orders"],
     postedDate: "2026-11-28",
@@ -421,8 +422,8 @@ export const MOCK_JOBS: Job[] = [
     featured: true,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
-    sourceCircular: "Azmera Job Connect (@Azmera_Jobs) — Job ID: AJC0128",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
+    sourceCircular: `Azmera Job Connect (${AZMERA_TELEGRAM_HANDLE}) — Job ID: AJC0128`,
   },
   {
     id: "ajc-0127",
@@ -443,7 +444,7 @@ export const MOCK_JOBS: Job[] = [
     salaryPeriod: "monthly",
     openingsCount: 1,
     description:
-      "ስራሕ — Job ID: AJC0127\n• ዓይነት ስራሕ: Site Engineer\n• ዝድለ በዝሒ: 1\n• ስራሕ ልምዲ: ኣብ ህንፀት ቤተክርስቴያን ልምዲ ዘለዎ (Prior experience in church building construction)\n• ስራሕ ቦታ: ኣዲስ ኣበባ ቡልቡላ ከባቢ (Bulbula, Addis Ababa)\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#CV #ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: @No_iz1 ለኣኹለይ",
+      `ስራሕ — Job ID: AJC0127\n• ዓይነት ስራሕ: Site Engineer\n• ዝድለ በዝሒ: 1\n• ስራሕ ልምዲ: ኣብ ህንፀት ቤተክርስቴያን ልምዲ ዘለዎ (Prior experience in church building construction)\n• ስራሕ ቦታ: ኣዲስ ኣበባ ቡልቡላ ከባቢ (Bulbula, Addis Ababa)\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#CV #ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: ${AZMERA_TELEGRAM_HANDLE} ለኣኹለይ`,
     responsibilities: [
       "Supervise daily structural and finishing construction activities on site in Bulbula, Addis Ababa.",
       "Review architectural drawings, material quantities, and contractor workmanship quality.",
@@ -452,7 +453,7 @@ export const MOCK_JOBS: Job[] = [
     qualifications: [
       "Degree/Diploma in Civil Engineering or Construction Technology.",
       "Proven experience supervising church construction projects (ኣብ ህንፀት ቤተክርስቴያን ልምዲ ዘለዎ).",
-      "Submit CV, Name, Phone, and Role to @No_iz1 or apply online.",
+      `Submit CV, Name, Phone, and Role to ${AZMERA_TELEGRAM_HANDLE} or apply online.`,
     ],
     skills: ["Site Supervision", "Civil Engineering", "Church Construction", "BOQ & Quality Control"],
     postedDate: "2026-11-28",
@@ -463,8 +464,8 @@ export const MOCK_JOBS: Job[] = [
     featured: true,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
-    sourceCircular: "Azmera Job Connect (@Azmera_Jobs) — Job ID: AJC0127",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
+    sourceCircular: `Azmera Job Connect (${AZMERA_TELEGRAM_HANDLE}) — Job ID: AJC0127`,
   },
   {
     id: "ajc-0126",
@@ -485,7 +486,7 @@ export const MOCK_JOBS: Job[] = [
     salaryPeriod: "monthly",
     openingsCount: 2,
     description:
-      "ስራሕ — Job ID: AJC0126\n• ዓይነት ስራሕ: ካሸር (Cashier)\n• ደረጃ ት/ቲ: በኣካውንቲንግ ወይ ከዓ ብተመሳሳይ ዘርፍ ዝተምሃረት ወይ ከዓ 12ኛ\n• ስራሕ ልምዲ: ካሽ ሬጅስተር ትኽእል፡ ሴኔት (Senait) ሲስተም ዝሰርሐት እንተትኸውን ይምረፅ\n• ዝድለ በዝሒ: 2\n• ስራሕ ቦታ: ኣያት ጣፎ (Ayat Tafo)\n• ፆታ: ኣንስተይቲ (Female)\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#CV #ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: @No_iz1 ለኣኹለይ",
+      `ስራሕ — Job ID: AJC0126\n• ዓይነት ስራሕ: ካሸር (Cashier)\n• ደረጃ ት/ቲ: በኣካውንቲንግ ወይ ከዓ ብተመሳሳይ ዘርፍ ዝተምሃረት ወይ ከዓ 12ኛ\n• ስራሕ ልምዲ: ካሽ ሬጅስተር ትኽእል፡ ሴኔት (Senait) ሲስተም ዝሰርሐት እንተትኸውን ይምረፅ\n• ዝድለ በዝሒ: 2\n• ስራሕ ቦታ: ኣያት ጣፎ (Ayat Tafo)\n• ፆታ: ኣንስተይቲ (Female)\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#CV #ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: ${AZMERA_TELEGRAM_HANDLE} ለኣኹለይ`,
     responsibilities: [
       "Process customer sales receipts accurately on cash register and Senait POS software.",
       "Reconcile daily cash, mobile transfers, and end-of-shift receipts.",
@@ -494,7 +495,7 @@ export const MOCK_JOBS: Job[] = [
     qualifications: [
       "Accounting / related field graduate or Grade 12 completion.",
       "Proficiency with cash register machines; Senait system experience strongly preferred.",
-      "Female candidate (ፆታ: ኣንስተይቲ). Send CV, Name, Phone & Role to @No_iz1.",
+      `Female candidate (ፆታ: ኣንስተይቲ). Send CV, Name, Phone & Role to ${AZMERA_TELEGRAM_HANDLE}.`,
     ],
     skills: ["Cash Register", "Senait POS System", "Accounting Basics", "Daily Reconciliation"],
     postedDate: "2026-11-27",
@@ -505,8 +506,8 @@ export const MOCK_JOBS: Job[] = [
     featured: true,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
-    sourceCircular: "Azmera Job Connect (@Azmera_Jobs) — Job ID: AJC0126",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
+    sourceCircular: `Azmera Job Connect (${AZMERA_TELEGRAM_HANDLE}) — Job ID: AJC0126`,
   },
   {
     id: "ajc-0125",
@@ -527,7 +528,7 @@ export const MOCK_JOBS: Job[] = [
     salaryPeriod: "monthly",
     openingsCount: 1,
     description:
-      "ስራሕ — Job ID: AJC0125\n• ዓይነት ስራሕ: የፋይናንስ ባለሞያ (Finance Specialist)\n• ደረጃ ት/ቲ: በኣካውንቲንግን ፋይናንስ ናይ መጀመርያ ዲግሪ\n• ዝድለ በዝሒ: 1\n• ስራሕ ቦታ: ኣያት ጣፎ (Ayat Tafo)\n• ፆታ: ኣንስተይቲ (Female)\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#CV #ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: @No_iz1 ለኣኹለይ",
+      `ስራሕ — Job ID: AJC0125\n• ዓይነት ስራሕ: የፋይናንስ ባለሞያ (Finance Specialist)\n• ደረጃ ት/ቲ: በኣካውንቲንግን ፋይናንስ ናይ መጀመርያ ዲግሪ\n• ዝድለ በዝሒ: 1\n• ስራሕ ቦታ: ኣያት ጣፎ (Ayat Tafo)\n• ፆታ: ኣንስተይቲ (Female)\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#CV #ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: ${AZMERA_TELEGRAM_HANDLE} ለኣኹለይ`,
     responsibilities: [
       "Manage daily financial vouchers, ledger postings, bank reconciliations, and tax filings.",
       "Prepare monthly income/expense summaries and support management financial controls.",
@@ -536,7 +537,7 @@ export const MOCK_JOBS: Job[] = [
     qualifications: [
       "Bachelor's Degree in Accounting & Finance.",
       "Female candidate (ፆታ: ኣንስተይቲ) able to work in Ayat Tafo, Addis Ababa.",
-      "Send CV, Name, Phone & Role directly to @No_iz1 or submit via portal.",
+      `Send CV, Name, Phone & Role directly to ${AZMERA_TELEGRAM_HANDLE} or submit via portal.`,
     ],
     skills: ["Accounting & Finance", "Bank Reconciliation", "Tax & VAT Reporting", "Peachtree / Excel"],
     postedDate: "2026-11-27",
@@ -547,8 +548,8 @@ export const MOCK_JOBS: Job[] = [
     featured: true,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
-    sourceCircular: "Azmera Job Connect (@Azmera_Jobs) — Job ID: AJC0125",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
+    sourceCircular: `Azmera Job Connect (${AZMERA_TELEGRAM_HANDLE}) — Job ID: AJC0125`,
   },
   {
     id: "ajc-0124",
@@ -569,7 +570,7 @@ export const MOCK_JOBS: Job[] = [
     salaryPeriod: "monthly",
     openingsCount: 1,
     description:
-      "ስራሕ — Job ID: AJC0124\n• ዓይነት ስራሕ: Sales (ሽያጭ ሰራሕተኛ)\n• ዝድለ በዝሒ: 1\n• ስራሕ ቦታ: ኣያት ኣደባባይ ከባቢ (ሰፈራ ቀረባ ዝኾነ) • Guarantor required (ተያዥ ዘለዋ)\n• ፆታ: ኣንስተይቲ (Female)\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: @No_iz1 ለኣኹለይ",
+      `ስራሕ — Job ID: AJC0124\n• ዓይነት ስራሕ: Sales (ሽያጭ ሰራሕተኛ)\n• ዝድለ በዝሒ: 1\n• ስራሕ ቦታ: ኣያት ኣደባባይ ከባቢ (ሰፈራ ቀረባ ዝኾነ) • Guarantor required (ተያዥ ዘለዋ)\n• ፆታ: ኣንስተይቲ (Female)\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: ${AZMERA_TELEGRAM_HANDLE} ለኣኹለይ`,
     responsibilities: [
       "Welcome walk-in customers, explain product pricing/features, and close daily retail sales.",
       "Maintain clean merchandising displays and accurate stock counts.",
@@ -587,8 +588,8 @@ export const MOCK_JOBS: Job[] = [
     featured: false,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
-    sourceCircular: "Azmera Job Connect (@Azmera_Jobs) — Job ID: AJC0124",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
+    sourceCircular: `Azmera Job Connect (${AZMERA_TELEGRAM_HANDLE}) — Job ID: AJC0124`,
   },
   {
     id: "ajc-0123",
@@ -609,7 +610,7 @@ export const MOCK_JOBS: Job[] = [
     salaryPeriod: "monthly",
     openingsCount: 1,
     description:
-      "ስራሕ — Job ID: AJC0123\n• ዓይነት ስራሕ: Roller Operator\n• ስራሕ ልምዲ: ልዕሊ 3 ዓመት፡ ተያዥ ዘለዎ (3+ years experience, guarantor required)\n• ዝድለ በዝሒ: 1\n• ስራሕ ቦታ: ኣዲስ ኣበባ (Addis Ababa)\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: @No_iz1 ለኣኹለይ",
+      `ስራሕ — Job ID: AJC0123\n• ዓይነት ስራሕ: Roller Operator\n• ስራሕ ልምዲ: ልዕሊ 3 ዓመት፡ ተያዥ ዘለዎ (3+ years experience, guarantor required)\n• ዝድለ በዝሒ: 1\n• ስራሕ ቦታ: ኣዲስ ኣበባ (Addis Ababa)\n• ደመወዝ: ብስምምዕ (Negotiable)\n\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: ${AZMERA_TELEGRAM_HANDLE} ለኣኹለይ`,
     responsibilities: [
       "Operate vibratory/compaction roller equipment for asphalt and sub-base road layers in Addis Ababa.",
       "Maintain compaction quality standards and daily equipment safety checks.",
@@ -627,8 +628,8 @@ export const MOCK_JOBS: Job[] = [
     featured: false,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
-    sourceCircular: "Azmera Job Connect (@Azmera_Jobs) — Job ID: AJC0123",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
+    sourceCircular: `Azmera Job Connect (${AZMERA_TELEGRAM_HANDLE}) — Job ID: AJC0123`,
   },
   {
     id: "ajc-0122",
@@ -649,7 +650,7 @@ export const MOCK_JOBS: Job[] = [
     salaryPeriod: "monthly",
     openingsCount: 1,
     description:
-      "ስራሕ — Job ID: AJC0122\n• Job Title: Receptionist (Department: Administration • Reports To: Administration Manager / Office Manager)\n• Location / አድራሻ፡ ሜክሲኮ ሰንጋተራ ትሪዲንግ ዩኒየን ህንፃ (Addis Ababa)\n\nአመልካቾች ይህ ማስታወቂያ ከወጣበት ቀን ጀምሮ ባሉት 7 የሥራ ቀናት የማይመለስ ኮፒ የትምህርት ማስረጃ፣ የሥራ ልምድ እና የማመልከቻ ደብዳቤ ይዛችሁ በመቅረብ መመዝገብ የምትችሉ መሆኑን እናሳውቃለን።\n\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: @No_iz1 ለኣኹለይ",
+      `ስራሕ — Job ID: AJC0122\n• Job Title: Receptionist (Department: Administration • Reports To: Administration Manager / Office Manager)\n• Location / አድራሻ፡ ሜክሲኮ ሰንጋተራ ትሪዲንግ ዩኒየን ህንፃ (Addis Ababa)\n\nአመልካቾች ይህ ማስታወቂያ ከወጣበት ቀን ጀምሮ ባሉት 7 የሥራ ቀናት የማይመለስ ኮፒ የትምህርት ማስረጃ፣ የሥራ ልምድ እና የማመልከቻ ደብዳቤ ይዛችሁ በመቅረብ መመዝገብ የምትችሉ መሆኑን እናሳውቃለን።\n\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: ${AZMERA_TELEGRAM_HANDLE} ለኣኹለይ`,
     responsibilities: [
       "Welcome and assist visitors in a professional manner and keep the reception area organized.",
       "Receive and direct incoming telephone calls and maintain visitor registration and attendance records.",
@@ -671,8 +672,8 @@ export const MOCK_JOBS: Job[] = [
     featured: false,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
-    sourceCircular: "Azmera Job Connect (@Azmera_Jobs) — Job ID: AJC0122",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
+    sourceCircular: `Azmera Job Connect (${AZMERA_TELEGRAM_HANDLE}) — Job ID: AJC0122`,
   },
   {
     id: "ajc-0121",
@@ -693,7 +694,7 @@ export const MOCK_JOBS: Job[] = [
     salaryPeriod: "monthly",
     openingsCount: 1,
     description:
-      "ስራሕ — Job ID: AJC0121\n• Job Title: Office Secretary • Department: Administration • Reports To: Administration Manager / General Manager\n• Duty Station: Addis Ababa Head Office (ሜክሲኮ ሰንጋተራ ትሪዲንግ ዩኒየን ህንፃ)\n• Salary: Negotiable • Required Persons: 1\n\nKey Objective: Provide efficient administrative and secretarial support, manage office communication and documentation, and ensure smooth day-to-day office operations.\n\nአመልካቾች በ7 የሥራ ቀናት ውስጥ የማይመለስ ኮፒ የትምህርት ማስረጃ፣ የሥራ ልምድ እና የማመልከቻ ደብዳቤ ይዛችሁ መመዝገብ ትችላላችሁ።\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: @No_iz1 ለኣኹለይ",
+      `ስራሕ — Job ID: AJC0121\n• Job Title: Office Secretary • Department: Administration • Reports To: Administration Manager / General Manager\n• Duty Station: Addis Ababa Head Office (ሜክሲኮ ሰንጋተራ ትሪዲንግ ዩኒየን ህንፃ)\n• Salary: Negotiable • Required Persons: 1\n\nKey Objective: Provide efficient administrative and secretarial support, manage office communication and documentation, and ensure smooth day-to-day office operations.\n\nአመልካቾች በ7 የሥራ ቀናት ውስጥ የማይመለስ ኮፒ የትምህርት ማስረጃ፣ የሥራ ልምድ እና የማመልከቻ ደብዳቤ ይዛችሁ መመዝገብ ትችላላችሁ።\n#ሽምን #ስልክን ናይ #ስራሕ ዓይነትን ገይርኩም ብ Telegram: ${AZMERA_TELEGRAM_HANDLE} ለኣኹለይ`,
     responsibilities: [
       "Manage incoming and outgoing correspondence, emails, letters, and confidential documentation.",
       "Prepare, type, format, and file office documents and maintain document-record systems.",
@@ -715,8 +716,8 @@ export const MOCK_JOBS: Job[] = [
     featured: false,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
-    sourceCircular: "Azmera Job Connect (@Azmera_Jobs) — Job ID: AJC0121",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
+    sourceCircular: `Azmera Job Connect (${AZMERA_TELEGRAM_HANDLE}) — Job ID: AJC0121`,
   },
   {
     id: "icrc-800558",
@@ -737,7 +738,7 @@ export const MOCK_JOBS: Job[] = [
     salaryPeriod: "monthly",
     openingsCount: 1,
     description:
-      "VACANCY ANNOUNCEMENT — ICRC Addis Ababa (Ethiopian nationals only)\n• Role: Welcome Officer (Ref: 800558, Level B2, 12-month contract)\n• Application Link: https://careers.icrc.org/job/Addis-Abeba-%28ADD%29-Welcome-Officer-%28800558%29-34305/1461054333/?utm_medium=referral&utm_source=impactpool\n\nConfirm full instructions on the official ICRC careers portal via @Azmera_Jobs.",
+      `VACANCY ANNOUNCEMENT — ICRC Addis Ababa (Ethiopian nationals only)\n• Role: Welcome Officer (Ref: 800558, Level B2, 12-month contract)\n• Application Link: https://careers.icrc.org/job/Addis-Abeba-%28ADD%29-Welcome-Officer-%28800558%29-34305/1461054333/?utm_medium=referral&utm_source=impactpool\n\nConfirm full instructions on the official ICRC careers portal via ${AZMERA_TELEGRAM_HANDLE}.`,
     responsibilities: [
       "Coordinate staff arrivals and departures, travel & flight bookings, visas, and work/residency permits.",
       "Manage accommodation arrangements, airport pickups, official events, and Welcome databases.",
@@ -776,7 +777,7 @@ export const MOCK_JOBS: Job[] = [
     salaryPeriod: "monthly",
     openingsCount: 1,
     description:
-      "VACANCY ANNOUNCEMENT — ICRC #2 Addis Ababa (Ethiopian nationals only)\n• Role: Welcome Assistant (Ref: 800557, Level B1, 12-month resident contract)\n• Note: Manual driving license is an advantage.\n\nApply on the official ICRC careers portal via Impactpool (shared on @Azmera_Jobs).",
+      `VACANCY ANNOUNCEMENT — ICRC #2 Addis Ababa (Ethiopian nationals only)\n• Role: Welcome Assistant (Ref: 800557, Level B1, 12-month resident contract)\n• Note: Manual driving license is an advantage.\n\nApply on the official ICRC careers portal via Impactpool (shared on ${AZMERA_TELEGRAM_HANDLE}).`,
     responsibilities: [
       "Coordinate staff arrivals/departures, flights/hotels, visas/permits, and airport transfers.",
       "Support delegation event logistics, supplier invoicing, and Welcome database records.",
@@ -793,7 +794,7 @@ export const MOCK_JOBS: Job[] = [
     status: "Active",
     approved: true,
     featured: false,
-    sourceCircular: "ICRC Official Careers Portal — Ref 800557 (@Azmera_Jobs)",
+    sourceCircular: `ICRC Official Careers Portal — Ref 800557 (${AZMERA_TELEGRAM_HANDLE})`,
   },
   {
     id: "icrc-800641",
@@ -814,7 +815,7 @@ export const MOCK_JOBS: Job[] = [
     salaryPeriod: "monthly",
     openingsCount: 1,
     description:
-      "VACANCY ANNOUNCEMENT — ICRC #3 Addis Ababa (Ethiopian nationals only)\n• Role: Administrative Assistant 2 (Ref: 800641, Level B2, 6-month fixed-term contract)\n• Deadline: December 6, 2026\n\nApply directly on the official ICRC / Impactpool vacancy link shared on @Azmera_Jobs.",
+      `VACANCY ANNOUNCEMENT — ICRC #3 Addis Ababa (Ethiopian nationals only)\n• Role: Administrative Assistant 2 (Ref: 800641, Level B2, 6-month fixed-term contract)\n• Deadline: December 6, 2026\n\nApply directly on the official ICRC / Impactpool vacancy link shared on ${AZMERA_TELEGRAM_HANDLE}.`,
     responsibilities: [
       "Provide structured Level B2 administrative coordination, correspondence handling, and records support.",
       "Assist delegation teams with scheduling, documentation, and internal operational workflows.",
@@ -830,7 +831,7 @@ export const MOCK_JOBS: Job[] = [
     status: "Active",
     approved: true,
     featured: false,
-    sourceCircular: "ICRC Official Careers Portal — Ref 800641 (@Azmera_Jobs)",
+    sourceCircular: `ICRC Official Careers Portal — Ref 800641 (${AZMERA_TELEGRAM_HANDLE})`,
   },
   {
     id: "job-tdrf-exec",
@@ -1005,7 +1006,7 @@ export const MOCK_JOBS: Job[] = [
     featured: true,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
     sourceCircular: "Azmera Job Connect - Direct Client Order",
   },
   {
@@ -1047,7 +1048,7 @@ export const MOCK_JOBS: Job[] = [
     featured: true,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
     sourceCircular: "Azmera Job Connect - Direct Client Order",
   },
   {
@@ -1089,7 +1090,7 @@ export const MOCK_JOBS: Job[] = [
     featured: true,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
     sourceCircular: "Azmera Job Connect - Direct Client Order",
   },
   {
@@ -1130,7 +1131,7 @@ export const MOCK_JOBS: Job[] = [
     featured: true,
     directAgentApply: true,
     directContactPhone: "+251 91 100 0000",
-    directTelegramHandle: "@No_iz1",
+    directTelegramHandle: AZMERA_TELEGRAM_HANDLE,
     sourceCircular: "Azmera Job Connect - Direct Client Order",
   },
   {
@@ -1924,7 +1925,7 @@ export const MOCK_PRICING_PACKAGES: PricingPackage[] = [
       "3x higher applicant engagement rate",
       "48-hour candidate pre-screening by Azmera agents",
       "Pinned to top of search results & homepage",
-      "Telegram @Azmera_Jobs channel broadcast",
+      `Telegram ${AZMERA_TELEGRAM_HANDLE} channel broadcast`,
       "Instant Telebirr / CBE / M-Pesa receipt with VAT",
     ],
     recommended: true,
@@ -1937,7 +1938,7 @@ export const MOCK_PRICING_PACKAGES: PricingPackage[] = [
     price: 2500,
     currency: "ETB",
     billingPeriod: "Priority Campaign",
-    description: "Full-scale distribution across Telegram @Azmera_Jobs, Facebook, and Web in Tigrigna, Amharic, and English.",
+    description: `Full-scale distribution across Telegram ${AZMERA_TELEGRAM_HANDLE}, Facebook, and Web in Tigrigna, Amharic, and English.`,
     features: [
       "Everything in Featured package",
       "Multilingual broadcast post (Amharic, Tigrigna, English)",

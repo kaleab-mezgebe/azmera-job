@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { apiFetchRaw } from "@/lib/api";
 import { Job } from "@/types";
 import { t } from "@/lib/i18n";
+import { resolveAzmeraTelegramHandle, resolveAzmeraTelegramUrl } from "@/lib/constants";
 import {
   X,
   FileText,
@@ -166,7 +167,7 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                 </div>
               </div>
               <a
-                href={`https://t.me/${(job.directTelegramHandle || "@No_iz1").replace("@", "")}`}
+                href={resolveAzmeraTelegramUrl(job.directTelegramHandle)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2 bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] font-extrabold text-xs rounded-xl shadow-xs transition-all hover:scale-[1.02] flex items-center justify-center gap-1.5 shrink-0"
@@ -185,7 +186,7 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                       {t(lang, "directApplyBadge")}
                     </span>
                     <span className="text-[11px] text-amber-800 dark:text-amber-300">
-                      Submit online or connect via Telegram ({job.directTelegramHandle || "@No_iz1"}) for instant interview scheduling.
+                      Submit online or connect via Telegram ({resolveAzmeraTelegramHandle(job.directTelegramHandle)}) for instant interview scheduling.
                     </span>
                   </div>
                 </div>

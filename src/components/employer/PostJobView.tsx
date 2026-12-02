@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 import { isTodayOrFutureDate } from "@/lib/validation";
 import { Job, JobType, ExperienceLevel, JobAttachment } from "@/types";
 import { ETHIOPIAN_LOCATIONS, MOCK_CATEGORIES } from "@/data/mockData";
+import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
 import WordDocumentEditor from "./WordDocumentEditor";
 import RichDocumentRenderer from "@/components/common/RichDocumentRenderer";
 import {
@@ -188,7 +189,7 @@ We are seeking an exceptionally talented and motivated **${jobTitle}** to join o
 4. Coordinate field missions, rapid vulnerability assessments, and transparent distribution networks.
 
 > ⚡ **FAST-TRACK RECRUITMENT NOTICE**
-> Qualified candidates can submit their CV below or apply directly via Azmera Job Connect on Telegram (@No_iz1) or channel @Azmera_Jobs.`
+> Qualified candidates can submit their CV below or apply directly via Azmera Job Connect on Telegram (${AZMERA_TELEGRAM_HANDLE}).`
       );
       setAttachments([
         {
@@ -488,7 +489,7 @@ We are building high-resilience payment infrastructure powering digital commerce
             : "social_broadcast",
       purposeLabel: `${pkgTitle} • "${title}"`,
       title: `Submit Vacancy for Admin Approval (${pkgTitle})`,
-      description: `Settle your payment via Telebirr, CBE Bank, or M-Pesa. Once verified, your vacancy is queued for Azmera Admin approval and @Azmera_Jobs broadcast.`,
+      description: `Settle your payment via Telebirr, CBE Bank, or M-Pesa. Once verified, your vacancy is queued for Azmera Admin approval and ${AZMERA_TELEGRAM_HANDLE} broadcast.`,
       metadata: {
         jobTitle: title,
         packageType: selectedPackage,
@@ -919,7 +920,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                   <span className="text-base">⚡</span> {t(lang, "directApplyBadge")}
                 </span>
                 <p className="text-[11px] text-amber-900/80 dark:text-amber-300/80 mt-0.5">
-                  Candidates apply directly to Azmera coordinator on Telegram (@No_iz1) for rapid screening and channel syndication on @Azmera_Jobs.
+                  Candidates apply directly to Azmera coordinator on Telegram ({AZMERA_TELEGRAM_HANDLE}) for rapid screening and channel syndication.
                 </p>
               </div>
               <input
@@ -1534,7 +1535,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                 </div>
                 <h3 className="font-bold text-xs text-slate-900 dark:text-white">VIP Mega Broadcast</h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Telegram @Azmera_Jobs broadcast + FB syndication + priority screening.
+                  Telegram {AZMERA_TELEGRAM_HANDLE} broadcast + FB syndication + priority screening.
                 </p>
               </div>
             </div>

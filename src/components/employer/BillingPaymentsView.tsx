@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 import { MOCK_PRICING_PACKAGES, MOCK_PAYMENT_GATEWAYS } from "@/data/mockData";
 import { PricingPackage, PaymentTransaction } from "@/types";
 import { exportTransactionsCsv, openPrintableVatInvoice } from "@/lib/invoice";
+import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
 import {
   CreditCard,
   Wallet,
@@ -128,7 +129,7 @@ export default function BillingPaymentsView() {
             {featuredJobsCount} {featuredJobsCount === 1 ? "Vacancy" : "Vacancies"}
           </div>
           <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
-            Pinned to search & @Azmera_Jobs
+            Pinned to search &amp; {AZMERA_TELEGRAM_HANDLE}
           </span>
         </div>
 

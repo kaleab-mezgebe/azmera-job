@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { t, LangCode } from "@/lib/i18n";
-import { BASE_PATH } from "@/lib/constants";
+import { BASE_PATH, AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
 import {
   Briefcase,
   Bell,
@@ -1096,7 +1096,7 @@ export default function Navbar() {
                   {
                     num: "2",
                     title: "Apply Online or Fast-Track via Telegram",
-                    desc: "Browse verified vacancies with transparent ETB compensation. For priority roles, message Azmera directly on Telegram (@No_iz1) or follow @Azmera_Jobs.",
+                    desc: `Browse verified vacancies with transparent ETB compensation. For priority roles, connect directly with Azmera on Telegram (${AZMERA_TELEGRAM_HANDLE}).`,
                   },
                   {
                     num: "3",

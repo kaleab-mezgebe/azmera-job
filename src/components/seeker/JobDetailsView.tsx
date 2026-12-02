@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { t, tJobType, tWorkplaceType } from "@/lib/i18n";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
 import { formatSalaryRange } from "@/lib/validation";
+import { resolveAzmeraTelegramHandle, resolveAzmeraTelegramUrl } from "@/lib/constants";
 import {
   MapPin,
   Briefcase,
@@ -343,13 +344,13 @@ export default function JobDetailsView() {
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
-                href={`https://t.me/${(selectedJob.directTelegramHandle || "@No_iz1").replace("@", "")}`}
+                href={resolveAzmeraTelegramUrl(selectedJob.directTelegramHandle)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0088cc] hover:bg-[#0077b5] text-white font-bold text-xs shadow-md shadow-[#0088cc]/20 transition-all hover:scale-[1.02]"
               >
                 <Send className="w-4 h-4" />
-                <span>Apply via Azmera Telegram ({selectedJob.directTelegramHandle || "@No_iz1"})</span>
+                <span>Apply via Azmera Telegram ({resolveAzmeraTelegramHandle(selectedJob.directTelegramHandle)})</span>
               </a>
 
               <a
