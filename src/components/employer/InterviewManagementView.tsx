@@ -17,12 +17,14 @@ import {
   ChevronRight,
 } from "lucide-react";
 import ScheduleInterviewModal from "./ScheduleInterviewModal";
+import InterviewRoomModal from "@/components/common/InterviewRoomModal";
 
 export default function InterviewManagementView() {
   const { interviews, candidates, respondToInterview, showToast, lang } = useApp();
   const [filter, setFilter] = useState<"All" | "Scheduled" | "Completed">("All");
   const [isScheduleOpen, setIsScheduleOpen] = useState(false);
   const [scheduleCandidateId, setScheduleCandidateId] = useState<string | null>(null);
+  const [activeMeeting, setActiveMeeting] = useState<Interview | null>(null);
 
   const filtered = interviews.filter((i) => {
     if (filter === "All") return true;
@@ -160,27 +162,21 @@ export default function InterviewManagementView() {
               <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
                 {item.type === "Google Meet" ? (
                   <button
-                    onClick={() => {
-                      const link = item.locationOrLink?.trim() || "";
-                      if (/^https?:\/\//i.test(link)) {
-                        window.open(link, "_blank", "noopener,noreferrer");
-                        showToast("Opened live video conference room.", "success");
-                      } else if (link) {
-                        void navigator.clipboard?.writeText(link).catch(() => {});
-                        showToast(`Meeting room / link: ${link}`, "info");
-                      } else {
-                        showToast("No video link configured on this schedule.", "info");
-                      }
-                    }}
+                    type="button"
+                    onClick={() => setActiveMeeting(item)}
                     className="px-4 py-2 bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                   >
                     <Video className="w-3.5 h-3.5" />
                     <span>Join Meeting</span>
                   </button>
                 ) : (
-                  <span className="text-xs font-semibold text-[#0A2540] dark:text-[#F59E0B]">
+                  <button
+                    type="button"
+                    onClick={() => setActiveMeeting(item)}
+                    className="text-xs font-semibold text-[#0A2540] dark:text-[#F59E0B] hover:underline text-left cursor-pointer"
+                  >
                     {item.locationOrLink || "In-Person / Office"}
-                  </span>
+                  </button>
                 )}
 
                 <button
@@ -209,6 +205,13 @@ export default function InterviewManagementView() {
             setIsScheduleOpen(false);
             setScheduleCandidateId(null);
           }}
+        />
+      )}
+
+      {activeMeeting && (
+        <InterviewRoomModal
+          interview={activeMeeting}
+          onClose={() => setActiveMeeting(null)}
         />
       )}
     </div>

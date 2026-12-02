@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
-import { ApplicationStatus } from "@/types";
+import { ApplicationStatus, Interview } from "@/types";
 import { t, tStatus } from "@/lib/i18n";
+import InterviewRoomModal from "@/components/common/InterviewRoomModal";
 import {
   FileCheck2,
   Clock,
@@ -21,6 +22,11 @@ import {
 export default function SeekerApplicationsView() {
   const { applications, interviews, selectJob, setTab, showToast, withdrawApplication, respondToInterview, lang } = useApp();
   const [filterStatus, setFilterStatus] = useState<string>("All");
+  const [activeMeetingState, setActiveMeetingState] = useState<{
+    interview: Interview | null;
+    title: string;
+    subtitle: string;
+  } | null>(null);
 
   const statuses: ApplicationStatus[] = [
     "Submitted",
@@ -285,22 +291,21 @@ export default function SeekerApplicationsView() {
                     </button>
 
                     {app.status === "Interview" && (() => {
-                      const matchingInterview = interviews.find((i) => i.applicationId === app.id);
+                      const matchingInterview =
+                        interviews.find((i) => i.applicationId === app.id) ||
+                        interviews.find((i) => i.jobId === app.jobId) ||
+                        null;
                       return (
                         <div className="flex flex-wrap items-center gap-1.5">
                           <button
-                            onClick={() => {
-                              const link = matchingInterview?.locationOrLink?.trim() || "";
-                              if (/^https?:\/\//i.test(link)) {
-                                window.open(link, "_blank", "noopener,noreferrer");
-                                showToast("Opened live interview room in a new tab.", "success");
-                              } else if (link) {
-                                void navigator.clipboard?.writeText(link).catch(() => {});
-                                showToast(`Interview location/link: ${link}`, "info");
-                              } else {
-                                showToast("Interview schedule details will appear once finalized by HR.", "info");
-                              }
-                            }}
+                            type="button"
+                            onClick={() =>
+                              setActiveMeetingState({
+                                interview: matchingInterview,
+                                title: app.jobTitle,
+                                subtitle: app.companyName,
+                              })
+                            }
                             className="px-3.5 py-1.5 rounded-xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] font-bold transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
                           >
                             <Video className="w-3.5 h-3.5" />
@@ -341,6 +346,15 @@ export default function SeekerApplicationsView() {
           })
         )}
       </div>
+
+      {activeMeetingState && (
+        <InterviewRoomModal
+          interview={activeMeetingState.interview}
+          fallbackTitle={activeMeetingState.title}
+          fallbackSubtitle={activeMeetingState.subtitle}
+          onClose={() => setActiveMeetingState(null)}
+        />
+      )}
     </div>
   );
 }
