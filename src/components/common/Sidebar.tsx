@@ -39,7 +39,7 @@ export default function Sidebar() {
   const employerNavItems = [
     { id: "employer-dashboard", label: t(lang, "dashboard"), icon: LayoutDashboard, badge: null },
     { id: "manage-jobs", label: t(lang, "manageJobs"), icon: Briefcase, badge: `${jobs.filter((j) => j.companyId === company.id).length}` },
-    { id: "applicants", label: t(lang, "applicants"), icon: Users, badge: `${candidates.length}` },
+    { id: "applicants", label: t(lang, "applicants"), icon: Users, badge: `${applications.length}` },
     { id: "talent-sourcing", label: t(lang, "findTalent"), icon: Search, badge: `${candidates.length} Profiles`, badgeVariant: "green" },
     { id: "messages", label: t(lang, "messages"), icon: Users, badge: "3", badgeVariant: "amber" },
     { id: "interviews", label: t(lang, "interviews"), icon: CalendarCheck, badge: `${interviews.filter((i) => i.status === "Scheduled").length}`, badgeVariant: "amber" },

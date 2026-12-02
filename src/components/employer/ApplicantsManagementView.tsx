@@ -30,6 +30,7 @@ import CandidateProfileModal from "./CandidateProfileModal";
 import ScheduleInterviewModal from "./ScheduleInterviewModal";
 
 const PIPELINE_COLUMNS: { status: ApplicationStatus; color: string }[] = [
+  { status: "Submitted", color: "border-sky-400 bg-sky-50/40 dark:bg-sky-950/20" },
   { status: "Under Review", color: "border-slate-400 bg-slate-100/50 dark:bg-slate-800/40" },
   { status: "Shortlisted", color: "border-[#F59E0B] bg-amber-50/30 dark:bg-amber-950/20" },
   { status: "Interview", color: "border-[#0A2540] dark:border-[#F59E0B] bg-slate-100/50 dark:bg-slate-800/40" },
@@ -50,6 +51,7 @@ export default function ApplicantsManagementView() {
 
   const getColumnLabel = (status: ApplicationStatus) => {
     switch (status) {
+      case "Submitted": return t(lang, "submitted");
       case "Under Review": return t(lang, "underReview");
       case "Shortlisted": return t(lang, "shortlisted");
       case "Interview": return t(lang, "interview");
@@ -257,11 +259,7 @@ export default function ApplicantsManagementView() {
       {viewMode === "kanban" ? (
         <div className="flex gap-4 overflow-x-auto pb-6 pt-1">
           {PIPELINE_COLUMNS.map((col) => {
-            const columnApps = filteredApps.filter(
-              (a) =>
-                a.status === col.status ||
-                (col.status === "Under Review" && a.status === "Submitted")
-            );
+            const columnApps = filteredApps.filter((a) => a.status === col.status);
 
             return (
               <div

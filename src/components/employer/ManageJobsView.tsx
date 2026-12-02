@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { Job } from "@/types";
 import { t, tStatus, tCategory, tJobType, tWorkplaceType } from "@/lib/i18n";
+import { formatSalaryRange } from "@/lib/validation";
 import {
   Briefcase,
   Users,
@@ -229,23 +230,29 @@ export default function ManageJobsView() {
                       </td>
 
                       <td className="px-6 py-4 font-bold text-xs text-slate-900 dark:text-white">
-                        {job.salaryMin.toLocaleString()} - {job.salaryMax.toLocaleString()}{" "}
-                        <span className="text-[10px] text-slate-500 font-semibold">ETB</span>
+                        {formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency || "ETB")}
                       </td>
 
                       <td className="px-6 py-4">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                            effectiveStatus === "Active"
-                              ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
-                              : effectiveStatus === "Paused"
-                              ? "bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
-                              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
-                          }`}
-                        >
-                          <span className={`w-1.5 h-1.5 rounded-full ${effectiveStatus === "Active" ? "bg-emerald-500 animate-pulse" : effectiveStatus === "Paused" ? "bg-amber-500" : "bg-slate-400"}`} />
-                          <span>{effectiveStatus}</span>
-                        </span>
+                        {job.approved === false && effectiveStatus === "Active" ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                            <span>Pending Admin Approval</span>
+                          </span>
+                        ) : (
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                              effectiveStatus === "Active"
+                                ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                                : effectiveStatus === "Paused"
+                                ? "bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+                                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                            }`}
+                          >
+                            <span className={`w-1.5 h-1.5 rounded-full ${effectiveStatus === "Active" ? "bg-emerald-500 animate-pulse" : effectiveStatus === "Paused" ? "bg-amber-500" : "bg-slate-400"}`} />
+                            <span>{effectiveStatus}</span>
+                          </span>
+                        )}
                       </td>
 
                       <td className="px-6 py-4 text-right">

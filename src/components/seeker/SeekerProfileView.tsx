@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
@@ -29,7 +29,15 @@ export default function SeekerProfileView() {
   const [bioText, setBioText] = useState(seeker.bio);
   const [newSkill, setNewSkill] = useState("");
   const [desiredRole, setDesiredRole] = useState(seeker.preferences?.desiredRole || "Senior Full Stack Engineer");
-  const [desiredSalary, setDesiredSalary] = useState(seeker.preferences?.minSalary || 45000);
+  const [desiredSalary, setDesiredSalary] = useState(seeker.preferences?.minSalary ?? 45000);
+
+  useEffect(() => {
+    setDesiredRole(seeker.preferences?.desiredRole || "Senior Full Stack Engineer");
+    setDesiredSalary(seeker.preferences?.minSalary ?? 45000);
+    if (!isEditingBio) {
+      setBioText(seeker.bio);
+    }
+  }, [seeker, isEditingBio]);
   const [cvBuilderOpen, setCvBuilderOpen] = useState(false);
   const [langList, setLangList] = useState([
     { lang: "Amharic", level: "Native / Mother Tongue", badge: "Native" },

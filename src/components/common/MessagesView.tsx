@@ -385,7 +385,7 @@ export default function MessagesView() {
         {/* Right column: Active conversation thread */}
         <div className={`${mobileShowThread ? "flex" : "hidden md:flex"} md:col-span-7 lg:col-span-8 flex-col h-full bg-slate-50/50 dark:bg-[#0B1524]`}>
           {/* Thread Header */}
-          <div className="p-3.5 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] flex items-center justify-between gap-2 sm:gap-3">
+          <div className="scroll-mt-20 p-3.5 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <button
                 type="button"

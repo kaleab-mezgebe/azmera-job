@@ -3,6 +3,7 @@
 import React from "react";
 import { useApp } from "@/context/AppContext";
 import { t, tCategory, tJobType } from "@/lib/i18n";
+import { formatSalaryRange } from "@/lib/validation";
 import { Bookmark, MapPin, ShieldCheck, Trash2, ArrowRight } from "lucide-react";
 
 export default function SavedJobsView() {
@@ -105,8 +106,7 @@ export default function SavedJobsView() {
 
               <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <span className="text-xs font-black text-slate-900 dark:text-[#FBBF24]">
-                  {job.salaryMin.toLocaleString()} - {job.salaryMax.toLocaleString()}{" "}
-                  <span className="text-[10px] text-slate-500 font-bold">ETB</span>
+                  {formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency || "ETB")}
                 </span>
                 <button
                   onClick={() => selectJob(job.id)}

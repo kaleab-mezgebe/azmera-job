@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { t, tCategory, tJobType, tWorkplaceType } from "@/lib/i18n";
 import { MOCK_CATEGORIES, ETHIOPIAN_LOCATIONS } from "@/data/mockData";
 import { BASE_PATH } from "@/lib/constants";
+import { formatSalaryRange } from "@/lib/validation";
 import {
   Search,
   MapPin,
@@ -355,8 +356,7 @@ export default function SeekerDashboardView() {
 
                 <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                   <span className="text-xs font-black text-slate-900 dark:text-[#FBBF24]">
-                    {job.salaryMin.toLocaleString()} - {job.salaryMax.toLocaleString()}{" "}
-                    <span className="text-[10px] font-bold text-slate-500">ETB/mo</span>
+                    {formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency || "ETB")}
                   </span>
                   <button
                     onClick={() => selectJob(job.id)}

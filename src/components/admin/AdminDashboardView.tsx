@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import { formatSalaryRange } from "@/lib/validation";
 import { Candidate, DisputeItem } from "@/types";
 import { exportTransactionsCsv, openPrintableVatInvoice } from "@/lib/invoice";
 import CandidateProfileModal from "@/components/employer/CandidateProfileModal";
@@ -708,7 +709,7 @@ export default function AdminDashboardView() {
                         </td>
                         <td className="py-3 px-2 whitespace-nowrap">
                           <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
-                            {job.salaryMin.toLocaleString()} - {job.salaryMax.toLocaleString()} ETB
+                            {formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency || "ETB")}
                           </span>
                         </td>
                         <td className="py-3 px-2 whitespace-nowrap">

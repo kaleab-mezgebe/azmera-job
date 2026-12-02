@@ -586,8 +586,7 @@ export default function JobDetailsView() {
                     </h4>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">{sim.companyName}</p>
                     <span className="text-[11px] font-extrabold text-[#0A2540] dark:text-[#F59E0B] mt-1 block">
-                      {sim.salaryMin.toLocaleString()} - {sim.salaryMax.toLocaleString()}{" "}
-                      ETB
+                      {formatSalaryRange(sim.salaryMin, sim.salaryMax, sim.salaryCurrency || "ETB")}
                     </span>
                   </div>
                 ))}
