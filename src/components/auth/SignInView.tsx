@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
+import GoogleSignInButton from "./GoogleSignInButton";
 import {
   Mail,
   Lock,
@@ -147,6 +148,8 @@ export default function SignInView() {
             <ArrowRight className="w-4 h-4 text-[#F59E0B] dark:text-[#0A2540]" />
           </button>
         </form>
+
+        <GoogleSignInButton mode="signin" selectedRole={userRole} />
 
         <div className="mt-6 pt-4 border-t border-[#E2E8F0] dark:border-[#1E334D] text-center">
           <span className="text-xs" style={{ color: "var(--text-muted)" }}>{t(lang, "noAccountYet")} </span>

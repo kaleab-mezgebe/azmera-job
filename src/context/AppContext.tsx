@@ -72,6 +72,14 @@ interface AppContextType {
     password: string;
     otpCode?: string;
   }) => Promise<{ ok: boolean; error?: string }>;
+  authenticateWithGoogle: (
+    credential: string,
+    options?: {
+      role?: "seeker" | "employer" | "admin";
+      companyName?: string;
+      location?: string;
+    }
+  ) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
   tab: string;
   setTab: (tab: string) => void;
@@ -571,6 +579,58 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [applySessionState, companies, refreshBootstrap, showToast]
   );
 
+  const authenticateWithGoogle = useCallback(
+    async (
+      credential: string,
+      options?: {
+        role?: "seeker" | "employer" | "admin";
+        companyName?: string;
+        location?: string;
+      }
+    ) => {
+      const res = await apiFetch<{
+        ok?: boolean;
+        user?: UserSession;
+        token?: string;
+        isNewUser?: boolean;
+        error?: string;
+      }>("/api/auth/google", {
+        method: "POST",
+        body: JSON.stringify({
+          credential,
+          role: options?.role,
+          companyName: options?.companyName?.trim() || undefined,
+          location: options?.location || undefined,
+        }),
+      });
+      if (res?.ok && res.user) {
+        if (res.token) setAuthToken(res.token);
+        if (typeof window !== "undefined") {
+          window.sessionStorage.removeItem("azm_register_role");
+        }
+        const freshCompanies =
+          res.user.role === "employer"
+            ? await apiFetch<{ companies?: Company[] }>("/api/companies")
+            : null;
+        const nextCos = freshCompanies?.companies || companies;
+        if (freshCompanies?.companies) setCompanies(freshCompanies.companies);
+        applySessionState(res.user, nextCos);
+        await refreshBootstrap();
+        showToast(
+          res.isNewUser
+            ? `Account created! Welcome, ${res.user.name}`
+            : `Signed in with Google as ${res.user.name}`,
+          "success"
+        );
+        return { ok: true };
+      }
+      const errMsg = res?.error || "Google Sign-In failed.";
+      showToast(errMsg, "error");
+      return { ok: false, error: errMsg };
+    },
+    [applySessionState, companies, refreshBootstrap, showToast]
+  );
+
   const logout = useCallback(() => {
     setCurrentUser(null);
     setRoleState("guest");
@@ -1039,6 +1099,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         currentUser,
         authenticateCredentials,
         registerUserAccount,
+        authenticateWithGoogle,
         logout,
         tab,
         setTab,

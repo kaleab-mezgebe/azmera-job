@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { getApiErrorMessage, isValidEmail, isValidEthiopianPhone } from "@/lib/validation";
+import GoogleSignInButton from "./GoogleSignInButton";
 import {
   User,
   Building2,
@@ -330,6 +331,13 @@ export default function RegisterView() {
             <ArrowRight className="w-4 h-4 text-[#F59E0B] dark:text-[#0A2540]" />
           </button>
         </form>
+
+        <GoogleSignInButton
+          mode="signup"
+          selectedRole={roleType}
+          companyName={companyName}
+          location={location}
+        />
 
         <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 text-center">
           <span className="text-xs text-slate-500 dark:text-slate-400">Already have an account? </span>
