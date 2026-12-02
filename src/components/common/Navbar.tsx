@@ -293,13 +293,16 @@ export default function Navbar() {
                           setTab("messages");
                           setSeekerMenuOpen(false);
                         }}
-                        className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center justify-between transition-colors cursor-pointer"
+                        className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between transition-colors cursor-pointer ${
+                          tab === "messages"
+                            ? "bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B]"
+                            : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        }`}
                       >
                         <div className="flex items-center gap-2.5">
                           <MessageSquare className="w-4 h-4 text-[#F59E0B] shrink-0" />
                           <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{t(lang, "messages")}</span>
                         </div>
-                        <span className="px-1.5 py-0.5 text-[10px] font-black rounded-full bg-[#F59E0B] text-[#0A2540]">2</span>
                       </button>
 
                       <button
@@ -307,7 +310,11 @@ export default function Navbar() {
                           setTab("saved");
                           setSeekerMenuOpen(false);
                         }}
-                        className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center justify-between transition-colors cursor-pointer"
+                        className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between transition-colors cursor-pointer ${
+                          tab === "saved"
+                            ? "bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B]"
+                            : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        }`}
                       >
                         <div className="flex items-center gap-2.5">
                           <Bookmark className="w-4 h-4 text-[#F59E0B] shrink-0" />
@@ -325,7 +332,11 @@ export default function Navbar() {
                           setTab("profile");
                           setSeekerMenuOpen(false);
                         }}
-                        className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2.5 transition-colors cursor-pointer border-t border-slate-100 dark:border-slate-800"
+                        className={`w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 transition-colors cursor-pointer border-t border-slate-100 dark:border-slate-800 ${
+                          tab === "profile"
+                            ? "bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B]"
+                            : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        }`}
                       >
                         <User className="w-4 h-4 text-[#F59E0B] shrink-0" />
                         <div>
@@ -423,7 +434,11 @@ export default function Navbar() {
                           setTab("messages");
                           setEmployerMenuOpen(false);
                         }}
-                        className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2.5 transition-colors cursor-pointer"
+                        className={`w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 transition-colors cursor-pointer ${
+                          tab === "messages"
+                            ? "bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B]"
+                            : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        }`}
                       >
                         <MessageSquare className="w-4 h-4 text-[#F59E0B] shrink-0" />
                         <div>
@@ -437,7 +452,11 @@ export default function Navbar() {
                           setTab("interviews");
                           setEmployerMenuOpen(false);
                         }}
-                        className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2.5 transition-colors cursor-pointer"
+                        className={`w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 transition-colors cursor-pointer ${
+                          tab === "interviews"
+                            ? "bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B]"
+                            : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        }`}
                       >
                         <Calendar className="w-4 h-4 text-[#F59E0B] shrink-0" />
                         <div>
@@ -451,7 +470,11 @@ export default function Navbar() {
                           setTab("billing");
                           setEmployerMenuOpen(false);
                         }}
-                        className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2.5 transition-colors cursor-pointer border-t border-slate-100 dark:border-slate-800"
+                        className={`w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 transition-colors cursor-pointer border-t border-slate-100 dark:border-slate-800 ${
+                          tab === "billing" || tab === "pricing"
+                            ? "bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B]"
+                            : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        }`}
                       >
                         <CreditCard className="w-4 h-4 text-[#F59E0B] shrink-0" />
                         <div>
@@ -465,7 +488,11 @@ export default function Navbar() {
                           setTab("company-profile");
                           setEmployerMenuOpen(false);
                         }}
-                        className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2.5 transition-colors cursor-pointer"
+                        className={`w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 transition-colors cursor-pointer ${
+                          tab === "company-profile"
+                            ? "bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B]"
+                            : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        }`}
                       >
                         <Building2 className="w-4 h-4 text-[#F59E0B] shrink-0" />
                         <div>
@@ -541,7 +568,11 @@ export default function Navbar() {
                           setTab("admin-payments");
                           setAdminMenuOpen(false);
                         }}
-                        className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2.5 transition-colors cursor-pointer"
+                        className={`w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 transition-colors cursor-pointer ${
+                          tab === "admin-payments"
+                            ? "bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B]"
+                            : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        }`}
                       >
                         <CreditCard className="w-4 h-4 text-[#F59E0B] shrink-0" />
                         <div>
@@ -555,7 +586,11 @@ export default function Navbar() {
                           setTab("admin-companies");
                           setAdminMenuOpen(false);
                         }}
-                        className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2.5 transition-colors cursor-pointer"
+                        className={`w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 transition-colors cursor-pointer ${
+                          tab === "admin-companies"
+                            ? "bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B]"
+                            : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        }`}
                       >
                         <Building2 className="w-4 h-4 text-[#F59E0B] shrink-0" />
                         <div>
@@ -569,7 +604,11 @@ export default function Navbar() {
                           setTab("admin-talent");
                           setAdminMenuOpen(false);
                         }}
-                        className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2.5 transition-colors cursor-pointer"
+                        className={`w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 transition-colors cursor-pointer ${
+                          tab === "admin-talent"
+                            ? "bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B]"
+                            : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        }`}
                       >
                         <Users className="w-4 h-4 text-[#F59E0B] shrink-0" />
                         <div>
@@ -862,7 +901,11 @@ export default function Navbar() {
                       handleGuestNavClick(item.id);
                       setMobileMenuOpen(false);
                     }}
-                    className="p-2.5 text-xs text-left font-bold rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100"
+                    className={`p-2.5 text-xs text-left font-bold rounded-xl transition-colors cursor-pointer ${
+                      tab === item.id || (item.id === "search" && tab === "job-details")
+                        ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540]"
+                        : "bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
+                    }`}
                   >
                     {item.label}
                   </button>

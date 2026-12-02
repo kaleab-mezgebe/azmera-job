@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import {
   LayoutDashboard, Search, FileCheck2, Bookmark, User,
   Building2, Briefcase, Users, CalendarCheck, PlusCircle,
-  Sparkles, LogOut, ChevronRight, ShieldCheck, CreditCard,
+  LogOut, ShieldCheck, CreditCard, MessageSquare,
 } from "lucide-react";
 
 export default function Sidebar() {
@@ -30,7 +30,7 @@ export default function Sidebar() {
     { id: "dashboard", label: t(lang, "dashboard"), icon: LayoutDashboard, badge: null },
     { id: "search", label: t(lang, "exploreJobs"), icon: Search, badge: `${jobs.length}` },
     { id: "applications", label: t(lang, "applications"), icon: FileCheck2, badge: `${applications.length}` },
-    { id: "messages", label: t(lang, "messages"), icon: Users, badge: null },
+    { id: "messages", label: t(lang, "messages"), icon: MessageSquare, badge: null },
     { id: "saved", label: t(lang, "savedJobs"), icon: Bookmark, badge: `${savedJobIds.length}` },
     { id: "profile", label: t(lang, "myProfile"), icon: User, badge: `${seeker.profileCompletion}%`, badgeVariant: "green" },
   ];
@@ -40,7 +40,7 @@ export default function Sidebar() {
     { id: "manage-jobs", label: t(lang, "manageJobs"), icon: Briefcase, badge: `${jobs.filter((j) => j.companyId === company.id).length}` },
     { id: "applicants", label: t(lang, "applicants"), icon: Users, badge: `${applications.length}` },
     { id: "talent-sourcing", label: t(lang, "findTalent"), icon: Search, badge: `${candidates.length} Profiles`, badgeVariant: "green" },
-    { id: "messages", label: t(lang, "messages"), icon: Users, badge: null },
+    { id: "messages", label: t(lang, "messages"), icon: MessageSquare, badge: null },
     { id: "interviews", label: t(lang, "interviews"), icon: CalendarCheck, badge: `${interviews.filter((i) => i.status === "Scheduled").length}`, badgeVariant: "amber" },
     { id: "billing", label: t(lang, "billingGateways"), icon: CreditCard, badge: "ETB Pay", badgeVariant: "green" },
     { id: "company-profile", label: t(lang, "companyProfile"), icon: Building2, badge: "✓ Verified", badgeVariant: "green" },
@@ -120,29 +120,30 @@ export default function Sidebar() {
 
         {items.map((item) => {
           const Icon = item.icon;
-          const isActive = tab === item.id;
+          const isActive =
+            tab === item.id ||
+            (item.id === "search" && tab === "job-details") ||
+            (item.id === "manage-jobs" && tab === "post-job") ||
+            (item.id === "billing" && tab === "pricing");
           return (
             <button
               key={item.id}
               onClick={() => setTab(item.id)}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all"
-              style={
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all cursor-pointer ${
                 isActive
-                  ? { background: "var(--primary)", color: "#fff" }
-                  : { color: "var(--text-muted)", background: "transparent" }
-              }
-              onMouseEnter={(e) => { if (!isActive) (e.currentTarget as HTMLElement).style.background = "var(--bg)"; }}
-              onMouseLeave={(e) => { if (!isActive) (e.currentTarget as HTMLElement).style.background = "transparent"; }}
+                  ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] font-bold shadow-xs"
+                  : "font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white"
+              }`}
             >
-              <div className="flex items-center gap-3">
-                <Icon className="w-4 h-4" />
-                <span>{item.label}</span>
+              <div className="flex items-center gap-3 min-w-0">
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
               </div>
               {item.badge && (
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                     isActive
-                      ? "bg-white/20 text-white"
+                      ? "bg-white/20 text-white dark:bg-[#0A2540]/15 dark:text-[#0A2540]"
                       : item.badgeVariant === "green"
                       ? "badge-green"
                       : item.badgeVariant === "amber"
