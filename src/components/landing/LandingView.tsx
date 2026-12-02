@@ -371,9 +371,9 @@ export default function LandingView() {
               </a>
               <button
                 onClick={() => goEmployerTab("post-job", "Sign in with an Employer account to post a job.")}
-                className="flex-1 md:flex-initial px-5 py-3 rounded-2xl bg-[#0A2540] hover:bg-[#07192C] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-md cursor-pointer transition-transform hover:scale-[1.02]"
+                className="flex-1 md:flex-initial px-5 py-3 rounded-2xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-md cursor-pointer transition-transform hover:scale-[1.02]"
               >
-                <Building2 className="w-4 h-4 text-[#F59E0B]" />
+                <Building2 className="w-4 h-4 text-[#F59E0B] dark:text-[#0A2540]" />
                 <span>{t(lang, "postJobNavy")}</span>
               </button>
             </div>
@@ -465,10 +465,10 @@ export default function LandingView() {
                   setActiveJobTab("direct");
                   setTab("search");
                 }}
-                className="px-4 py-2 rounded-xl bg-[#0A2540] text-white text-xs font-bold hover:bg-[#07192C] flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="px-4 py-2 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <span>{t(lang, "viewFastTrack")}</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B]" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B] dark:text-[#0A2540]" />
               </button>
             </div>
           </div>
@@ -497,11 +497,11 @@ export default function LandingView() {
             </div>
           </div>
 
-          {/* Bento Card 3: Word-Style Document Editor & Attachments */}
+          {/* Bento Card 3: Structured Job Circulars & Attachments */}
           <div className="p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-md space-y-4 flex flex-col justify-between">
             <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#0078D4]/10 text-[#0078D4] flex items-center justify-center font-black text-lg">
-                W
+              <div className="w-12 h-12 rounded-2xl bg-[#0A2540]/5 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
+                <FileText className="w-6 h-6" />
               </div>
               <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
                 {t(lang, "wordCircularTitle")}
@@ -512,7 +512,7 @@ export default function LandingView() {
             </div>
 
             <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300">
-              <FileCheck className="w-4 h-4 text-[#0078D4]" />
+              <FileCheck className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B]" />
               <span>{t(lang, "downloadToR")}</span>
             </div>
           </div>
@@ -686,10 +686,10 @@ export default function LandingView() {
 
                     <button
                       onClick={() => selectJob(job.id)}
-                      className="px-4 py-2 rounded-xl bg-[#0A2540] hover:bg-[#071A2E] text-white text-xs font-bold transition-all shadow-xs hover:shadow-md flex items-center gap-1.5 cursor-pointer hover:scale-[1.02]"
+                      className="px-4 py-2 rounded-xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold transition-all shadow-xs hover:shadow-md flex items-center gap-1.5 cursor-pointer hover:scale-[1.02]"
                     >
                       <span>{t(lang, "viewDetails")}</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B]" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B] dark:text-[#0A2540]" />
                     </button>
                   </div>
                 </div>
@@ -815,7 +815,7 @@ export default function LandingView() {
                 <button
                   onClick={() => setActiveAudienceTab("seeker")}
                   className={`px-5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${activeAudienceTab === "seeker"
-                    ? "bg-[#0A2540] text-white shadow-xs"
+                    ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] shadow-xs"
                     : "text-slate-600 dark:text-slate-400"
                     }`}
                 >
@@ -1125,7 +1125,7 @@ export default function LandingView() {
 
             {/* Featured Post (Most Popular) */}
             <div className="p-6 rounded-3xl bg-white dark:bg-[#101E33] border-2 border-amber-400 shadow-xl shadow-amber-500/10 flex flex-col justify-between space-y-4 relative ring-2 ring-amber-400/20">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-amber-500 text-white text-[10px] font-black rounded-full uppercase shadow-md">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-[#F59E0B] text-[#0A2540] text-[10px] font-black rounded-full uppercase shadow-md">
                 {t(lang, "mostPopular")}
               </div>
               <div className="space-y-3">

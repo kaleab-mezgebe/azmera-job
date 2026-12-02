@@ -502,9 +502,9 @@ export default function JobDetailsView() {
                         downloadDocumentOrSummary(file.name, summary, file.url);
                         showToast(`Downloaded ${file.name}!`, "success");
                       }}
-                      className="px-3.5 py-2 rounded-xl bg-[#0A2540] hover:bg-[#07192C] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-transform hover:scale-105 shrink-0 ml-2 cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold flex items-center gap-1.5 shadow-xs transition-transform hover:scale-105 shrink-0 ml-2 cursor-pointer"
                     >
-                      <Download className="w-3.5 h-3.5 text-[#F59E0B]" />
+                      <Download className="w-3.5 h-3.5 text-[#F59E0B] dark:text-[#0A2540]" />
                       <span>Download</span>
                     </button>
                   </div>

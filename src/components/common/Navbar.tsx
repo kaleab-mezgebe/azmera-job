@@ -749,9 +749,9 @@ export default function Navbar() {
                   {role === "employer" && (
                     <button
                       onClick={() => setTab("post-job")}
-                      className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-[#0A2540] hover:bg-[#071A2E] rounded-xl shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+                      className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white dark:text-[#0A2540] bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] rounded-xl shadow-xs cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      <PlusCircle className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
+                      <PlusCircle className="w-3.5 h-3.5 text-[#F59E0B] dark:text-[#0A2540] shrink-0" />
                       <span>{t(lang, "postJob")}</span>
                     </button>
                   )}
@@ -1098,7 +1098,7 @@ export default function Navbar() {
                       setHowItWorksModalOpen(false);
                       setTab("search");
                     }}
-                    className="px-5 py-2.5 rounded-xl bg-[#0A2540] text-white text-xs font-extrabold shadow-xs cursor-pointer hover:bg-[#07192C]"
+                    className="px-5 py-2.5 rounded-xl bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] text-xs font-extrabold shadow-xs cursor-pointer hover:bg-[#07192C] dark:hover:bg-[#D97706]"
                   >
                     Explore Open Vacancies →
                   </button>
@@ -1109,7 +1109,7 @@ export default function Navbar() {
                 {[
                   {
                     num: "1",
-                    title: "Post Vacancies in Microsoft Word Mode",
+                    title: "Post Clear, Structured Vacancies",
                     desc: "Format complete job specifications with headings, tables, flyer banners, and downloadable official PDF circulars.",
                   },
                   {

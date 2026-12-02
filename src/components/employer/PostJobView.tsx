@@ -1171,15 +1171,15 @@ We are building high-resilience payment infrastructure powering digital commerce
             </div>
           </div>
 
-          {/* Section 3: Job Description & Microsoft Word Document Editor */}
+          {/* Section 3: Job Description & Vacancy Editor */}
           <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h2 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-[#0078D4] text-white flex items-center justify-center text-xs font-black shadow-xs">
-                    W
+                  <span className="w-6 h-6 rounded-lg bg-[#0A2540] dark:bg-[#F59E0B] text-[#F59E0B] dark:text-[#0A2540] flex items-center justify-center shadow-xs">
+                    <FileText className="w-3.5 h-3.5" />
                   </span>
-                  Word Document &amp; Vacancy Circular Editor
+                  Job Description &amp; Vacancy Editor
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Format headings, bold/italic text, lists, and preview your vacancy notice before publishing
@@ -1508,7 +1508,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                   : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
                   }`}
               >
-                <div className="absolute -top-2.5 right-4 px-2 py-0.5 bg-amber-500 text-white text-[9px] font-black rounded-full uppercase">
+                <div className="absolute -top-2.5 right-4 px-2 py-0.5 bg-[#F59E0B] text-[#0A2540] text-[9px] font-black rounded-full uppercase">
                   Most Popular
                 </div>
                 <div className="flex justify-between items-start mb-2">

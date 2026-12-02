@@ -417,7 +417,7 @@ export default function ManageJobsView() {
               <div className="space-y-2">
                 {[
                   { stage: "Applied (Received)", count: analyticsJob.applicantCount, pct: 100, color: "bg-slate-400" },
-                  { stage: "Under Review", count: Math.max(1, Math.round(analyticsJob.applicantCount * 0.8)), pct: 80, color: "bg-[#0A2540]" },
+                  { stage: "Under Review", count: Math.max(1, Math.round(analyticsJob.applicantCount * 0.8)), pct: 80, color: "bg-[#0A2540] dark:bg-[#F59E0B]" },
                   { stage: "Shortlisted for Interview", count: Math.max(1, Math.round(analyticsJob.applicantCount * 0.35)), pct: 35, color: "bg-emerald-500" },
                   { stage: "Interview Conducted", count: Math.max(1, Math.round(analyticsJob.applicantCount * 0.15)), pct: 15, color: "bg-amber-500" },
                   { stage: "Offer Extended", count: 1, pct: 5, color: "bg-[#F59E0B]" },

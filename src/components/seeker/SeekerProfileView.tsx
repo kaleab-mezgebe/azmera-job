@@ -434,9 +434,9 @@ export default function SeekerProfileView() {
               />
               <button
                 type="submit"
-                className="px-3 py-2 bg-[#0A2540] hover:bg-[#07192C] text-white rounded-xl text-xs font-bold cursor-pointer"
+                className="px-3 py-2 bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] rounded-xl text-xs font-bold cursor-pointer"
               >
-                <Plus className="w-4 h-4 text-[#F59E0B]" />
+                <Plus className="w-4 h-4 text-[#F59E0B] dark:text-[#0A2540]" />
               </button>
             </form>
 
@@ -471,8 +471,8 @@ export default function SeekerProfileView() {
                 onChange={(e) => setNewLang(e.target.value)}
                 className="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
               />
-              <button type="submit" className="px-3 py-1.5 bg-[#0A2540] text-white rounded-xl text-xs font-bold cursor-pointer">
-                <Plus className="w-3.5 h-3.5 text-[#F59E0B]" />
+              <button type="submit" className="px-3 py-1.5 bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] rounded-xl text-xs font-bold cursor-pointer">
+                <Plus className="w-3.5 h-3.5 text-[#F59E0B] dark:text-[#0A2540]" />
               </button>
             </form>
             <div className="space-y-2">

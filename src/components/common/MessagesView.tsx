@@ -344,7 +344,7 @@ export default function MessagesView() {
                       className="w-11 h-11 rounded-2xl object-cover border border-slate-200 dark:border-slate-700"
                     />
                     {conv.participantRole === "employer" && (
-                      <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center text-[9px] shadow-xs">
+                      <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#F59E0B] text-[#0A2540] flex items-center justify-center text-[9px] shadow-xs">
                         🏢
                       </span>
                     )}
