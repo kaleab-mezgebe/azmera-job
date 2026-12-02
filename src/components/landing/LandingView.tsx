@@ -1011,7 +1011,7 @@ export default function LandingView() {
           {/* 3 Payment Methods Visual Banner */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Telebirr Card */}
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#101E33] border border-emerald-500/30 shadow-xs flex items-center justify-between">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#101E33] border border-emerald-500/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3.5">
                 <div className="w-12 h-12 rounded-2xl bg-[#00843D] text-white flex items-center justify-center font-black text-sm shadow-md shadow-[#00843D]/20">
                   tb
@@ -1032,7 +1032,7 @@ export default function LandingView() {
             </div>
 
             {/* CBE Bank Card */}
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#101E33] border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#101E33] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3.5">
                 <div className="w-12 h-12 rounded-2xl bg-[#0A2540] text-[#F59E0B] flex items-center justify-center font-black text-sm shadow-md">
                   CBE
@@ -1053,7 +1053,7 @@ export default function LandingView() {
             </div>
 
             {/* M-Pesa Card */}
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#101E33] border border-green-500/30 shadow-xs flex items-center justify-between">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#101E33] border border-green-500/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3.5">
                 <div className="w-12 h-12 rounded-2xl bg-[#00B04F] text-white flex items-center justify-center font-black text-sm shadow-md shadow-[#00B04F]/20">
                   MP
@@ -1117,7 +1117,7 @@ export default function LandingView() {
                     title: "Standard Post Payment",
                   })
                 }
-                className="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-[#0A2540] hover:text-white text-xs font-bold text-slate-900 dark:text-white transition-colors cursor-pointer"
+                className="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-[#0A2540] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#0A2540] text-xs font-bold text-slate-900 dark:text-white transition-colors cursor-pointer"
               >
                 {t(lang, "chooseStandard")}
               </button>
@@ -1398,23 +1398,23 @@ export default function LandingView() {
               <li>
                 <button
                   onClick={() => goEmployerTab("post-job")}
-                  className="hover:text-[#F59E0B] transition-colors"
+                  className="hover:text-[#F59E0B] transition-colors cursor-pointer"
                 >
-                  Post a Vacancy (Word Mode)
+                  Post a Vacancy
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => goEmployerTab("employer-dashboard")}
-                  className="hover:text-[#F59E0B] transition-colors"
+                  onClick={() => goEmployerTab("manage-jobs")}
+                  className="hover:text-[#F59E0B] transition-colors cursor-pointer"
                 >
-                  Social Media Broadcast Center
+                  Manage Job Postings
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => goEmployerTab("applicants")}
-                  className="hover:text-[#F59E0B] transition-colors"
+                  className="hover:text-[#F59E0B] transition-colors cursor-pointer"
                 >
                   Pre-Screened Talent Search
                 </button>
@@ -1440,10 +1440,28 @@ export default function LandingView() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-400 text-[11px]">
           <p>© 2026 Azmera Jobs (Azmera Job Connect). All rights reserved.</p>
-          <div className="flex items-center gap-4">
-            <span className="hover:underline cursor-pointer">Privacy Policy</span>
-            <span className="hover:underline cursor-pointer">Terms of Service</span>
-            <span className="hover:underline cursor-pointer">Verification Standards</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={() => showToast("All candidate CVs and personal contact details are shared only with verified employers you apply to.", "info")}
+              className="hover:underline cursor-pointer"
+            >
+              Privacy Policy
+            </button>
+            <button
+              type="button"
+              onClick={() => showToast("Azmera Jobs requires transparent terms and prohibits charging candidates application fees.", "info")}
+              className="hover:underline cursor-pointer"
+            >
+              Terms of Service
+            </button>
+            <button
+              type="button"
+              onClick={() => showToast("Every vacancy and employer passes Azmera Admin verification before going live on @Azmera_Jobs.", "info")}
+              className="hover:underline cursor-pointer"
+            >
+              Verification Standards
+            </button>
           </div>
         </div>
       </footer>

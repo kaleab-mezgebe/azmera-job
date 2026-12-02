@@ -456,7 +456,7 @@ export const translations: Translations = {
     apply: "Apply Now",
     telegramBannerTitle: "Join Ethiopia's Largest Job Network on Telegram",
     telegramBannerDesc: "Get instant vacancy circulars, interview invitations, and verified salary benchmarks delivered directly to your phone.",
-    joinTelegramBtn: "Join @Azmera_Jobs (95K+ Members)",
+    joinTelegramBtn: "Join @Azmera_Jobs on Telegram",
     // Search & Filters
     filterBySector: "Filter by Sector",
     employmentType: "Employment Type",
@@ -779,7 +779,7 @@ export const translations: Translations = {
     apply: "አሁን አመልክት",
     telegramBannerTitle: "በቴሌግራም የኢትዮጵያ ትልቁን የሥራ ማህበረሰብ ይቀላቀሉ",
     telegramBannerDesc: "አዳዲስ የሥራ ማስታወቂያዎችን፣ የቃለ-መጠይቅ ጥሪዎችን እና የደሞዝ መረጃዎችን በቀጥታ በስልክዎ ያግኙ።",
-    joinTelegramBtn: "@Azmera_Jobs ይቀላቀሉ (95K+ አባላት)",
+    joinTelegramBtn: "@Azmera_Jobs ቴሌግራም ይቀላቀሉ",
     // Search & Filters
     filterBySector: "በሥራ ዘርፍ ለይ",
     employmentType: "የቅጥር ሁኔታ",
@@ -1102,7 +1102,7 @@ export const translations: Translations = {
     apply: "Amma Gaafadhu",
     telegramBannerTitle: "Hawaasa Hojii Telegiraamii Isa Guddaa Itiyoophiyaa Dabalamaa",
     telegramBannerDesc: "Beeksisa hojii haaraa, waamicha interiviyuu fi odeeffannoo mindaa kallattiin bilbila keessan irratti argadhaa.",
-    joinTelegramBtn: "@Azmera_Jobs Dabalamaa (Miseensota 95K+)",
+    joinTelegramBtn: "Chaanaalii @Azmera_Jobs Makamaa",
     // Search & Filters
     filterBySector: "Kutaadhaan Calali",
     employmentType: "Gosa Qacarii",
@@ -1425,7 +1425,7 @@ export const translations: Translations = {
     apply: "ሕጂ ሕተት",
     telegramBannerTitle: "ኣብ ቴሌግራም ዝዓበየ ማሕበረሰብ ስራሕ ኢትዮጵያ ተጸንበሩ",
     telegramBannerDesc: "ሓደሽቲ ናይ ስራሕ ምልክታታት፣ ጻውዒት ቃለ-መሕትቶን ሓበሬታ ደሞዝን ብቐጥታ ኣብ ተንቀሳቓሲ ስልክኹም ርከቡ።",
-    joinTelegramBtn: "@Azmera_Jobs ተጸንበሩ (95K+ ኣባላት)",
+    joinTelegramBtn: "ኣብ ቴሌግራም @Azmera_Jobs ተጸንበሩ",
     // Search & Filters
     filterBySector: "ብዓውዲ ስራሕ ፍለይ",
     employmentType: "ዓይነት ቅጥሪ",
