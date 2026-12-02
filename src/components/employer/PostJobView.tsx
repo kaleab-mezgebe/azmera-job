@@ -913,7 +913,7 @@ We are building high-resilience payment infrastructure powering digital commerce
             </div>
 
             {/* Fast-Track Direct Apply Switch */}
-            <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 rounded-2xl flex items-center justify-between">
+            <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 rounded-2xl flex items-center justify-between gap-3">
               <div>
                 <span className="text-xs font-black text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
                   <span className="text-base">⚡</span> {t(lang, "directApplyBadge")}

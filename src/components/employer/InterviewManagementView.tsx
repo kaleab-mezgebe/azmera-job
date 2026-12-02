@@ -157,7 +157,7 @@ export default function InterviewManagementView() {
               )}
 
               {/* Actions */}
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
                 {item.type === "Google Meet" ? (
                   <button
                     onClick={() => {
