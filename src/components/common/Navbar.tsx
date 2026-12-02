@@ -909,6 +909,7 @@ export default function Navbar() {
                   { id: "messages", label: t(lang, "messages") },
                   { id: "interviews", label: t(lang, "interviews") },
                   { id: "billing", label: t(lang, "billingGateways") },
+                  { id: "company-profile", label: t(lang, "companyProfile") },
                 ].map((item) => (
                   <button
                     key={item.id}
@@ -954,13 +955,46 @@ export default function Navbar() {
                 ))}
               </div>
             )}
+
+            {role !== "guest" && (
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+                    {currentUser?.name ||
+                      (role === "admin"
+                        ? "Azmera Operations Admin"
+                        : role === "employer"
+                        ? company.name
+                        : seeker.name)}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate font-mono">
+                    {currentUser?.email ||
+                      (role === "admin"
+                        ? "admin@azmerajobs.com"
+                        : role === "employer"
+                        ? company.email
+                        : seeker.email)}
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    logout();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/40 border border-red-200 dark:border-red-900/60 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>{t(lang, "signOut")}</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
       </header>
 
       {/* ── HOW IT WORKS INTERACTIVE GUIDE MODAL ── */}
       {howItWorksModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">

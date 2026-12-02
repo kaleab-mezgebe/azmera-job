@@ -655,6 +655,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleSaveJob = (jobId: string) => {
+    if (role === "guest") {
+      showToast("Please sign in or create an account to save jobs.", "info");
+      return;
+    }
     const prevIds = savedJobIds;
     const exists = prevIds.includes(jobId);
     setSavedJobIds(exists ? prevIds.filter((id) => id !== jobId) : [...prevIds, jobId]);

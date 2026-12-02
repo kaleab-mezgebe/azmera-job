@@ -392,7 +392,7 @@ export default function WordDocumentEditor({
   return (
     <div className="rounded-3xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0C192C] shadow-xl overflow-hidden space-y-0">
       {/* ── MS Word Window Header ── */}
-      <div className="bg-[#0A2540] text-white px-4 py-2.5 flex items-center justify-between border-b border-[#0A1A2F]">
+      <div className="bg-[#0A2540] text-white px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#0A1A2F]">
         <div className="flex items-center gap-3">
           {/* Word Blue Icon */}
           <div className="w-7 h-7 rounded-lg bg-[#0078D4] text-white flex items-center justify-center font-black text-xs shadow-xs border border-white/20">
@@ -414,7 +414,7 @@ export default function WordDocumentEditor({
         </div>
 
         {/* View Switcher: Word Canvas (Visual) vs Code vs Live Preview */}
-        <div className="flex items-center gap-1 bg-black/20 p-1 rounded-xl border border-white/10">
+        <div className="flex items-center gap-1 bg-black/20 p-1 rounded-xl border border-white/10 overflow-x-auto max-w-full no-scrollbar whitespace-nowrap">
           <button
             type="button"
             onClick={() => setViewMode("visual")}
@@ -460,7 +460,7 @@ export default function WordDocumentEditor({
       </div>
 
       {/* ── MS Word Ribbon Navigation Tabs ── */}
-      <div className="bg-slate-100 dark:bg-[#071322] border-b border-slate-200 dark:border-slate-800 px-4 pt-1 flex items-center gap-1">
+      <div className="bg-slate-100 dark:bg-[#071322] border-b border-slate-200 dark:border-slate-800 px-3 sm:px-4 pt-1 flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap">
         {[
           { id: "home", label: "Home (Formatting & Styles)" },
           { id: "insert", label: "Insert (Image, Files & Callouts)" },

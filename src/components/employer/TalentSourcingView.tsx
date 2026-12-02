@@ -53,6 +53,17 @@ export default function TalentSourcingView() {
   const [newPoolName, setNewPoolName] = useState("");
 
   const [talentPools, setTalentPools] = useState<TalentPool[]>([]);
+  const [openPoolCandidateId, setOpenPoolCandidateId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleDocClick = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest("[data-pool-dropdown]")) {
+        setOpenPoolCandidateId(null);
+      }
+    };
+    document.addEventListener("mousedown", handleDocClick);
+    return () => document.removeEventListener("mousedown", handleDocClick);
+  }, []);
 
   useEffect(() => {
     void (async () => {
@@ -398,12 +409,23 @@ export default function TalentSourcingView() {
                   </button>
 
                   {/* Add to Pool dropdown */}
-                  <div className="relative group">
-                    <button className="text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center gap-1 cursor-pointer">
+                  <div className="relative" data-pool-dropdown>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenPoolCandidateId((prev) => (prev === cand.id ? null : cand.id))
+                      }
+                      aria-expanded={openPoolCandidateId === cand.id}
+                      className="text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center gap-1 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                    >
                       <FolderPlus className="w-3.5 h-3.5" />
                       <span>Pool ▾</span>
                     </button>
-                    <div className="hidden group-hover:block absolute right-0 bottom-full mb-1 w-52 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-2 z-40">
+                    <div
+                      className={`${
+                        openPoolCandidateId === cand.id ? "block" : "hidden"
+                      } absolute right-0 bottom-full mb-1 w-52 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-2 z-40`}
+                    >
                       <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                         Add to Talent Pool:
                       </div>

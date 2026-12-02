@@ -120,12 +120,12 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
+      <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
         {/* Header */}
-        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-[#101E33] z-10">
-          <div>
-            <div className="flex items-center gap-2">
+        <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start sm:items-center justify-between gap-3 sticky top-0 bg-white dark:bg-[#101E33] z-10">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[11px] font-bold text-[#0A2540] dark:text-[#FBBF24] bg-[#0A2540]/10 dark:bg-[#F59E0B]/20 border border-[#0A2540]/15 dark:border-[#F59E0B]/30 px-2 py-0.5 rounded-md">
                 Step {step} of 2
               </span>
@@ -133,14 +133,14 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                 {step === 1 ? "Application Details" : "Review & Submit"}
               </span>
             </div>
-            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white mt-1">
+            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1 break-words">
               {t(lang, "applyForPosition")}: {job.title}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{job.companyName} • {job.location}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{job.companyName} • {job.location}</p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+            className="shrink-0 p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -213,21 +213,21 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                         : "border-slate-200 dark:border-slate-700 hover:border-[#F59E0B]/40"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#0A2540]/5 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-10 h-10 shrink-0 rounded-xl bg-[#0A2540]/5 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
                         <FileText className="w-5 h-5" />
                       </div>
-                      <div>
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
                           {cv.name}
                         </h4>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                           {cv.updatedAt} • {cv.size}
                         </p>
                       </div>
                     </div>
                     <div
-                      className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                      className={`w-4 h-4 shrink-0 ml-2 rounded-full border-2 flex items-center justify-center ${
                         selectedCv === cv.name
                           ? "border-[#F59E0B] bg-[#F59E0B]"
                           : "border-slate-300 dark:border-slate-600"
@@ -250,21 +250,21 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                         : "border-slate-200 dark:border-slate-700"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#EEF4FA] dark:bg-slate-800 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-10 h-10 shrink-0 rounded-xl bg-[#EEF4FA] dark:bg-slate-800 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
                         <FileText className="w-5 h-5" />
                       </div>
-                      <div>
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
                           {customCvName}
                         </h4>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                           Newly uploaded PDF document
                         </p>
                       </div>
                     </div>
                     <div
-                      className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                      className={`w-4 h-4 shrink-0 ml-2 rounded-full border-2 flex items-center justify-center ${
                         selectedCv === customCvName
                           ? "border-[#F59E0B] bg-[#F59E0B]"
                           : "border-slate-300 dark:border-slate-600"
@@ -362,14 +362,14 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-200 dark:border-slate-700">
-                <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
-                  <Mail className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-200 dark:border-slate-700">
+                <div className="flex items-center gap-1.5 min-w-0 text-slate-800 dark:text-slate-200">
+                  <Mail className="w-3.5 h-3.5 shrink-0 text-[#0A2540] dark:text-[#F59E0B]" />
                   <span className="truncate">{seeker.email}</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
-                  <Phone className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
-                  <span>{seeker.phone}</span>
+                <div className="flex items-center gap-1.5 min-w-0 text-slate-800 dark:text-slate-200">
+                  <Phone className="w-3.5 h-3.5 shrink-0 text-[#0A2540] dark:text-[#F59E0B]" />
+                  <span className="truncate">{seeker.phone}</span>
                 </div>
               </div>
             </div>
@@ -378,9 +378,9 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
               <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Selected Attachment
               </h3>
-              <div className="flex items-center gap-2.5 text-xs font-bold text-slate-900 dark:text-white">
-                <FileText className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B]" />
-                <span>{selectedCv}</span>
+              <div className="flex items-center gap-2.5 min-w-0 text-xs font-bold text-slate-900 dark:text-white">
+                <FileText className="w-4 h-4 shrink-0 text-[#0A2540] dark:text-[#F59E0B]" />
+                <span className="truncate">{selectedCv}</span>
               </div>
             </div>
 

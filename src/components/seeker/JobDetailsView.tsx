@@ -32,6 +32,7 @@ import RichDocumentRenderer from "@/components/common/RichDocumentRenderer";
 
 export default function JobDetailsView() {
   const {
+    role,
     selectedJob,
     setTab,
     toggleSaveJob,
@@ -45,6 +46,16 @@ export default function JobDetailsView() {
 
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
+
+  const handleOpenApplyModal = () => {
+    setShareMenuOpen(false);
+    if (role === "guest") {
+      showToast("Please sign in or register as a Job Seeker to apply.", "info");
+      setTab("signin");
+      return;
+    }
+    setIsApplyModalOpen(true);
+  };
 
   if (!selectedJob) {
     return (
@@ -225,7 +236,7 @@ export default function JobDetailsView() {
               </button>
             ) : (
               <button
-                onClick={() => setIsApplyModalOpen(true)}
+                onClick={handleOpenApplyModal}
                 className="px-6 py-3 rounded-2xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold shadow-md shadow-[#0A2540]/20 transition-all cursor-pointer hover:scale-[1.02]"
               >
                 {t(lang, "applyForPosition")}
@@ -516,7 +527,7 @@ export default function JobDetailsView() {
               </span>
             ) : (
               <button
-                onClick={() => setIsApplyModalOpen(true)}
+                onClick={handleOpenApplyModal}
                 className="px-5 py-2.5 bg-[#F59E0B] hover:bg-[#D97706] text-[#0A2540] font-black text-xs rounded-xl shadow-md transition-all cursor-pointer"
               >
                 Apply Now

@@ -15,12 +15,14 @@ import {
 } from "lucide-react";
 
 export default function RoleSelectionView() {
-  const { setRole, setTab, lang } = useApp();
+  const { setTab, lang } = useApp();
   const [selected, setSelected] = useState<"seeker" | "employer">("seeker");
 
   const handleContinue = () => {
-    // Save selected role and navigate to registration
-    setRole(selected);
+    // Preserve selected role cleanly until account registration completes (do not mutate auth role as guest)
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem("azm_register_role", selected);
+    }
     setTab("register");
   };
 

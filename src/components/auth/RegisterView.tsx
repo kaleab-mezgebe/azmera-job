@@ -21,9 +21,14 @@ import { ETHIOPIAN_LOCATIONS } from "@/data/mockData";
 export default function RegisterView() {
   const { role, registerUserAccount, setTab, showToast, lang } = useApp();
 
-  const [roleType, setRoleType] = useState<"seeker" | "employer">(
-    role === "employer" ? "employer" : "seeker"
-  );
+  const [roleType, setRoleType] = useState<"seeker" | "employer">(() => {
+    if (role === "employer" || role === "seeker") return role;
+    if (typeof window !== "undefined") {
+      const pending = window.sessionStorage.getItem("azm_register_role");
+      if (pending === "employer" || pending === "seeker") return pending;
+    }
+    return "seeker";
+  });
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [email, setEmail] = useState("");
@@ -103,7 +108,7 @@ export default function RegisterView() {
       return;
     }
     setSubmitting(true);
-    await registerUserAccount({
+    const created = await registerUserAccount({
       role: roleType,
       name: roleType === "seeker" ? fullName || "New Candidate" : companyName || "New Employer",
       companyName: roleType === "employer" ? companyName : undefined,
@@ -113,6 +118,9 @@ export default function RegisterView() {
       password,
       otpCode: otpCode.trim() || undefined,
     });
+    if (created && typeof window !== "undefined") {
+      window.sessionStorage.removeItem("azm_register_role");
+    }
     setSubmitting(false);
   };
 
