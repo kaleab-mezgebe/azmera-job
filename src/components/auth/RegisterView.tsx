@@ -329,15 +329,6 @@ export default function RegisterView() {
             <span>{submitting ? "Creating account..." : otpStep ? t(lang, "verifyOtp") : t(lang, "registerNow")}</span>
             <ArrowRight className="w-4 h-4 text-[#F59E0B] dark:text-[#0A2540]" />
           </button>
-
-          <button
-            type="button"
-            onClick={() => showToast("Complete the registration form above to create your account.", "info")}
-            className="w-full py-2.5 px-4 rounded-xl font-bold text-xs text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-2 transition-colors cursor-pointer"
-          >
-            <span className="font-black text-sm">G</span>
-            <span>{t(lang, "continueWithGoogle")}</span>
-          </button>
         </form>
 
         <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 text-center">

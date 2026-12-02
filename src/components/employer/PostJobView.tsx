@@ -68,17 +68,12 @@ export default function PostJobView() {
   const [isDirectApply, setIsDirectApply] = useState<boolean>(editingJob?.directAgentApply ?? true);
 
   const [description, setDescription] = useState(
-    `# Position Overview & Organizational Mission\n## Executive & Operational Brief\n\nOutline the primary objectives and daily operational responsibilities of this role here in Microsoft Word style. Use headings, bold styling, and bullet points to organize the vacancy notice.\n\n> 📋 **OFFICIAL RECRUITMENT NOTICE**\n> This position offers competitive compensation in ETB with performance bonuses and comprehensive health insurance.\n\n### Key Daily Expectations:\n• Coordinate with cross-functional leadership and department supervisors.\n• Ensure timely delivery of deliverables aligned with Ethiopian operational standards.\n• Maintain strict confidentiality, professional integrity, and team leadership.`
+    editingJob?.description ||
+      `# Position Overview\n\nOutline the primary objectives, daily responsibilities, and working environment of this role.\n\n### Key Expectations:\n• Coordinate with department supervisors and team members.\n• Deliver work on schedule with strong attention to quality.\n• Maintain professionalism and clear communication.`
   );
-  const [attachments, setAttachments] = useState<JobAttachment[]>([
-    {
-      id: "att-default-1",
-      name: "Official_Vacancy_Circular_2026.pdf",
-      size: "1.2 MB",
-      type: "pdf",
-      url: "#",
-    },
-  ]);
+  const [attachments, setAttachments] = useState<JobAttachment[]>(
+    editingJob?.attachments || []
+  );
   const [flyerImage, setFlyerImage] = useState<string | undefined>(undefined);
 
   const [responsibilities, setResponsibilities] = useState<string[]>([
@@ -268,7 +263,7 @@ Ethiopian Skylight Hotel (Africa's largest 5-star hotel with 1,024 luxury rooms)
         },
       ]);
       setSkills(["Guest Services", "Front Desk", "Food & Beverage", "Banquet Operations"]);
-      showToast("Loaded Skylight 124 Openings Hotel Template!");
+      showToast("Loaded Hospitality Hotel Template!");
     } else {
       setTitle("Senior Full Stack Software Engineer");
       setCategory("Software & IT");
@@ -1187,7 +1182,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                   Word Document &amp; Vacancy Circular Editor
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Full Microsoft Word style editor: format headings, bold/highlight text, insert graphics, and attach PDF circulars
+                  Format headings, bold/italic text, lists, and preview your vacancy notice before publishing
                 </p>
               </div>
 
@@ -1208,7 +1203,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                   onClick={() => handleApplyTemplate("skylight")}
                   className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200 text-[11px] font-bold border border-amber-200 dark:border-amber-800 transition-colors cursor-pointer"
                 >
-                  🏨 Skylight 124
+                  🏨 Hospitality
                 </button>
                 <button
                   type="button"
@@ -1539,7 +1534,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                 </div>
                 <h3 className="font-bold text-xs text-slate-900 dark:text-white">VIP Mega Broadcast</h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  92k+ Telegram reach + FB syndication + 14-day replacement.
+                  Telegram @Azmera_Jobs broadcast + FB syndication + priority screening.
                 </p>
               </div>
             </div>

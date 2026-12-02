@@ -22,9 +22,6 @@ import {
   MOCK_INTERVIEWS,
   MOCK_NOTIFICATIONS,
   MOCK_TRANSACTIONS,
-  DEMO_ADMIN_SESSION,
-  DEMO_EMPLOYER_SESSION,
-  DEMO_SEEKER_SESSION,
 } from "@/data/mockData";
 import PaymentModal from "@/components/payment/PaymentModal";
 import { LangCode } from "@/lib/i18n";
@@ -60,7 +57,6 @@ interface AppContextType {
   role: UserRole;
   setRole: (role: UserRole) => void;
   currentUser: UserSession | null;
-  login: (role: "admin" | "employer" | "seeker", customUser?: Partial<UserSession>) => void;
   authenticateCredentials: (
     identifier: string,
     password: string,
@@ -77,7 +73,6 @@ interface AppContextType {
     otpCode?: string;
   }) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
-  switchSession: (role: "admin" | "employer" | "seeker") => void;
   tab: string;
   setTab: (tab: string) => void;
   // ── Theme ──
@@ -92,7 +87,6 @@ interface AppContextType {
   company: Company;
   setCompany: React.Dispatch<React.SetStateAction<Company>>;
   companies: Company[];
-  switchEmployerCompany: (companyId: string) => void;
   toggleCompanyVerified: (companyId: string) => void;
   // ── Jobs ──
   jobs: Job[];
@@ -525,36 +519,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const login = useCallback(
-    (targetRole: "admin" | "employer" | "seeker", customUser?: Partial<UserSession>) => {
-      let session: UserSession;
-      if (targetRole === "admin") {
-        session = { ...DEMO_ADMIN_SESSION, ...customUser, loginTimestamp: new Date().toLocaleTimeString() };
-      } else if (targetRole === "employer") {
-        session = { ...DEMO_EMPLOYER_SESSION, ...customUser, loginTimestamp: new Date().toLocaleTimeString() };
-      } else {
-        session = { ...DEMO_SEEKER_SESSION, ...customUser, loginTimestamp: new Date().toLocaleTimeString() };
-      }
-
-      applySessionState(session, companies);
-
-      void apiFetch<{ ok?: boolean; user?: UserSession }>("/api/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ mode: "demo", role: targetRole, customUser }),
-      });
-
-      const label =
-        targetRole === "admin"
-          ? "System Administrator"
-          : targetRole === "employer"
-          ? `Employer (${session.companyName || "Skylight Hotel"})`
-          : `Employee (${session.name})`;
-
-      showToast(`Signed in as ${label}`, "success");
-    },
-    [applySessionState, companies, showToast]
-  );
-
   const authenticateCredentials = useCallback(
     async (identifier: string, password: string, targetRole?: "admin" | "employer" | "seeker") => {
       const res = await apiFetch<{ ok?: boolean; user?: UserSession; token?: string; error?: string }>("/api/auth/login", {
@@ -624,29 +588,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     showToast("Signed out. Switched to Public Visitor mode.", "info");
   }, [showToast]);
 
-  const switchSession = useCallback(
-    (targetRole: "admin" | "employer" | "seeker") => {
-      login(targetRole);
-    },
-    [login]
-  );
+  const setTab = useCallback((newTab: string) => {
+    setTabState(newTab);
+    localStorage.setItem("azm_tab", newTab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
   const setRole = useCallback(
     (newRole: UserRole) => {
       if (newRole === "guest") {
         logout();
       } else {
-        login(newRole);
+        setTab("signin");
       }
     },
-    [login, logout]
+    [logout, setTab]
   );
-
-  const setTab = useCallback((newTab: string) => {
-    setTabState(newTab);
-    localStorage.setItem("azm_tab", newTab);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
 
   // ── Jobs ──
   const selectJob = (jobId: string | null) => {
@@ -946,14 +903,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     })();
   };
 
-  const switchEmployerCompany = (companyId: string) => {
-    const found = companies.find((c) => c.id === companyId);
-    if (found) {
-      setCompanyState(found);
-      showToast(`Switched organization workspace to ${found.name}`, "info");
-    }
-  };
-
   const toggleCompanyVerified = (companyId: string) => {
     const target = companies.find((c) => c.id === companyId);
     if (!target) return;
@@ -1088,11 +1037,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         role,
         setRole,
         currentUser,
-        login,
         authenticateCredentials,
         registerUserAccount,
         logout,
-        switchSession,
         tab,
         setTab,
         theme,
@@ -1104,7 +1051,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         company,
         setCompany,
         companies,
-        switchEmployerCompany,
         toggleCompanyVerified,
         jobs,
         selectedJob,

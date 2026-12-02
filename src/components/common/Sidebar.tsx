@@ -3,7 +3,6 @@
 import React from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
-import { MOCK_COMPANIES } from "@/data/mockData";
 import {
   LayoutDashboard, Search, FileCheck2, Bookmark, User,
   Building2, Briefcase, Users, CalendarCheck, PlusCircle,
@@ -13,7 +12,7 @@ import {
 export default function Sidebar() {
   const {
     role, tab, setTab, lang,
-    seeker, company, savedJobIds, applications, jobs, candidates, interviews,
+    seeker, company, companies, savedJobIds, applications, jobs, candidates, interviews,
     logout,
   } = useApp();
 
@@ -23,7 +22,7 @@ export default function Sidebar() {
     { id: "admin-dashboard", label: t(lang, "adminConsole"), icon: LayoutDashboard, badge: "Live" },
     { id: "admin-approvals", label: t(lang, "jobApprovals"), icon: Briefcase, badge: `${jobs.length}` },
     { id: "admin-payments", label: t(lang, "paymentAudit"), icon: CreditCard, badge: "ETB Pay", badgeVariant: "green" },
-    { id: "admin-companies", label: t(lang, "verifiedEmployers"), icon: Building2, badge: `${MOCK_COMPANIES.length}` },
+    { id: "admin-companies", label: t(lang, "verifiedEmployers"), icon: Building2, badge: `${companies.length}` },
     { id: "admin-talent", label: t(lang, "talentDirectory"), icon: Users, badge: `${candidates.length}` },
   ];
 
@@ -31,7 +30,7 @@ export default function Sidebar() {
     { id: "dashboard", label: t(lang, "dashboard"), icon: LayoutDashboard, badge: null },
     { id: "search", label: t(lang, "exploreJobs"), icon: Search, badge: `${jobs.length}` },
     { id: "applications", label: t(lang, "applications"), icon: FileCheck2, badge: `${applications.length}` },
-    { id: "messages", label: t(lang, "messages"), icon: Users, badge: "2", badgeVariant: "amber" },
+    { id: "messages", label: t(lang, "messages"), icon: Users, badge: null },
     { id: "saved", label: t(lang, "savedJobs"), icon: Bookmark, badge: `${savedJobIds.length}` },
     { id: "profile", label: t(lang, "myProfile"), icon: User, badge: `${seeker.profileCompletion}%`, badgeVariant: "green" },
   ];
@@ -41,7 +40,7 @@ export default function Sidebar() {
     { id: "manage-jobs", label: t(lang, "manageJobs"), icon: Briefcase, badge: `${jobs.filter((j) => j.companyId === company.id).length}` },
     { id: "applicants", label: t(lang, "applicants"), icon: Users, badge: `${applications.length}` },
     { id: "talent-sourcing", label: t(lang, "findTalent"), icon: Search, badge: `${candidates.length} Profiles`, badgeVariant: "green" },
-    { id: "messages", label: t(lang, "messages"), icon: Users, badge: "3", badgeVariant: "amber" },
+    { id: "messages", label: t(lang, "messages"), icon: Users, badge: null },
     { id: "interviews", label: t(lang, "interviews"), icon: CalendarCheck, badge: `${interviews.filter((i) => i.status === "Scheduled").length}`, badgeVariant: "amber" },
     { id: "billing", label: t(lang, "billingGateways"), icon: CreditCard, badge: "ETB Pay", badgeVariant: "green" },
     { id: "company-profile", label: t(lang, "companyProfile"), icon: Building2, badge: "✓ Verified", badgeVariant: "green" },

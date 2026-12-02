@@ -26,12 +26,13 @@ import {
 } from "lucide-react";
 
 export default function BillingPaymentsView() {
-  const { transactions, openPaymentModal, showToast, company, lang } = useApp();
+  const { transactions, jobs, openPaymentModal, showToast, company, lang } = useApp();
 
   const [selectedTab, setSelectedTab] = useState<"packages" | "transactions" | "gateways">("packages");
   const [selectedReceipt, setSelectedReceipt] = useState<PaymentTransaction | null>(null);
 
   const totalSpent = transactions.reduce((acc, t) => acc + t.amount, 0);
+  const featuredJobsCount = jobs.filter((j) => j.companyId === company.id && j.featured && j.status === "Active").length;
 
   const handlePurchasePackage = (pkg: PricingPackage) => {
     const resolvedSku =
@@ -124,26 +125,26 @@ export default function BillingPaymentsView() {
             </div>
           </div>
           <div className="text-2xl sm:text-3xl font-black mt-2 text-slate-900 dark:text-white">
-            3 Vacancies
+            {featuredJobsCount} {featuredJobsCount === 1 ? "Vacancy" : "Vacancies"}
           </div>
           <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
-            Pinned to search & Telegram
+            Pinned to search & @Azmera_Jobs
           </span>
         </div>
 
-        {/* 14-Day Guarantee Seal */}
+        {/* Settled Invoices */}
         <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Staff Guarantee</span>
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Verified Receipts</span>
             <div className="w-9 h-9 rounded-xl bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center font-bold text-xs">
               <ShieldCheck className="w-5 h-5" />
             </div>
           </div>
           <div className="text-2xl sm:text-3xl font-black mt-2 text-slate-900 dark:text-white">
-            14 Days
+            {transactions.filter((t) => t.status === "Completed").length}
           </div>
           <span className="text-[11px] font-semibold text-[#0A2540] dark:text-[#F59E0B] mt-1 block">
-            Free staff replacement
+            Completed VAT e-receipts
           </span>
         </div>
 
@@ -206,7 +207,7 @@ export default function BillingPaymentsView() {
               Transparent ETB Packages for Top Employers
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Zero hidden fees. Every vacancy includes applicant filtering, Telegram alert synchronization, and 14-day candidate replacement protection.
+              Zero hidden fees. Every vacancy includes applicant filtering and Telegram channel alert synchronization.
             </p>
           </div>
 
@@ -364,19 +365,11 @@ export default function BillingPaymentsView() {
 
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                   <button
-                    onClick={() =>
-                      openPaymentModal({
-                        amount: 1500,
-                        purpose: "job_post_featured",
-                        purposeLabel: `Demo Payment via ${gateway.name}`,
-                        title: `Instant ${gateway.name} Gateway Simulation`,
-                        metadata: { method: gateway.id },
-                      })
-                    }
+                    onClick={() => setSelectedTab("packages")}
                     className="w-full py-2.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-transform hover:scale-[1.01]"
                     style={{ backgroundColor: gateway.color }}
                   >
-                    <span>Test {gateway.name} Payment</span>
+                    <span>Select Package &amp; Pay via {gateway.name}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -395,7 +388,7 @@ export default function BillingPaymentsView() {
                 Transaction History & Verified E-Receipts
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                All receipts carry official Ethiopian tax compliance and 14-day replacement guarantees.
+                All receipts carry official Ethiopian tax and VAT invoice compliance.
               </p>
             </div>
             <button
@@ -534,7 +527,7 @@ export default function BillingPaymentsView() {
 
             <div className="p-3 bg-amber-50/70 dark:bg-slate-800/70 rounded-xl border border-amber-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-[#F59E0B] shrink-0" />
-              <span>Includes 14-Day Free Candidate Replacement Guarantee.</span>
+              <span>Verified Azmera Jobs employer service receipt.</span>
             </div>
 
             <div className="flex items-center justify-end gap-3 pt-2">

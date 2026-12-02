@@ -7,7 +7,6 @@ import { MOCK_CATEGORIES, ETHIOPIAN_LOCATIONS } from "@/data/mockData";
 import { BASE_PATH } from "@/lib/constants";
 import { formatSalaryRange } from "@/lib/validation";
 import { stripRichFormatting } from "@/components/common/RichDocumentRenderer";
-import FeatureQuickHub from "@/components/common/FeatureQuickHub";
 import {
   Search,
   MapPin,
@@ -47,6 +46,7 @@ export default function LandingView() {
   const {
     role,
     jobs,
+    companies,
     candidates,
     setTab,
     selectJob,
@@ -274,7 +274,7 @@ export default function LandingView() {
             <span className="font-bold text-slate-700 dark:text-slate-300">{t(lang, "popular")}</span>
             {[
               "Software & Next.js",
-              "Skylight Hotel (124 Openings)",
+              "Ethiopian Skylight Hotel",
               "TDRF Mekelle (NGO)",
               "Commercial Bank",
               "Bole, Addis Ababa",
@@ -298,11 +298,11 @@ export default function LandingView() {
             ))}
           </div>
 
-          {/* 4-Column Stats Strip directly below the capsule (Exact TalentHub layout) */}
+          {/* Live Platform Stats Strip */}
           <div className="mt-14 max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 text-center">
             <div className="py-4 px-3">
               <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0A2540] dark:text-white tracking-tight">
-                4,200+
+                {jobs.filter((j) => j.approved !== false && j.status === "Active").length}
               </div>
               <div className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400 mt-1">
                 {t(lang, "activeJobs")}
@@ -310,7 +310,7 @@ export default function LandingView() {
             </div>
             <div className="py-4 px-3">
               <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0A2540] dark:text-white tracking-tight">
-                850+
+                {companies.length}
               </div>
               <div className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400 mt-1">
                 {t(lang, "companies")}
@@ -318,7 +318,7 @@ export default function LandingView() {
             </div>
             <div className="py-4 px-3">
               <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0A2540] dark:text-white tracking-tight">
-                92,000+
+                {candidates.length}
               </div>
               <div className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400 mt-1">
                 {t(lang, "jobSeekersCount")}
@@ -326,10 +326,10 @@ export default function LandingView() {
             </div>
             <div className="py-4 px-3">
               <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0A2540] dark:text-white tracking-tight">
-                94%
+                100%
               </div>
               <div className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400 mt-1">
-                {t(lang, "successRate")}
+                Admin Verified
               </div>
             </div>
           </div>
@@ -378,11 +378,6 @@ export default function LandingView() {
               </button>
             </div>
           </div>
-
-          {/* Core Feature Launcher & Ethiopian Usability Hub */}
-          <div className="mt-12 text-left">
-            <FeatureQuickHub />
-          </div>
         </div>
       </section>
 
@@ -395,7 +390,7 @@ export default function LandingView() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4 items-center justify-center">
             {[
-              { name: "Ethiopian Skylight", tag: "124 Openings", icon: "🏨" },
+              { name: "Ethiopian Skylight", tag: "Hospitality & Hotels", icon: "🏨" },
               { name: "Dashen Bank", tag: "Commercial Banking", icon: "🏛️" },
               { name: "Chapa Technologies", tag: "FinTech Switch", icon: "💳" },
               { name: "UNICEF Ethiopia", tag: "Humanitarian Org", icon: "🇺🇳" },
@@ -942,7 +937,7 @@ export default function LandingView() {
           {[
             {
               quote:
-                "Azmera's fast-track recruitment allowed us to interview and place hospitality specialists across 124 vacancies in record time. Outstanding agency reliability in Addis Ababa.",
+                "Azmera's fast-track recruitment allowed us to interview and place hospitality specialists quickly across Addis Ababa. Outstanding agency reliability.",
               name: "Yohannes Tekle",
               title: "Talent Acquisition Director",
               company: "Ethiopian Skylight Hotel",
@@ -1154,7 +1149,7 @@ export default function LandingView() {
                   </li>
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Telegram @Azmera_Jobs alert (92k+ reach)</span>
+                    <span>Telegram @Azmera_Jobs channel alert</span>
                   </li>
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -1192,7 +1187,7 @@ export default function LandingView() {
                   <span className="text-xs font-bold text-slate-500">ETB / Priority</span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Multi-lingual broadcast across Telegram and Facebook with 14-day replacement guarantee.
+                  Multi-lingual broadcast across Telegram and Facebook with dedicated coordinator screening.
                 </p>
                 <ul className="space-y-2 text-xs pt-2">
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
@@ -1201,7 +1196,7 @@ export default function LandingView() {
                   </li>
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>14-Day Free Candidate Replacement Guarantee</span>
+                    <span>Priority @Azmera_Jobs pin &amp; fast-track coordination</span>
                   </li>
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />

@@ -97,47 +97,30 @@ export default function AdminDashboardView() {
 
   const [searchFilter, setSearchFilter] = useState("");
 
-  // User management state
-  const [usersList, setUsersList] = useState([
-    { id: "u-1", name: "Dawit Bekele", email: "dawit.bekele@gmail.com", role: "Job Seeker", status: "Active", joined: "Oct 2026", verified: true },
-    { id: "u-2", name: "Yohannes Tekle", email: "recruitment@skylighthotel.et", role: "Employer (Skylight)", status: "Active", joined: "Sep 2026", verified: true },
-    { id: "u-3", name: "Hiwot Abera", email: "hiwot.abera@outlook.com", role: "Job Seeker", status: "Active", joined: "Nov 2026", verified: true },
-    { id: "u-4", name: "Dr. Almaz Gebre", email: "careers@tdrf.org", role: "Employer (TDRF)", status: "Active", joined: "Aug 2026", verified: true },
-    { id: "u-5", name: "Apex Consultancy (Fake)", email: "contact@apexrecruit.xyz", role: "Employer", status: "Suspended", joined: "Nov 2026", verified: false },
-  ]);
+  // User management state (hydrated from PostgreSQL /api/admin/users)
+  const [usersList, setUsersList] = useState<
+    Array<{
+      id: string;
+      name: string;
+      email: string;
+      role: string;
+      status: string;
+      joined: string;
+      verified: boolean;
+    }>
+  >([]);
 
-  // Disputes & Fraud reports state
-  const [disputes, setDisputes] = useState([
-    {
-      id: "disp-101",
-      reportedItem: "Apex Consultancy (Fake Job Listing)",
-      reporterName: "Dawit Bekele",
-      category: "Suspicious Fee Request",
-      reason: "Employer sent external SMS asking for 500 ETB deposit for uniform fees prior to interview.",
-      status: "Pending Action",
-      severity: "High",
-      timestamp: "Today, 09:15 AM",
-    },
-    {
-      id: "disp-102",
-      reportedItem: "Addis Logistics Hub (Expired Post)",
-      reporterName: "Bethlehem Tadesse",
-      category: "Ghost Vacancy",
-      reason: "Position was filled 2 weeks ago according to reception but remains published.",
-      status: "Pending Action",
-      severity: "Low",
-      timestamp: "Yesterday",
-    },
-  ]);
+  // Disputes & Fraud reports state (hydrated from PostgreSQL /api/admin/disputes)
+  const [disputes, setDisputes] = useState<DisputeItem[]>([]);
 
   // Telegram bot automation state
   const [telegramAutoPost, setTelegramAutoPost] = useState(true);
-  const [lastTelegramBroadcast, setLastTelegramBroadcast] = useState("Nov 25, 2026, 10:45 AM");
+  const [lastTelegramBroadcast, setLastTelegramBroadcast] = useState("Ready");
 
   // Audit Logs state (hydrated from PostgreSQL /api/audit-logs)
-  const [auditLogs, setAuditLogs] = useState([
-    { id: "log-1", action: "Approved Vacancy", target: "Senior Full Stack Engineer (Skylight Hotel)", admin: "Azmera Admin", time: "10 mins ago", ip: "System" },
-  ]);
+  const [auditLogs, setAuditLogs] = useState<
+    Array<{ id: string; action: string; target: string; admin: string; time: string; ip: string }>
+  >([]);
 
   useEffect(() => {
     if (adminTab === "users") {
@@ -292,9 +275,9 @@ export default function AdminDashboardView() {
       id: "channels",
       label: t(lang, "telegramBroadcast"),
       icon: "📢",
-      badge: "95K",
+      badge: "Live",
       tabs: [
-        { id: "telegram", label: t(lang, "telegramSyndication"), badge: "95K" },
+        { id: "telegram", label: t(lang, "telegramSyndication"), badge: "Bot" },
       ],
     },
   ];
@@ -511,10 +494,10 @@ export default function AdminDashboardView() {
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900 dark:text-white">
-            850+ <span className="text-xs text-[#0A2540] dark:text-[#F59E0B] font-bold">{t(lang, "companies")}</span>
+            {companies.length} <span className="text-xs text-[#0A2540] dark:text-[#F59E0B] font-bold">{t(lang, "companies")}</span>
           </div>
           <div className="text-[11px] text-slate-500 flex items-center gap-1 pt-1 border-t border-slate-100 dark:border-slate-800">
-            <span>62 KYC Verified Employers across Ethiopia</span>
+            <span>{companies.filter((c) => c.verified).length} KYC Verified Employers</span>
           </div>
         </div>
 
@@ -527,10 +510,10 @@ export default function AdminDashboardView() {
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900 dark:text-white">
-            92,000+ <span className="text-xs text-amber-600 font-bold">Candidates</span>
+            {candidates.length} <span className="text-xs text-amber-600 font-bold">Candidates</span>
           </div>
           <div className="text-[11px] text-slate-500 flex items-center gap-1 pt-1 border-t border-slate-100 dark:border-slate-800">
-            <span>94% Placement Success Rate nationwide</span>
+            <span>Registered candidate profiles</span>
           </div>
         </div>
       </div>
@@ -924,7 +907,7 @@ export default function AdminDashboardView() {
               Talent Matching &amp; Placement Fee Tracking
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Manage 2,000 ETB direct hire commissions and 14-day candidate replacement guarantees.
+              Manage 2,000 ETB direct hire placement fees.
             </p>
           </div>
 
@@ -1166,8 +1149,8 @@ export default function AdminDashboardView() {
                   <span className="font-mono font-bold text-[#0A2540] dark:text-[#F59E0B]">@Azmera_Jobs</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Subscriber Base:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">95,240 Ethiopian Job Seekers</span>
+                  <span className="text-slate-500">Distribution:</span>
+                  <span className="font-bold text-slate-900 dark:text-white">Telegram Channel &amp; Web Feed</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Last Broadcast:</span>

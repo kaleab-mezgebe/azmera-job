@@ -876,7 +876,7 @@ export default function Navbar() {
                   { id: "dashboard", label: t(lang, "dashboard") },
                   { id: "search", label: t(lang, "exploreJobs") },
                   { id: "applications", label: `${t(lang, "applications")} (${activeAppsCount})` },
-                  { id: "messages", label: `${t(lang, "messages")} (2)` },
+                  { id: "messages", label: t(lang, "messages") },
                   { id: "saved", label: `${t(lang, "savedJobs")} (${savedJobIds.length})` },
                   { id: "profile", label: t(lang, "myProfile") },
                 ].map((item) => (

@@ -103,15 +103,15 @@ export default function CandidateProfileModal({
             <button
               onClick={() => {
                 if (isHiredOrUnlocked) {
-                  showToast(`${candidate.name} is already hired with 14-day replacement active.`);
+                  showToast(`${candidate.name} is already marked as hired.`);
                   return;
                 }
                 openPaymentModal({
                   amount: 2000,
                   purpose: "talent_unlock",
-                  purposeLabel: `Direct Talent Placement & Guarantee (${candidate.name})`,
+                  purposeLabel: `Direct Talent Placement (${candidate.name})`,
                   title: `Hire ${candidate.name} (Direct Placement)`,
-                  description: `Settle placement fee via Telebirr, CBE Bank, or M-Pesa. Includes 14-Day Free Candidate Replacement Guarantee.`,
+                  description: `Settle placement fee via Telebirr, CBE Bank, or M-Pesa for direct onboarding.`,
                   metadata: {
                     candidateId: candidate.id,
                     candidateName: candidate.name,
@@ -133,7 +133,7 @@ export default function CandidateProfileModal({
               {isHiredOrUnlocked ? (
                 <>
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Hired • 14-Day Guarantee Active</span>
+                  <span>Hired • Verified</span>
                 </>
               ) : (
                 <>
