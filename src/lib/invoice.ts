@@ -100,7 +100,7 @@ export function buildVatInvoiceHtml(tx: PaymentTransaction): string {
     </table>
 
     <div class="guarantee">
-      <strong>Azmera Guarantee:</strong> Verified electronic transaction receipt. Covered by Azmera Jobs 14-day candidate replacement policy where applicable.
+      <strong>Azmera Jobs Receipt:</strong> Verified electronic VAT transaction receipt for recruitment services.
     </div>
 
     <div class="actions">

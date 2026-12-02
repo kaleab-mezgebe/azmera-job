@@ -700,7 +700,7 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
               <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 rounded-xl flex items-center gap-2.5 text-xs text-amber-900 dark:text-amber-200">
                 <ShieldCheck className="w-4 h-4 text-[#F59E0B] shrink-0" />
                 <span>
-                  <strong>100% Guaranteed Transaction:</strong> Includes Azmera's 14-day candidate replacement guarantee and automated VAT e-receipt.
+                  <strong>Verified Transaction:</strong> Automated VAT e-receipt issued upon confirmation.
                 </span>
               </div>
             </>
