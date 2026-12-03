@@ -183,7 +183,7 @@ export default function JobSearchView() {
         </div>
 
         {/* Quick Category and Type Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 no-scrollbar">
+        <div className="flex flex-wrap items-center gap-2 pt-1">
           <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider shrink-0">
             {t(lang, "sector")}
           </span>

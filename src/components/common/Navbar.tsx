@@ -118,7 +118,7 @@ export default function Navbar() {
         className="sticky top-0 z-40 w-full backdrop-blur-md border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#070F1A]/95 shadow-2xs"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 gap-3 sm:gap-6">
+          <div className="flex items-center justify-between h-16 gap-2 sm:gap-3 xl:gap-4">
 
             {/* ── 1. LOGO & BRAND IDENTITY ── */}
             <button
@@ -143,7 +143,7 @@ export default function Navbar() {
                     Azmera<span className="text-[#F59E0B]">Jobs</span>
                   </span>
                 </div>
-                <p className="text-[9px] sm:text-[10px] font-semibold text-[#F59E0B] -mt-0.5 hidden sm:block tracking-wide whitespace-nowrap">
+                <p className="text-[9px] sm:text-[10px] font-semibold text-[#F59E0B] -mt-0.5 hidden sm:block tracking-wide whitespace-nowrap max-w-[165px] xl:max-w-[195px] truncate">
                   {t(lang, "tagline")}
                 </p>
               </div>
@@ -158,7 +158,7 @@ export default function Navbar() {
               - Harmonized Deep Navy (#0A2540) and Warm Amber (#F59E0B)
             */}
             {role === "guest" && (
-              <nav className="hidden lg:flex items-center gap-5 xl:gap-7 shrink-0">
+              <nav className="hidden lg:flex items-center gap-3 xl:gap-5 shrink-0">
                 <button
                   onClick={() => setTab("landing")}
                   className={`text-xs xl:text-sm font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer py-1 ${
@@ -623,7 +623,7 @@ export default function Navbar() {
             )}
 
             {/* ── 3. RIGHT CONTROLS & SESSION CAPSULE ── */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
 
               {/* Theme Toggle (Light / Dark) */}
               <button
@@ -755,17 +755,17 @@ export default function Navbar() {
 
               {/* Guest Action Cluster: Sign In | [Browse Jobs] | [(+) Post a Job] */}
               {role === "guest" ? (
-                <div className="hidden sm:flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <div className="hidden sm:flex items-center gap-1.5 shrink-0">
                   <button
                     onClick={() => setTab("signin")}
-                    className="px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#0A2540] dark:hover:text-[#F59E0B] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#0A2540] dark:hover:text-[#F59E0B] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
                     {t(lang, "signIn")}
                   </button>
 
                   <button
                     onClick={() => setTab("search")}
-                    className="px-3.5 py-1.5 text-xs font-bold rounded-full border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-200 hover:border-[#0A2540] dark:hover:border-[#F59E0B] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="px-3 py-1.5 text-xs font-bold rounded-full border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-200 hover:border-[#0A2540] dark:hover:border-[#F59E0B] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
                     {t(lang, "exploreJobs")}
                   </button>
@@ -775,7 +775,7 @@ export default function Navbar() {
                       showToast("Sign in with an Employer account to post a job.", "info");
                       setTab("signin");
                     }}
-                    className="px-4 py-2 text-xs font-bold text-white bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#0A2540] dark:hover:bg-[#07192C] rounded-full shadow-md shadow-[#0A2540]/20 transition-all flex items-center gap-1.5 cursor-pointer hover:scale-[1.02] whitespace-nowrap shrink-0"
+                    className="px-3.5 py-2 text-xs font-bold text-white bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#0A2540] dark:hover:bg-[#07192C] rounded-full shadow-md shadow-[#0A2540]/20 transition-all flex items-center gap-1.5 cursor-pointer hover:scale-[1.02] whitespace-nowrap shrink-0"
                   >
                     <PlusCircle className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
                     <span>{t(lang, "postJob")}</span>
