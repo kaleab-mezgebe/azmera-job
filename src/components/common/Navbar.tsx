@@ -657,7 +657,7 @@ export default function Navbar() {
                 </button>
 
                 {langOpen && (
-                  <div className="absolute right-0 mt-2 w-44 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-1.5 z-50 overflow-hidden">
+                  <div className="fixed left-4 right-4 top-[4.25rem] sm:left-auto sm:right-0 sm:top-auto sm:absolute sm:mt-2 sm:w-44 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-1.5 z-50 overflow-hidden">
                     <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 text-slate-400">
                       {t(lang, "languageLabel")}
                     </div>
@@ -839,7 +839,7 @@ export default function Navbar() {
 
                   {/* Active Session Dropdown Menu */}
                   {accountMenuOpen && (
-                    <div className="absolute right-0 top-12 w-72 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] shadow-2xl py-3 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="fixed left-4 right-4 top-[4.25rem] sm:left-auto sm:right-0 sm:absolute sm:top-12 sm:w-72 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] shadow-2xl py-3 z-50 animate-in fade-in zoom-in-95 duration-150">
                       <div className="px-4 pb-3 border-b border-slate-100 dark:border-slate-800">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                           {t(lang, "activeAuthSession")}
@@ -883,7 +883,7 @@ export default function Navbar() {
 
         {/* ── MOBILE & TABLET DRAWER ── */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070F1A] px-4 pt-3 pb-6 space-y-4">
+          <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070F1A] px-4 pt-3 pb-6 space-y-4 max-h-[calc(100vh-4.25rem)] overflow-y-auto shadow-2xl">
             {/* Nav links per role */}
             {role === "guest" && (
               <div className="grid grid-cols-2 gap-2">

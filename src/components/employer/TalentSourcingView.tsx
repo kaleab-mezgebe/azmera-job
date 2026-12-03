@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useApp } from "@/context/AppContext";
 import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
@@ -421,28 +422,59 @@ export default function TalentSourcingView() {
                       <FolderPlus className="w-3.5 h-3.5" />
                       <span>Pool ▾</span>
                     </button>
-                    <div
-                      className={`${
-                        openPoolCandidateId === cand.id ? "block" : "hidden"
-                      } absolute right-0 bottom-full mb-1 w-52 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-2 z-40`}
-                    >
-                      <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                        Add to Talent Pool:
-                      </div>
-                      {talentPools.map((p) => {
-                        const inPool = p.candidateIds.includes(cand.id);
-                        return (
-                          <button
-                            key={p.id}
-                            onClick={() => handleToggleCandidateInPool(p.id, cand.id)}
-                            className="w-full text-left px-3 py-1.5 text-xs font-semibold flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                          >
-                            <span className="truncate">{p.name}</span>
-                            {inPool && <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    {openPoolCandidateId === cand.id && (() => {
+                      const renderPoolBody = (mobileSheet: boolean) => (
+                        <>
+                          <div className="px-3 py-1 flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                            <span>Add to Talent Pool:</span>
+                            {mobileSheet && (
+                              <button
+                                type="button"
+                                onClick={() => setOpenPoolCandidateId(null)}
+                                className="px-2 py-0.5 rounded text-[11px] font-bold text-slate-500 cursor-pointer"
+                              >
+                                Close
+                              </button>
+                            )}
+                          </div>
+                          {talentPools.map((p) => {
+                            const inPool = p.candidateIds.includes(cand.id);
+                            return (
+                              <button
+                                key={p.id}
+                                onClick={() => handleToggleCandidateInPool(p.id, cand.id)}
+                                className={`w-full text-left px-3 ${mobileSheet ? "py-2" : "py-1.5"} text-xs font-semibold flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer`}
+                              >
+                                <span className="truncate">{p.name}</span>
+                                {inPool && <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
+                              </button>
+                            );
+                          })}
+                        </>
+                      );
+
+                      return (
+                        <>
+                          <div className="hidden sm:block sm:absolute sm:right-0 sm:bottom-full sm:mb-1 sm:w-52 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-2 z-[70]">
+                            {renderPoolBody(false)}
+                          </div>
+                          {typeof document !== "undefined" &&
+                            createPortal(
+                              <div className="sm:hidden fixed inset-0 z-[80] flex items-end justify-center p-4 pb-24 bg-black/40">
+                                <div
+                                  className="fixed inset-0"
+                                  onClick={() => setOpenPoolCandidateId(null)}
+                                  aria-hidden="true"
+                                />
+                                <div className="relative w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-2">
+                                  {renderPoolBody(true)}
+                                </div>
+                              </div>,
+                              document.body
+                            )}
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>

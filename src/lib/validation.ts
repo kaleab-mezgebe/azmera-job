@@ -19,6 +19,22 @@ export function isValidUrl(raw: string): boolean {
   }
 }
 
+export function normalizeMeetingUrl(raw?: string, allowGoogleMeetCode = false): string {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) {
+    return isValidUrl(trimmed) ? trimmed : "";
+  }
+  if (/^(?:meet\.google\.com|meet\.jit\.si|8x8\.vc|(?:[a-z0-9-]+\.)?zoom\.us|teams\.microsoft\.com)\//i.test(trimmed)) {
+    const candidate = `https://${trimmed}`;
+    return isValidUrl(candidate) ? candidate : "";
+  }
+  if (allowGoogleMeetCode && /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i.test(trimmed)) {
+    return `https://meet.google.com/${trimmed.toLowerCase()}`;
+  }
+  return "";
+}
+
 export function isTodayOrFutureDate(dateStr: string): boolean {
   const trimmed = dateStr.trim();
   if (!trimmed) return false;

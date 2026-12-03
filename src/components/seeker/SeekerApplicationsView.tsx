@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { ApplicationStatus, Interview } from "@/types";
 import { t, tStatus } from "@/lib/i18n";
+import { normalizeMeetingUrl } from "@/lib/validation";
 import InterviewRoomModal from "@/components/common/InterviewRoomModal";
 import {
   FileCheck2,
@@ -171,7 +172,7 @@ export default function SeekerApplicationsView() {
                       style={{ borderColor: "var(--border)" }}
                     />
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-bold" style={{ color: "var(--text-muted)" }}>
                           {app.companyName}
                         </span>
@@ -272,7 +273,7 @@ export default function SeekerApplicationsView() {
                     <span>{t(lang, "attachedCv")}: {app.cvFileName}</span>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => {
                         setTab("messages");
@@ -295,6 +296,12 @@ export default function SeekerApplicationsView() {
                         interviews.find((i) => i.applicationId === app.id) ||
                         interviews.find((i) => i.jobId === app.jobId) ||
                         null;
+                      const directUrl = matchingInterview
+                        ? normalizeMeetingUrl(
+                            matchingInterview.locationOrLink,
+                            matchingInterview.type === "Google Meet"
+                          )
+                        : "";
                       return (
                         <div className="flex flex-wrap items-center gap-1.5">
                           <button
@@ -311,6 +318,17 @@ export default function SeekerApplicationsView() {
                             <Video className="w-3.5 h-3.5" />
                             <span>{t(lang, "joinInterviewRoom")}</span>
                           </button>
+                          {directUrl && (
+                            <a
+                              href={directUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[#0A2540] dark:text-[#F59E0B] font-bold inline-flex items-center gap-1"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              <span>{/meet\.google\.com/i.test(directUrl) ? "Open Meet" : "Open Room"}</span>
+                            </a>
+                          )}
                           {matchingInterview && matchingInterview.status !== "Confirmed" && (
                             <button
                               onClick={() => respondToInterview(matchingInterview.id, "Confirmed")}

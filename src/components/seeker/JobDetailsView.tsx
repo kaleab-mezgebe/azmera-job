@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { useApp } from "@/context/AppContext";
 import { t, tCategory, tExperienceLevel, tJobType, tWorkplaceType } from "@/lib/i18n";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
@@ -87,9 +88,11 @@ export default function JobDetailsView() {
   };
 
   const copyJobLink = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
-      showToast("Job link copied to clipboard!");
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(window.location.href)
+        .then(() => showToast("Job link copied to clipboard!"))
+        .catch(() => showToast("Job link ready to share!"));
     } else {
       showToast("Job link ready to share!");
     }
@@ -116,14 +119,14 @@ export default function JobDetailsView() {
 
       {/* Hero Header Card */}
       <div
-        className={`bg-white dark:bg-[#101E33] rounded-3xl shadow-sm overflow-hidden ${
+        className={`bg-white dark:bg-[#101E33] rounded-3xl shadow-sm ${
           selectedJob.featured
             ? "border-2 border-amber-400 dark:border-amber-500/80 ring-1 ring-amber-400/20"
             : "border border-slate-200 dark:border-slate-800"
         }`}
       >
         {jobCompany?.bannerUrl && (
-          <div className="h-28 sm:h-36 w-full bg-gradient-to-r from-[#0A2540] to-[#F59E0B] relative overflow-hidden">
+          <div className="h-28 sm:h-36 w-full bg-gradient-to-r from-[#0A2540] to-[#F59E0B] relative overflow-hidden rounded-t-3xl">
             <img
               src={jobCompany.bannerUrl}
               alt={`${selectedJob.companyName} Portal Banner`}
@@ -200,56 +203,88 @@ export default function JobDetailsView() {
                 <Share2 className="w-4 h-4" />
               </button>
 
-              {shareMenuOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] p-2 z-40 animate-scale-in space-y-1">
-                  <div className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                    Share Opportunity
-                  </div>
-                  <a
-                    href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setShareMenuOpen(false)}
-                    className="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-[#0088cc]/10 hover:text-[#0088cc] transition-colors"
-                  >
-                    Telegram
-                  </a>
-                  <a
-                    href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setShareMenuOpen(false)}
-                    className="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-[#25D366]/10 hover:text-[#25D366] transition-colors"
-                  >
-                    WhatsApp
-                  </a>
-                  <a
-                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setShareMenuOpen(false)}
-                    className="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-[#0A66C2]/10 hover:text-[#0A66C2] transition-colors"
-                  >
-                    LinkedIn
-                  </a>
-                  <a
-                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setShareMenuOpen(false)}
-                    className="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-[#1877F2]/10 hover:text-[#1877F2] transition-colors"
-                  >
-                    Facebook
-                  </a>
-                  <button
-                    type="button"
-                    onClick={copyJobLink}
-                    className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-[#0A2540] dark:text-[#F59E0B] bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                  >
-                    Copy Job Link
-                  </button>
-                </div>
-              )}
+              {shareMenuOpen && (() => {
+                const shareChannels = [
+                  {
+                    label: "Telegram",
+                    href: `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`,
+                    hoverClass: "hover:bg-[#0088cc]/10 hover:text-[#0088cc]",
+                  },
+                  {
+                    label: "WhatsApp",
+                    href: `https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`,
+                    hoverClass: "hover:bg-[#25D366]/10 hover:text-[#25D366]",
+                  },
+                  {
+                    label: "LinkedIn",
+                    href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`,
+                    hoverClass: "hover:bg-[#0A66C2]/10 hover:text-[#0A66C2]",
+                  },
+                  {
+                    label: "Facebook",
+                    href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
+                    hoverClass: "hover:bg-[#1877F2]/10 hover:text-[#1877F2]",
+                  },
+                ];
+
+                const renderShareMenuBody = (mobileSheet: boolean) => (
+                  <>
+                    <div className="px-2.5 py-1 flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-400">
+                      <span>Share Opportunity</span>
+                      {mobileSheet && (
+                        <button
+                          type="button"
+                          onClick={() => setShareMenuOpen(false)}
+                          className="px-2 py-0.5 rounded-lg text-[11px] font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                        >
+                          Close
+                        </button>
+                      )}
+                    </div>
+                    {shareChannels.map((ch) => (
+                      <a
+                        key={ch.label}
+                        href={ch.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setShareMenuOpen(false)}
+                        className={`block px-3 ${mobileSheet ? "py-2.5" : "py-2"} rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 ${ch.hoverClass} transition-colors`}
+                      >
+                        {ch.label}
+                      </a>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={copyJobLink}
+                      className={`w-full text-left px-3 ${mobileSheet ? "py-2.5" : "py-2"} rounded-xl text-xs font-bold text-[#0A2540] dark:text-[#F59E0B] bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer`}
+                    >
+                      Copy Job Link
+                    </button>
+                  </>
+                );
+
+                return (
+                  <>
+                    <div className="hidden sm:block sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-56 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] p-2 z-[70] space-y-1">
+                      {renderShareMenuBody(false)}
+                    </div>
+                    {typeof document !== "undefined" &&
+                      createPortal(
+                        <div className="sm:hidden fixed inset-0 z-[80] flex items-end justify-center p-4 pb-24 bg-black/45">
+                          <div
+                            className="fixed inset-0"
+                            onClick={() => setShareMenuOpen(false)}
+                            aria-hidden="true"
+                          />
+                          <div className="relative w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] p-3 space-y-1">
+                            {renderShareMenuBody(true)}
+                          </div>
+                        </div>,
+                        document.body
+                      )}
+                  </>
+                );
+              })()}
             </div>
 
             <button

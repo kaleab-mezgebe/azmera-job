@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t, tStatus } from "@/lib/i18n";
+import { normalizeMeetingUrl } from "@/lib/validation";
 import { Interview } from "@/types";
 import {
   CalendarCheck,
@@ -160,24 +161,48 @@ export default function InterviewManagementView() {
 
               {/* Actions */}
               <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
-                {item.type === "Google Meet" ? (
-                  <button
-                    type="button"
-                    onClick={() => setActiveMeeting(item)}
-                    className="px-4 py-2 bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
-                  >
-                    <Video className="w-3.5 h-3.5" />
-                    <span>{t(lang, "joinInterviewRoom")}</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setActiveMeeting(item)}
-                    className="text-xs font-semibold text-[#0A2540] dark:text-[#F59E0B] hover:underline text-left cursor-pointer"
-                  >
-                    {item.locationOrLink || "In-Person / Office"}
-                  </button>
-                )}
+                {(() => {
+                  const directUrl = normalizeMeetingUrl(
+                    item.locationOrLink,
+                    item.type === "Google Meet"
+                  );
+                  if (item.type === "Google Meet" || directUrl) {
+                    return (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setActiveMeeting(item)}
+                          className="px-4 py-2 bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+                        >
+                          <Video className="w-3.5 h-3.5" />
+                          <span>{t(lang, "joinInterviewRoom")}</span>
+                        </button>
+                        {directUrl && (
+                          <a
+                            href={directUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-[#0A2540] dark:text-[#F59E0B] inline-flex items-center gap-1"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>
+                              {/meet\.google\.com/i.test(directUrl) ? "Google Meet" : "Open Link"}
+                            </span>
+                          </a>
+                        )}
+                      </div>
+                    );
+                  }
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => setActiveMeeting(item)}
+                      className="text-xs font-semibold text-[#0A2540] dark:text-[#F59E0B] hover:underline text-left cursor-pointer"
+                    >
+                      {item.locationOrLink || "In-Person / Office"}
+                    </button>
+                  );
+                })()}
 
                 <button
                   onClick={() => {

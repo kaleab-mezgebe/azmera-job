@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
-import { isTodayOrFutureDate, isValidEthiopianPhone, isValidUrl } from "@/lib/validation";
+import { isTodayOrFutureDate, isValidEthiopianPhone, normalizeMeetingUrl } from "@/lib/validation";
 import { Candidate, Application } from "@/types";
 import {
   X,
@@ -71,8 +71,10 @@ export default function ScheduleInterviewModal({
       showToast("Please fill in the time slot and interviewer name.", "error");
       return;
     }
-    if (type === "Google Meet" && !isValidUrl(locationOrLink)) {
-      showToast("Please enter a valid video meeting link starting with https:// or http://.", "error");
+    const normalizedMeetingLink =
+      type === "Google Meet" ? normalizeMeetingUrl(locationOrLink, true) : locationOrLink.trim();
+    if (type === "Google Meet" && !normalizedMeetingLink) {
+      showToast("Please enter a valid Google Meet link (e.g. https://meet.google.com/abc-defg-hij).", "error");
       return;
     }
     if (type === "Phone" && !isValidEthiopianPhone(locationOrLink)) {
@@ -94,7 +96,7 @@ export default function ScheduleInterviewModal({
       date,
       time,
       type,
-      locationOrLink,
+      locationOrLink: normalizedMeetingLink,
       interviewerName,
       notes,
       status: "Scheduled",
@@ -196,22 +198,33 @@ export default function ScheduleInterviewModal({
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <label className="block text-xs font-bold text-slate-900 dark:text-white">
                 {type === "Google Meet"
-                  ? "Live Video Room Link (Jitsi / Google Meet / Zoom)"
+                  ? "Google Meet / Live Video Link"
                   : type === "In-person"
                   ? "Venue / Office Address"
                   : "Phone Number"}
               </label>
               {type === "Google Meet" && (
-                <button
-                  type="button"
-                  onClick={() => setLocationOrLink(createLiveRoomUrl())}
-                  className="text-[11px] font-bold text-[#0A2540] dark:text-[#F59E0B] hover:underline cursor-pointer"
-                >
-                  Generate New Room
-                </button>
+                <div className="flex items-center gap-2">
+                  <a
+                    href="https://meet.google.com/new"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
+                  >
+                    Create Google Meet ↗
+                  </a>
+                  <span className="text-slate-300 dark:text-slate-600">•</span>
+                  <button
+                    type="button"
+                    onClick={() => setLocationOrLink(createLiveRoomUrl())}
+                    className="text-[11px] font-bold text-[#0A2540] dark:text-[#F59E0B] hover:underline cursor-pointer"
+                  >
+                    Auto Jitsi Room
+                  </button>
+                </div>
               )}
             </div>
             <input
@@ -219,6 +232,7 @@ export default function ScheduleInterviewModal({
               required
               value={locationOrLink}
               onChange={(e) => setLocationOrLink(e.target.value)}
+              placeholder={type === "Google Meet" ? "https://meet.google.com/abc-defg-hij" : undefined}
               className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white outline-none"
             />
           </div>

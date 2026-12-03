@@ -135,6 +135,13 @@ interface AppContextType {
     interviewId: string,
     status: "Confirmed" | "Reschedule Requested" | "Completed" | "Cancelled"
   ) => void;
+  updateInterview: (
+    interviewId: string,
+    updates: {
+      status?: "Confirmed" | "Reschedule Requested" | "Completed" | "Cancelled";
+      locationOrLink?: string;
+    }
+  ) => Promise<boolean>;
   // ── Job Alerts ──
   jobAlertPrefs: {
     enabled: boolean;
@@ -1090,37 +1097,64 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     })();
   };
 
+  const updateInterview = async (
+    interviewId: string,
+    updates: {
+      status?: "Confirmed" | "Reschedule Requested" | "Completed" | "Cancelled";
+      locationOrLink?: string;
+    }
+  ): Promise<boolean> => {
+    const prevIv = interviews.find((i) => i.id === interviewId);
+    const trimmedLink =
+      typeof updates.locationOrLink === "string" ? updates.locationOrLink.trim() : undefined;
+    const cleanUpdates = {
+      ...(updates.status ? { status: updates.status } : {}),
+      ...(trimmedLink ? { locationOrLink: trimmedLink } : {}),
+    };
+    if (!cleanUpdates.status && !cleanUpdates.locationOrLink) return false;
+
+    setInterviews((prev) =>
+      prev.map((i) => (i.id === interviewId ? { ...i, ...cleanUpdates } : i))
+    );
+    const res = await syncMutation<{ ok?: boolean; interview?: Interview }>(
+      `/api/interviews/${interviewId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(cleanUpdates),
+      },
+      "Could not update interview.",
+      () => {
+        if (prevIv) setInterviews((prev) => prev.map((i) => (i.id === interviewId ? prevIv : i)));
+      }
+    );
+    if (res?.ok) {
+      if (res.interview) {
+        setInterviews((prev) => prev.map((i) => (i.id === interviewId ? res.interview! : i)));
+      }
+      if (cleanUpdates.locationOrLink && !cleanUpdates.status) {
+        showToast("Google Meet link saved & shared with participant!", "success");
+      } else if (cleanUpdates.status) {
+        showToast(
+          cleanUpdates.status === "Confirmed"
+            ? "Interview attendance confirmed!"
+            : cleanUpdates.status === "Completed"
+            ? "Interview marked as completed!"
+            : cleanUpdates.status === "Reschedule Requested"
+            ? "Reschedule request sent to hiring team."
+            : "Interview declined.",
+          cleanUpdates.status === "Confirmed" || cleanUpdates.status === "Completed" ? "success" : "info"
+        );
+      }
+      return true;
+    }
+    return false;
+  };
+
   const respondToInterview = (
     interviewId: string,
     status: "Confirmed" | "Reschedule Requested" | "Completed" | "Cancelled"
   ) => {
-    const prevIv = interviews.find((i) => i.id === interviewId);
-    setInterviews((prev) => prev.map((i) => (i.id === interviewId ? { ...i, status } : i)));
-    void (async () => {
-      const res = await syncMutation<{ ok?: boolean }>(
-        `/api/interviews/${interviewId}`,
-        {
-          method: "PATCH",
-          body: JSON.stringify({ status }),
-        },
-        "Could not update interview status.",
-        () => {
-          if (prevIv) setInterviews((prev) => prev.map((i) => (i.id === interviewId ? prevIv : i)));
-        }
-      );
-      if (res?.ok) {
-        showToast(
-          status === "Confirmed"
-            ? "Interview attendance confirmed!"
-            : status === "Completed"
-            ? "Interview marked as completed!"
-            : status === "Reschedule Requested"
-            ? "Reschedule request sent to hiring team."
-            : "Interview declined.",
-          status === "Confirmed" || status === "Completed" ? "success" : "info"
-        );
-      }
-    })();
+    void updateInterview(interviewId, { status });
   };
 
   const markNotificationRead = (id: string) => {
@@ -1224,6 +1258,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         interviews,
         scheduleInterview,
         respondToInterview,
+        updateInterview,
         jobAlertPrefs,
         setJobAlertPrefs,
         notifications: userNotifications,
