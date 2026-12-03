@@ -117,37 +117,39 @@ export default function LandingView() {
     }
   };
 
-  // Filter jobs for featured grid
-  const filteredFeaturedJobs = jobs.filter((job) => {
-    if (activeJobTab === "direct") return job.directAgentApply;
-    if (activeJobTab === "hospitality")
-      return (
-        job.category.toLowerCase().includes("hospitality") ||
-        job.title.toLowerCase().includes("skylight") ||
-        job.title.toLowerCase().includes("hotel")
-      );
-    if (activeJobTab === "ngo")
-      return (
-        job.category.toLowerCase().includes("management") ||
-        job.companyId === "tdrf" ||
-        job.companyId === "unicef" ||
-        job.title.toLowerCase().includes("director")
-      );
-    if (activeJobTab === "tech")
-      return (
-        job.category.toLowerCase().includes("software") ||
-        job.category.toLowerCase().includes("design") ||
-        job.skills.some((s) => ["Next.js", "Python", "TypeScript", "DevOps"].includes(s))
-      );
-    if (activeJobTab === "banking")
-      return (
-        job.category.toLowerCase().includes("banking") ||
-        job.category.toLowerCase().includes("finance") ||
-        job.companyId === "dashen" ||
-        job.companyId === "chapa"
-      );
-    return true;
-  });
+  // Filter jobs for featured grid & pin featured vacancies at the top
+  const filteredFeaturedJobs = jobs
+    .filter((job) => {
+      if (activeJobTab === "direct") return job.directAgentApply;
+      if (activeJobTab === "hospitality")
+        return (
+          job.category.toLowerCase().includes("hospitality") ||
+          job.title.toLowerCase().includes("skylight") ||
+          job.title.toLowerCase().includes("hotel")
+        );
+      if (activeJobTab === "ngo")
+        return (
+          job.category.toLowerCase().includes("management") ||
+          job.companyId === "tdrf" ||
+          job.companyId === "unicef" ||
+          job.title.toLowerCase().includes("director")
+        );
+      if (activeJobTab === "tech")
+        return (
+          job.category.toLowerCase().includes("software") ||
+          job.category.toLowerCase().includes("design") ||
+          job.skills.some((s) => ["Next.js", "Python", "TypeScript", "DevOps"].includes(s))
+        );
+      if (activeJobTab === "banking")
+        return (
+          job.category.toLowerCase().includes("banking") ||
+          job.category.toLowerCase().includes("finance") ||
+          job.companyId === "dashen" ||
+          job.companyId === "chapa"
+        );
+      return true;
+    })
+    .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
 
   return (
     <div className="flex flex-col min-h-screen theme-bg theme-text">
@@ -598,7 +600,11 @@ export default function LandingView() {
               return (
                 <div
                   key={job.id}
-                  className="rounded-3xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#101E33] hover:shadow-xl hover:border-[#F59E0B] transition-all p-5 sm:p-6 flex flex-col justify-between group"
+                  className={`rounded-3xl bg-white dark:bg-[#101E33] hover:shadow-xl hover:border-[#F59E0B] transition-all p-5 sm:p-6 flex flex-col justify-between group ${
+                    job.featured
+                      ? "border-2 border-amber-400/90 dark:border-amber-500/80 ring-1 ring-amber-400/20"
+                      : "border border-slate-200 dark:border-slate-700/80"
+                  }`}
                 >
                   <div>
                     {/* Top Row: Company & Bookmark */}
@@ -652,8 +658,13 @@ export default function LandingView() {
                       {stripRichFormatting(job.description)}
                     </p>
 
-                    {/* Tags: Openings, Direct Apply & Type */}
+                    {/* Tags: Featured, Openings, Direct Apply & Type */}
                     <div className="flex flex-wrap gap-1.5 mt-3.5">
+                      {job.featured && (
+                        <span className="px-2.5 py-1 rounded-lg text-[11px] font-black bg-gradient-to-r from-amber-500 to-amber-600 text-white flex items-center gap-1 shadow-2xs">
+                          🔥 {t(lang, "featuredGoldBadge")}
+                        </span>
+                      )}
                       {job.directAgentApply && (
                         <span className="px-2.5 py-1 rounded-lg text-[11px] font-black bg-[#F59E0B] text-[#0A2540] flex items-center gap-1 shadow-2xs">
                           ⚡ {t(lang, "directApplyBadge")}
@@ -1075,7 +1086,7 @@ export default function LandingView() {
           </div>
 
           {/* Pricing Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {/* Standard Post */}
             <div className="p-6 rounded-3xl bg-white dark:bg-[#101E33] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4">
               <div className="space-y-3">
@@ -1111,6 +1122,7 @@ export default function LandingView() {
               <button
                 onClick={() =>
                   openPaymentModal({
+                    sku: "job_post_standard",
                     amount: 500,
                     purpose: "job_post_standard",
                     purposeLabel: "Standard Vacancy Post (500 ETB)",
@@ -1161,6 +1173,7 @@ export default function LandingView() {
               <button
                 onClick={() =>
                   openPaymentModal({
+                    sku: "job_post_featured",
                     amount: 1500,
                     purpose: "job_post_featured",
                     purposeLabel: "Featured Vacancy + Fast-Track (1,500 ETB)",
@@ -1208,6 +1221,7 @@ export default function LandingView() {
               <button
                 onClick={() =>
                   openPaymentModal({
+                    sku: "social_broadcast_vip",
                     amount: 2500,
                     purpose: "social_broadcast",
                     purposeLabel: "VIP Omnichannel Broadcast (2,500 ETB)",
@@ -1217,6 +1231,54 @@ export default function LandingView() {
                 className="w-full py-3 rounded-2xl bg-[#0A2540] hover:bg-[#07192C] text-white dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition-colors cursor-pointer"
               >
                 {t(lang, "pay2500Etb")}
+              </button>
+            </div>
+
+            {/* Monthly Hotel & Corporate Retainer */}
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#101E33] border border-emerald-300/80 dark:border-emerald-800/70 shadow-xs flex flex-col justify-between space-y-4">
+              <div className="space-y-3">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  {t(lang, "retainerPlanTag")}
+                </span>
+                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                  {t(lang, "retainerPlanTitle")}
+                </h3>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-3xl font-black text-slate-900 dark:text-white">5,000</span>
+                  <span className="text-xs font-bold text-slate-500">{t(lang, "perMonthLabel")}</span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  {t(lang, "retainerPlanDesc")}
+                </p>
+                <ul className="space-y-2 text-xs pt-2">
+                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>{t(lang, "retainerBullet1")}</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>{t(lang, "retainerBullet2")}</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>{t(lang, "retainerBullet3")}</span>
+                  </li>
+                </ul>
+              </div>
+
+              <button
+                onClick={() =>
+                  openPaymentModal({
+                    sku: "employer_subscription",
+                    amount: 5000,
+                    purpose: "employer_subscription",
+                    purposeLabel: "Monthly Hotel & Corporate Retainer (5,000 ETB)",
+                    title: "Corporate Retainer Subscription",
+                  })
+                }
+                className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                {t(lang, "pay5000Etb")}
               </button>
             </div>
           </div>

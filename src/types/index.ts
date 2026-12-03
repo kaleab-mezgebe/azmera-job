@@ -122,6 +122,17 @@ export interface Job {
   openingsCount?: number; // e.g. 124 for Skylight Hotel, 5 for UNICEF
   sourceCircular?: string; // e.g. "TDRF.ORG" or "Azmera Job Connect Direct Customer Intake"
   screeningQuestions?: string[];
+  expiresAt?: string;
+  preScreeningStatus?: "not_included" | "pending" | "in_progress" | "completed";
+  preScreeningDeadline?: string;
+  forwardingTelegram?: string;
+  forwardingWhatsApp?: string;
+  retainerCovered?: boolean;
+  broadcastSummary?: {
+    telegramSent?: boolean;
+    multilingual?: { en: string; am: string; ti: string };
+    sentAt?: string;
+  };
 }
 
 export interface Candidate {
@@ -303,7 +314,20 @@ export interface PaymentTransaction {
     packageName?: string;
     packageType?: string;
     usedForJobId?: string;
+    startedAt?: string;
+    expiresAt?: string;
   };
+}
+
+export interface RetainerSubscription {
+  active: boolean;
+  planName: string;
+  startedAt: string;
+  expiresAt: string;
+  remainingDays: number;
+  invoiceNumber: string;
+  txRef: string;
+  specialistName: string;
 }
 
 export interface PricingPackage {
@@ -327,5 +351,6 @@ export interface PaymentModalOptions {
   title?: string;
   description?: string;
   metadata?: Record<string, any>;
+  pendingJobData?: Omit<Job, "id" | "postedDate" | "applicantCount">;
   onSuccess?: (transaction: PaymentTransaction) => void;
 }

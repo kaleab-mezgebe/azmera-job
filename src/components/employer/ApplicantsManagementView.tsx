@@ -43,6 +43,7 @@ export default function ApplicantsManagementView() {
   const {
     applications,
     candidates,
+    jobs,
     updateApplicationStatus,
     showToast,
     setTab,
@@ -525,6 +526,39 @@ export default function ApplicantsManagementView() {
                   >
                     <CalendarCheck className="w-3.5 h-3.5" />
                     <span>Interview</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      const targetJob = jobs.find((j) => j.id === app.jobId);
+                      const cand = candidates.find((c) => c.id === app.candidateId);
+                      const forwardSummary = [
+                        `Azmera Jobs Applicant Forward`,
+                        `Role: ${app.jobTitle}`,
+                        `Candidate: ${app.candidateName} (${app.candidateTitle})`,
+                        `Status: ${app.status}`,
+                        cand?.phone ? `Phone: ${cand.phone}` : "",
+                        cand?.email ? `Email: ${cand.email}` : "",
+                        `CV: ${app.cvFileName}`,
+                      ]
+                        .filter(Boolean)
+                        .join("\n");
+                      const waNum = (targetJob?.forwardingWhatsApp || "").replace(/[^0-9+]/g, "").replace(/^\+/, "");
+                      const url = waNum
+                        ? `https://wa.me/${waNum}?text=${encodeURIComponent(forwardSummary)}`
+                        : `https://t.me/share/url?url=${encodeURIComponent("https://t.me/Azmera_Jobs")}&text=${encodeURIComponent(forwardSummary)}`;
+                      window.open(url, "_blank", "noopener,noreferrer");
+                      showToast(
+                        waNum
+                          ? `Forwarding ${app.candidateName} to employer WhatsApp (${targetJob?.forwardingWhatsApp})!`
+                          : `Prepared Telegram applicant summary for ${app.candidateName}!`,
+                        "success"
+                      );
+                    }}
+                    className="px-2.5 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-600 hover:text-white text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-[11px] font-bold transition-colors cursor-pointer"
+                    title="Forward candidate summary via WhatsApp / Telegram"
+                  >
+                    Forward WA/TG
                   </button>
 
                   {app.status !== "Rejected" && (

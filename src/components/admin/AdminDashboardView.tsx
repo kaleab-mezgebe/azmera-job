@@ -77,6 +77,7 @@ export default function AdminDashboardView() {
   const {
     jobs,
     toggleJobApproval,
+    updateJob,
     companies,
     toggleCompanyVerified,
     tab,
@@ -664,6 +665,11 @@ export default function AdminDashboardView() {
                       j.title.toLowerCase().includes(searchFilter.toLowerCase()) ||
                       j.companyName.toLowerCase().includes(searchFilter.toLowerCase())
                   )
+                  .sort((a, b) => {
+                    const aScore = (a.packageType === "vip_broadcast" ? 2 : 0) + (a.featured ? 1 : 0);
+                    const bScore = (b.packageType === "vip_broadcast" ? 2 : 0) + (b.featured ? 1 : 0);
+                    return bScore - aScore;
+                  })
                   .map((job) => {
                     const isApproved = job.approved !== false;
                     return (
@@ -676,15 +682,43 @@ export default function AdminDashboardView() {
                               className="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                             />
                             <div>
-                              <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                              <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 flex-wrap">
                                 <span>{job.title}</span>
                                 {job.featured && (
                                   <span className="text-[10px] bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-black px-1.5 py-0.2 rounded">
                                     ★ Featured
                                   </span>
                                 )}
+                                {job.packageType === "vip_broadcast" && (
+                                  <span className="text-[10px] bg-[#0A2540] text-[#F59E0B] font-black px-1.5 py-0.2 rounded">
+                                    👑 VIP Intake
+                                  </span>
+                                )}
+                                {job.retainerCovered && (
+                                  <span className="text-[10px] bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 font-black px-1.5 py-0.2 rounded">
+                                    Retainer
+                                  </span>
+                                )}
                               </div>
                               <span className="text-[11px] text-slate-500 dark:text-slate-400">{job.companyName}</span>
+                              {job.preScreeningStatus && job.preScreeningStatus !== "not_included" && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const next =
+                                      job.preScreeningStatus === "pending"
+                                        ? "in_progress"
+                                        : job.preScreeningStatus === "in_progress"
+                                        ? "completed"
+                                        : "pending";
+                                    updateJob(job.id, { preScreeningStatus: next });
+                                  }}
+                                  className="ml-2 text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 cursor-pointer"
+                                  title="Click to advance 48h pre-screening SLA state"
+                                >
+                                  ⏱ 48h Screen: {job.preScreeningStatus}
+                                </button>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -711,6 +745,28 @@ export default function AdminDashboardView() {
                         </td>
                         <td className="py-3 px-2 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-1.5">
+                            {job.packageType === "vip_broadcast" && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const salaryStr = `${job.salaryMin.toLocaleString()}-${job.salaryMax.toLocaleString()} ETB`;
+                                  const post = [
+                                    `🔥 VIP HIRING — ${job.title} @ ${job.companyName} (${job.location}) • ${salaryStr}`,
+                                    `📢 ክፍት ሥራ — ${job.title} በ${job.companyName} (${job.location}) • ${salaryStr}`,
+                                    `ስራሕ — ${job.title} ኣብ ${job.companyName} (${job.location}) • ${salaryStr}`,
+                                    `Apply: ${AZMERA_TELEGRAM_HANDLE}`,
+                                  ].join("\n\n");
+                                  if (navigator.clipboard) {
+                                    void navigator.clipboard.writeText(post);
+                                  }
+                                  showToast("Copied Trilingual (EN/AM/TI) VIP broadcast post for Telegram & Facebook!", "success");
+                                }}
+                                className="px-2.5 py-1.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[11px] font-bold cursor-pointer"
+                                title="Copy multilingual EN/AM/TI campaign text for Facebook/Telegram"
+                              >
+                                Copy VIP Post
+                              </button>
+                            )}
                             <button
                               onClick={() => toggleApproveJob(job.id)}
                               className={`px-3 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${

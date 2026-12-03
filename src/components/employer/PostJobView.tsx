@@ -45,7 +45,18 @@ function toDateInputValue(raw?: string): string {
 }
 
 export default function PostJobView() {
-  const { company, postNewJob, updateJob, editingJob, setEditingJob, setTab, showToast, openPaymentModal, lang } = useApp();
+  const {
+    company,
+    postNewJob,
+    updateJob,
+    editingJob,
+    setEditingJob,
+    setTab,
+    showToast,
+    openPaymentModal,
+    retainerSubscription,
+    lang,
+  } = useApp();
 
   const [step, setStep] = useState<1 | 2>(1);
   const [title, setTitle] = useState(editingJob?.title || "");
@@ -67,6 +78,8 @@ export default function PostJobView() {
   const [postMode, setPostMode] = useState<"express" | "advanced">("express");
   const [openingsCount, setOpeningsCount] = useState<number>(editingJob?.openingsCount || 1);
   const [isDirectApply, setIsDirectApply] = useState<boolean>(editingJob?.directAgentApply ?? true);
+  const [forwardingTelegram, setForwardingTelegram] = useState<string>(editingJob?.forwardingTelegram || "");
+  const [forwardingWhatsApp, setForwardingWhatsApp] = useState<string>(editingJob?.forwardingWhatsApp || "");
 
   const [description, setDescription] = useState(
     editingJob?.description ||
@@ -385,6 +398,8 @@ We are building high-resilience payment infrastructure powering digital commerce
         status: "Draft",
         openingsCount: Number(openingsCount) || 1,
         directAgentApply: isDirectApply,
+        forwardingTelegram: forwardingTelegram.trim() || undefined,
+        forwardingWhatsApp: forwardingWhatsApp.trim() || undefined,
       });
     } else {
       postNewJob({
@@ -414,6 +429,8 @@ We are building high-resilience payment infrastructure powering digital commerce
         paymentStatus: "unpaid",
         openingsCount: Number(openingsCount) || 1,
         directAgentApply: isDirectApply,
+        forwardingTelegram: forwardingTelegram.trim() || undefined,
+        forwardingWhatsApp: forwardingWhatsApp.trim() || undefined,
       });
     }
     setTab("manage-jobs");
@@ -454,6 +471,54 @@ We are building high-resilience payment infrastructure powering digital commerce
         packageType: selectedPackage,
         openingsCount: Number(openingsCount) || 1,
         directAgentApply: isDirectApply,
+        forwardingTelegram: forwardingTelegram.trim() || undefined,
+        forwardingWhatsApp: forwardingWhatsApp.trim() || undefined,
+      });
+      setTab("manage-jobs");
+      return;
+    }
+
+    const baseJobPayload = {
+      title,
+      companyId: company.id,
+      companyName: company.name,
+      companyLogo: company.logo,
+      verified: company.verified,
+      location,
+      workplaceType,
+      category,
+      type,
+      experienceLevel,
+      workingHours,
+      salaryMin: Number(salaryMin),
+      salaryMax: Number(salaryMax),
+      salaryCurrency: "ETB",
+      salaryPeriod,
+      description,
+      richDescriptionHtml: description,
+      attachments: attachments.length ? attachments : undefined,
+      flyerImage: flyerImage || undefined,
+      responsibilities: responsibilities.length ? responsibilities : ["Deliver quality operations."],
+      qualifications: qualifications.length ? qualifications : ["Relevant qualifications."],
+      skills: skills.length ? skills : ["Communication", "Problem Solving"],
+      deadline: formattedDeadline,
+      status: "Active" as const,
+      featured: selectedPackage !== "standard" || Boolean(retainerSubscription?.active),
+      packageType: selectedPackage,
+      openingsCount: Number(openingsCount) || 1,
+      directAgentApply: isDirectApply,
+      forwardingTelegram: forwardingTelegram.trim() || undefined,
+      forwardingWhatsApp: forwardingWhatsApp.trim() || undefined,
+    };
+
+    // Active Monthly Hotel & Corporate Retainer grants unlimited postings without per-post Chapa payment
+    if (retainerSubscription?.active && selectedPackage !== "vip_broadcast") {
+      postNewJob({
+        ...baseJobPayload,
+        featured: true,
+        paymentStatus: "paid",
+        retainerCovered: true,
+        useRetainer: true,
       });
       setTab("manage-jobs");
       return;
@@ -494,38 +559,12 @@ We are building high-resilience payment infrastructure powering digital commerce
         jobTitle: title,
         packageType: selectedPackage,
       },
+      pendingJobData: baseJobPayload,
       onSuccess: (tx) => {
         postNewJob({
-          title,
-          companyId: company.id,
-          companyName: company.name,
-          companyLogo: company.logo,
-          verified: company.verified,
-          location,
-          workplaceType,
-          category,
-          type,
-          experienceLevel,
-          workingHours,
-          salaryMin: Number(salaryMin),
-          salaryMax: Number(salaryMax),
-          salaryCurrency: "ETB",
-          salaryPeriod,
-          description,
-          richDescriptionHtml: description,
-          attachments: attachments.length ? attachments : undefined,
-          flyerImage: flyerImage || undefined,
-          responsibilities: responsibilities.length ? responsibilities : ["Deliver quality operations."],
-          qualifications: qualifications.length ? qualifications : ["Relevant qualifications."],
-          skills: skills.length ? skills : ["Communication", "Problem Solving"],
-          deadline: formattedDeadline,
-          status: "Active",
-          featured: selectedPackage !== "standard",
-          packageType: selectedPackage,
+          ...baseJobPayload,
           paymentStatus: "paid",
           paymentTxRef: tx.referenceNumber,
-          openingsCount: Number(openingsCount) || 1,
-          directAgentApply: isDirectApply,
         });
 
         setTab("manage-jobs");
@@ -1469,6 +1508,49 @@ We are building high-resilience payment infrastructure powering digital commerce
 
           {/* Publication Package & Settlement Tier */}
           <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+            {retainerSubscription?.active && (
+              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div>
+                  <strong className="text-emerald-800 dark:text-emerald-300 block">
+                    ✓ Active Monthly Corporate Retainer ({retainerSubscription.remainingDays} days remaining)
+                  </strong>
+                  <span className="text-emerald-700 dark:text-emerald-400">
+                    Unlimited Standard &amp; Featured postings included at <strong>0 ETB</strong> (Priority Telegram + Web Pinning unlocked).
+                  </span>
+                </div>
+                <span className="px-3 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase self-start sm:self-center">
+                  Retainer Covered
+                </span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-2">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Forward Applicants to Telegram Handle (VIP / Optional)
+                </label>
+                <input
+                  type="text"
+                  value={forwardingTelegram}
+                  onChange={(e) => setForwardingTelegram(e.target.value)}
+                  placeholder="e.g. @SkylightHR or +251911..."
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Forward Applicants to WhatsApp Number (VIP / Optional)
+                </label>
+                <input
+                  type="text"
+                  value={forwardingWhatsApp}
+                  onChange={(e) => setForwardingWhatsApp(e.target.value)}
+                  placeholder="e.g. +251911234567"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white outline-none"
+                />
+              </div>
+            </div>
+
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
               <h2 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
                 <span className="w-6 h-6 rounded-lg bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] flex items-center justify-center text-xs font-black">

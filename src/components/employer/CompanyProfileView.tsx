@@ -53,6 +53,7 @@ export default function CompanyProfileView() {
   const [email, setEmail] = useState(company.email);
   const [phone, setPhone] = useState(company.phone);
   const [employeeCount, setEmployeeCount] = useState(company.employeeCount);
+  const [bannerUrl, setBannerUrl] = useState(company.bannerUrl || "");
 
   // KYC state
   const [tinNumber, setTinNumber] = useState("0078945612");
@@ -174,6 +175,7 @@ export default function CompanyProfileView() {
       email: email.trim(),
       phone: phone.trim(),
       employeeCount,
+      bannerUrl: bannerUrl.trim() || company.bannerUrl,
     });
     setIsEditing(false);
     showToast("Company profile updated successfully!", "success");
@@ -347,6 +349,19 @@ export default function CompanyProfileView() {
                 type="url"
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white outline-none"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                Custom Branded Portal Banner URL (Included in Corporate Retainer)
+              </label>
+              <input
+                type="url"
+                value={bannerUrl}
+                onChange={(e) => setBannerUrl(e.target.value)}
+                placeholder="https://..."
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white outline-none"
               />
             </div>

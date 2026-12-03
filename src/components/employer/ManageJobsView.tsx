@@ -33,6 +33,7 @@ import {
 export default function ManageJobsView() {
   const { jobs, company, updateJob, closeJob, deleteJob, setTab, selectJob, setEditingJob, postNewJob, showToast, lang } = useApp();
   const [filter, setFilter] = useState<"All" | "Active" | "Draft" | "Paused" | "Closed">("All");
+  const [nowMs] = useState<number>(() => Date.now());
 
   // Analytics modal state
   const [analyticsJob, setAnalyticsJob] = useState<Job | null>(null);
@@ -198,7 +199,17 @@ export default function ManageJobsView() {
                             </h3>
                             {job.featured && (
                               <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">
-                                FEATURED
+                                🔥 FEATURED
+                              </span>
+                            )}
+                            {job.retainerCovered && (
+                              <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                                RETAINER
+                              </span>
+                            )}
+                            {job.packageType === "vip_broadcast" && (
+                              <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-[#0A2540] text-[#F59E0B]">
+                                👑 VIP
                               </span>
                             )}
                           </div>
@@ -218,6 +229,16 @@ export default function ManageJobsView() {
                           <span>{job.deadline}</span>
                         </div>
                         <p className="text-[10px] text-slate-400 mt-0.5">Posted: {job.postedDate}</p>
+                        {job.expiresAt && nowMs > 0 && (
+                          <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                            {Math.max(0, Math.ceil((Date.parse(job.expiresAt) - nowMs) / 86400000))}d left of 30d
+                          </p>
+                        )}
+                        {job.preScreeningStatus && job.preScreeningStatus !== "not_included" && (
+                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
+                            48h Screen: {job.preScreeningStatus}
+                          </span>
+                        )}
                       </td>
 
                       <td className="px-6 py-4">

@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import { apiFetchRaw } from "@/lib/api";
+import { BASE_PATH } from "@/lib/constants";
 import { PaymentMethodType, PaymentTransaction, PaymentModalOptions } from "@/types";
 import { openPrintableVatInvoice } from "@/lib/invoice";
 import { getApiErrorMessage, isValidEthiopianPhone } from "@/lib/validation";
@@ -78,6 +79,19 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
       return;
     }
 
+    // Open blank checkout tab synchronously inside the click gesture so popup blockers do not block Chapa redirect
+    let chapaWin: Window | null = null;
+    try {
+      chapaWin = window.open("", "_blank");
+      if (chapaWin && chapaWin.document) {
+        chapaWin.document.write(
+          "<html><body style='font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;background:#F8FAFC;color:#0A2540;'><h3>Connecting to Chapa Secure Checkout...</h3></body></html>"
+        );
+      }
+    } catch {
+      chapaWin = null;
+    }
+
     setStep("processing");
 
     const payerAccount =
@@ -86,6 +100,9 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
         : selectedMethod === "telebirr"
         ? phoneNumber
         : "1000 4829 ****";
+
+    const returnBase =
+      typeof window !== "undefined" ? `${window.location.origin}${BASE_PATH}` : undefined;
 
     try {
       const initRes = await apiFetchRaw("/api/payments/initiate", {
@@ -97,7 +114,7 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
           purpose: options.purpose,
           purposeLabel: options.purposeLabel,
           payerPhoneOrAccount: payerAccount,
-          returnUrl: typeof window !== "undefined" ? window.location.origin : undefined,
+          returnUrl: returnBase,
           metadata: options.metadata,
         }),
       });
@@ -110,6 +127,11 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
       };
 
       if (!initRes.ok || !initData?.ok || !initData.txRef) {
+        try {
+          if (chapaWin && !chapaWin.closed) chapaWin.close();
+        } catch {
+          // ignore
+        }
         setStep("details");
         showToast(getApiErrorMessage(initData, "Payment initialization failed."), "error");
         return;
@@ -119,9 +141,38 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
         setPendingTxRef(initData.txRef);
         setChapaCheckoutUrl(initData.checkoutUrl);
         setStep("awaiting_chapa");
-        window.open(initData.checkoutUrl, "_blank", "noopener,noreferrer");
-        showToast("Complete checkout on Chapa, then click 'Verify Payment Now'.", "info");
+
+        try {
+          if (options.pendingJobData) {
+            localStorage.setItem(
+              "azm_pending_job_post",
+              JSON.stringify({ txRef: initData.txRef, jobData: options.pendingJobData })
+            );
+          }
+        } catch {
+          // ignore storage limits
+        }
+
+        if (chapaWin && !chapaWin.closed) {
+          try {
+            chapaWin.opener = null;
+            chapaWin.location.href = initData.checkoutUrl;
+            showToast("Chapa checkout opened in a new tab. Complete payment, then return here.", "info");
+            return;
+          } catch {
+            // fall through to same-tab redirect
+          }
+        }
+
+        showToast("Redirecting to Chapa Secure Checkout...", "info");
+        window.location.assign(initData.checkoutUrl);
         return;
+      }
+
+      try {
+        if (chapaWin && !chapaWin.closed) chapaWin.close();
+      } catch {
+        // ignore
       }
 
       const confirmRes = await apiFetchRaw("/api/payments/confirm-sandbox", {
@@ -154,12 +205,17 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
         options.onSuccess(newTx);
       }
     } catch {
+      try {
+        if (chapaWin && !chapaWin.closed) chapaWin.close();
+      } catch {
+        // ignore
+      }
       setStep("details");
       showToast("Network error verifying payment.", "error");
     }
   };
 
-  const handleVerifyChapaNow = async () => {
+  const handleVerifyChapaNow = useCallback(async (silent = false) => {
     if (!pendingTxRef) return;
     setVerifyingChapa(true);
     try {
@@ -173,8 +229,15 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
         transaction?: PaymentTransaction;
       };
       if (!res.ok || !data?.ok || !data.transaction) {
-        showToast(data?.error || "Chapa has not confirmed payment yet. Finish checkout and retry.", "info");
+        if (!silent) {
+          showToast(data?.error || "Chapa has not confirmed payment yet. Finish checkout and retry.", "info");
+        }
         return;
+      }
+      try {
+        localStorage.removeItem("azm_pending_job_post");
+      } catch {
+        // ignore
       }
       addTransaction(data.transaction, { alreadyPersisted: true });
       setCompletedTx(data.transaction);
@@ -184,11 +247,28 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
         options.onSuccess(data.transaction);
       }
     } catch {
-      showToast("Network error contacting verification server.", "error");
+      if (!silent) {
+        showToast("Network error contacting verification server.", "error");
+      }
     } finally {
       setVerifyingChapa(false);
     }
-  };
+  }, [pendingTxRef, addTransaction, showToast, options]);
+
+  useEffect(() => {
+    if (step !== "awaiting_chapa" || !pendingTxRef) return;
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === "visible") {
+        void handleVerifyChapaNow(true);
+      }
+    };
+    window.addEventListener("focus", onFocusOrVisible);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+    return () => {
+      window.removeEventListener("focus", onFocusOrVisible);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+    };
+  }, [step, pendingTxRef, handleVerifyChapaNow]);
 
   const vatAmount = Math.round(options.amount * 0.15);
   const netAmount = options.amount - vatAmount;
@@ -257,19 +337,29 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
               </div>
               <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
                 {chapaCheckoutUrl && (
-                  <a
-                    href={chapaCheckoutUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 inline-flex items-center justify-center gap-1.5"
-                  >
-                    <ExternalLink className="w-4 h-4 text-[#F59E0B]" />
-                    <span>Open Chapa Checkout</span>
-                  </a>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <a
+                      href={chapaCheckoutUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 inline-flex items-center justify-center gap-1.5"
+                    >
+                      <ExternalLink className="w-4 h-4 text-[#F59E0B]" />
+                      <span>Open Chapa Checkout</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => window.location.assign(chapaCheckoutUrl)}
+                      className="px-4 py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#07192C] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <span>Pay in This Tab</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 )}
                 <button
                   type="button"
-                  onClick={handleVerifyChapaNow}
+                  onClick={() => void handleVerifyChapaNow(false)}
                   disabled={verifyingChapa}
                   className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-md cursor-pointer disabled:opacity-60"
                 >

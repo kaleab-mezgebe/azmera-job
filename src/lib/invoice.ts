@@ -1,4 +1,4 @@
-import { PaymentTransaction } from "@/types";
+import { Company, PaymentTransaction } from "@/types";
 import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
 import { resolveApiAssetUrl } from "@/lib/api";
 
@@ -135,6 +135,131 @@ export function openPrintableVatInvoice(tx: PaymentTransaction): boolean {
   const a = document.createElement("a");
   a.href = url;
   a.download = `${tx.invoiceNumber || tx.referenceNumber}.html`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  return false;
+}
+
+export function openConsolidatedMonthlyInvoice(
+  transactions: PaymentTransaction[],
+  company?: Partial<Company>
+): boolean {
+  const completed = transactions.filter((t) => t.status === "Completed");
+  const totalAmount = completed.reduce((acc, t) => acc + t.amount, 0);
+  const vatAmount = Math.round(totalAmount * 0.15);
+  const netAmount = totalAmount - vatAmount;
+  const statementMonth = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const rowsHtml =
+    completed.length === 0
+      ? `<tr><td colspan="4" style="text-align:center;color:#64748B;padding:24px;">No completed transactions found for this statement period.</td></tr>`
+      : completed
+          .map(
+            (tx) => `<tr>
+              <td style="font-family:monospace;">${escapeHtml(tx.invoiceNumber)}</td>
+              <td>${escapeHtml(tx.createdAt)}</td>
+              <td>${escapeHtml(tx.purposeLabel)} (${escapeHtml(tx.method.toUpperCase())})</td>
+              <td class="num">${tx.amount.toLocaleString()} ETB</td>
+            </tr>`
+          )
+          .join("");
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Azmera Jobs Monthly Consolidated Corporate Tax Invoice - ${escapeHtml(statementMonth)}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; color: #0A2540; margin: 0; padding: 32px; background: #F8FAFC; }
+    .card { max-width: 800px; margin: 0 auto; background: #fff; border: 1px solid #CBD5E1; border-radius: 16px; padding: 32px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0A2540; padding-bottom: 20px; margin-bottom: 24px; }
+    .brand { font-size: 22px; font-weight: 800; color: #0A2540; }
+    .tag { display: inline-block; background: #F59E0B; color: #0A2540; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; margin-top: 6px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; font-size: 13px; }
+    .box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px; }
+    .label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #64748B; margin-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+    th, td { padding: 10px; border-bottom: 1px solid #E2E8F0; text-align: left; }
+    th { font-size: 10px; text-transform: uppercase; color: #64748B; background: #F1F5F9; }
+    .num { text-align: right; font-family: monospace; font-weight: 700; }
+    .total td { font-size: 15px; font-weight: 800; border-top: 2px solid #0A2540; border-bottom: none; color: #0A2540; }
+    .actions { text-align: center; margin-top: 24px; }
+    .btn { background: #0A2540; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    @media print { body { background: #fff; padding: 0; } .actions { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div>
+        <div class="brand">AZMERA JOBS — CORPORATE TAX INVOICE</div>
+        <div style="font-size:12px;color:#475569;margin-top:2px;">Addis Ababa, Ethiopia • +251 91 100 0000 • ${AZMERA_TELEGRAM_HANDLE}</div>
+        <span class="tag">Consolidated Monthly VAT Statement (${escapeHtml(statementMonth)})</span>
+      </div>
+      <div style="text-align:right;font-size:12px;color:#475569;">
+        <span>Transactions Included</span>
+        <strong style="display:block;font-size:16px;color:#0A2540;">${completed.length}</strong>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="box">
+        <div class="label">Corporate Partner</div>
+        <strong>${escapeHtml(company?.name || "Verified Employer")}</strong>
+        <div style="color:#475569;margin-top:2px;">${escapeHtml(company?.location || "Ethiopia")} • ${escapeHtml(company?.email || "")}</div>
+      </div>
+      <div class="box">
+        <div class="label">Tax Breakdown (15% Ethiopian VAT)</div>
+        <div>Net Subtotal: <strong>${netAmount.toLocaleString()} ETB</strong></div>
+        <div>VAT (15%): <strong>${vatAmount.toLocaleString()} ETB</strong></div>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Invoice #</th>
+          <th>Date</th>
+          <th>Service / Channel</th>
+          <th class="num">Amount (ETB)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+        <tr class="total">
+          <td colspan="3">Consolidated Total Paid (VAT Inclusive)</td>
+          <td class="num">${totalAmount.toLocaleString()} ETB</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="actions">
+      <button class="btn" onclick="window.print()">Print / Save Consolidated PDF</button>
+    </div>
+  </div>
+</body>
+</html>`;
+
+  const popup = window.open("", "_blank", "width=860,height=920");
+  if (popup) {
+    popup.document.open();
+    popup.document.write(html);
+    popup.document.close();
+    setTimeout(() => {
+      try {
+        popup.focus();
+        popup.print();
+      } catch {
+        // ignore
+      }
+    }, 250);
+    return true;
+  }
+
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Azmera_Monthly_Tax_Invoice_${statementMonth.replace(/\s+/g, "_")}.html`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

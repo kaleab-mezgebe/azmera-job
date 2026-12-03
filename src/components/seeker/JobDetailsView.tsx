@@ -35,6 +35,7 @@ export default function JobDetailsView() {
   const {
     role,
     selectedJob,
+    companies,
     setTab,
     toggleSaveJob,
     isJobSaved,
@@ -47,6 +48,7 @@ export default function JobDetailsView() {
 
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const [nowMs] = useState<number>(() => Date.now());
 
   const handleOpenApplyModal = () => {
     setShareMenuOpen(false);
@@ -74,6 +76,11 @@ export default function JobDetailsView() {
 
   const saved = isJobSaved(selectedJob.id);
   const applied = hasApplied(selectedJob.id);
+  const jobCompany = companies.find((c) => c.id === selectedJob.companyId);
+  const daysRemaining =
+    selectedJob.expiresAt && nowMs
+      ? Math.max(0, Math.ceil((Date.parse(selectedJob.expiresAt) - nowMs) / 86400000))
+      : null;
 
   const handleShare = () => {
     setShareMenuOpen((prev) => !prev);
@@ -108,7 +115,27 @@ export default function JobDetailsView() {
       </button>
 
       {/* Hero Header Card */}
-      <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+      <div
+        className={`bg-white dark:bg-[#101E33] rounded-3xl shadow-sm overflow-hidden ${
+          selectedJob.featured
+            ? "border-2 border-amber-400 dark:border-amber-500/80 ring-1 ring-amber-400/20"
+            : "border border-slate-200 dark:border-slate-800"
+        }`}
+      >
+        {jobCompany?.bannerUrl && (
+          <div className="h-28 sm:h-36 w-full bg-gradient-to-r from-[#0A2540] to-[#F59E0B] relative overflow-hidden">
+            <img
+              src={jobCompany.bannerUrl}
+              alt={`${selectedJob.companyName} Portal Banner`}
+              className="w-full h-full object-cover opacity-55"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0A2540]/70 to-transparent" />
+            <span className="absolute bottom-2.5 right-4 text-[10px] font-black uppercase tracking-wider text-white/90 bg-[#0A2540]/80 px-2.5 py-1 rounded-full">
+              {selectedJob.retainerCovered ? "Official Corporate Partner Portal" : selectedJob.companyName}
+            </span>
+          </div>
+        )}
+        <div className="p-6 sm:p-8 space-y-6">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
           <div className="flex items-start gap-4">
             <img
@@ -118,6 +145,16 @@ export default function JobDetailsView() {
             />
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
+                {selectedJob.featured && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-black text-white bg-gradient-to-r from-amber-500 to-amber-600 px-2.5 py-0.5 rounded-md shadow-2xs">
+                    🔥 {t(lang, "featuredGoldBadge")}
+                  </span>
+                )}
+                {daysRemaining !== null && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800">
+                    ⏳ {daysRemaining}d Active
+                  </span>
+                )}
                 <span className="font-bold text-sm text-slate-500 dark:text-slate-400">
                   {selectedJob.companyName}
                 </span>
@@ -363,6 +400,7 @@ export default function JobDetailsView() {
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {/* Main Details Grid: Content + Company Aside */}

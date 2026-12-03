@@ -108,7 +108,8 @@ export default function JobSearchView() {
       if (sortBy === "salary-high") {
         return b.salaryMax - a.salaryMax;
       }
-      return 0; // default order
+      // Pin featured and VIP vacancies at the top of search results
+      return Number(Boolean(b.featured)) - Number(Boolean(a.featured));
     });
   }, [filteredJobs, sortBy]);
 
@@ -411,8 +412,13 @@ export default function JobSearchView() {
                 return (
                   <div
                     key={job.id}
-                    className="p-5 rounded-2xl border hover:shadow-md transition-all group"
-                    style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+                    className={`p-5 rounded-2xl border hover:shadow-md transition-all group ${
+                      job.featured ? "ring-1 ring-amber-400/50 border-amber-400 dark:border-amber-500/80" : ""
+                    }`}
+                    style={{
+                      background: "var(--surface)",
+                      ...(job.featured ? {} : { borderColor: "var(--border)" }),
+                    }}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       {/* Left: Company Logo & Details */}
@@ -431,6 +437,11 @@ export default function JobSearchView() {
                               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0A2540] dark:text-[#F59E0B] bg-[#EEF4FA] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 rounded-md">
                                 <ShieldCheck className="w-3 h-3 text-[#0A2540] dark:text-[#F59E0B]" />
                                 Verified
+                              </span>
+                            )}
+                            {job.featured && (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-black text-white bg-gradient-to-r from-amber-500 to-amber-600 px-2 py-0.5 rounded-md shadow-2xs">
+                                🔥 {t(lang, "featuredGoldBadge")}
                               </span>
                             )}
                             {job.directAgentApply && (

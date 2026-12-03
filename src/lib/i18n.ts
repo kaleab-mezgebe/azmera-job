@@ -1822,6 +1822,15 @@ export const EXTRA_TRANSLATIONS = {
   searchJobsHeroBtn: { en: "Explore Jobs", am: "ሥራዎችን ያስሱ", om: "Hojiiwwan Sakatta'i", ti: "ስራሓት ድለይ" },
   popularTagSoftware: { en: "Software & Next.js", am: "ሶፍትዌር እና Next.js", om: "Sooftiweerii & Next.js", ti: "ሶፍትዌርን Next.jsን" },
   popularTagFastTrack: { en: "⚡ Fast-Track Direct Apply", am: "⚡ ፈጣን ቀጥታ ማመልከቻ", om: "⚡ Iyyannoo Kallattii Saffisaa", ti: "⚡ ቅልጡፍ ቀጥታዊ ማመልከቻ" },
+  featuredGoldBadge: { en: "FEATURED", am: "ተመራጭ", om: "FILATAMAA", ti: "ዝተመርጸ" },
+  retainerPlanTag: { en: "CORPORATE RETAINER", am: "የድርጅት ወርሃዊ ኮንትራት", om: "WALIIGALTEE DHAABBATAATII", ti: "ወርሓዊ ኩንትራት ትካላት" },
+  retainerPlanTitle: { en: "Monthly Hotel & Corporate Retainer", am: "ወርሃዊ የሆቴል እና የድርጅት ኮንትራት", om: "Waliigaltee Ji'aa Hoteela fi Dhaabbataa", ti: "ወርሓዊ ኩንትራት ሆቴልን ትካላትን" },
+  perMonthLabel: { en: "ETB / Per Month", am: "ብር / በወር", om: "ETB / Ji'atti", ti: "ETB / ንወርሒ" },
+  retainerPlanDesc: { en: "Unlimited monthly hiring partnership designed for hotels, restaurants, and fast-growing organizations.", am: "ለሆቴሎች፣ ሬስቶራንቶች እና በፍጥነት ለሚያድጉ ድርጅቶች ያልተገደበ ወርሃዊ የቅጥር አገልግሎት።", om: "Hoteelotaa fi dhaabbilee saffisaan guddachaa jiraniif qacarii ji'aa daangaa hin qabne.", ti: "ንሆቴላት፣ ቤት መግብን ብቅልጡፍ ንዝዓብያ ትካላትን ደረት ዘይብሉ ወርሓዊ ቅጥሪ።" },
+  retainerBullet1: { en: "Unlimited job vacancy postings per month", am: "ያልተገደበ ወርሃዊ የሥራ ማስታወቂያዎች", om: "Beeksisa hojii daangaa hin qabne ji'atti", ti: "ኣብ ወርሒ ደረት ዘይብሉ ምልክታታት ስራሕ" },
+  retainerBullet2: { en: "Priority Telegram pinning & portal banner", am: "ቅድሚያ የቴሌግራም ማስታወቂያ እና የድርጅት ባነር", om: "Beeksisa Telegiraamii dursaa fi baanera", ti: "ቀዳምነት ቴሌግራምን ናይ ትካል ባነርን" },
+  retainerBullet3: { en: "Monthly consolidated VAT corporate invoice", am: "ወርሃዊ የተጠቃለለ የVAT ድርጅታዊ ደረሰኝ", om: "Nagahee VAT walitti qabamaa ji'aa", ti: "ወርሓዊ ዝተጠቃለለ ናይ ትካል ቅብሊት VAT" },
+  pay5000Etb: { en: "Pay 5,000 ETB", am: "5,000 ብር ይክፈሉ", om: "ETB 5,000 Kaffali", ti: "5,000 ETB ክፈል" },
 } as const satisfies Record<string, Record<LangCode, string>>;
 
 export type ExtraTranslationKey = keyof typeof EXTRA_TRANSLATIONS;

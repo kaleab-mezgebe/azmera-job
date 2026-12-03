@@ -5,7 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import { MOCK_PRICING_PACKAGES, MOCK_PAYMENT_GATEWAYS } from "@/data/mockData";
 import { PricingPackage, PaymentTransaction } from "@/types";
-import { exportTransactionsCsv, openPrintableVatInvoice } from "@/lib/invoice";
+import { exportTransactionsCsv, openConsolidatedMonthlyInvoice, openPrintableVatInvoice } from "@/lib/invoice";
 import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
 import {
   CreditCard,
@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 
 export default function BillingPaymentsView() {
-  const { transactions, jobs, openPaymentModal, showToast, company, lang } = useApp();
+  const { transactions, jobs, openPaymentModal, showToast, company, retainerSubscription, setTab, lang } = useApp();
 
   const [selectedTab, setSelectedTab] = useState<"packages" | "transactions" | "gateways">("packages");
   const [selectedReceipt, setSelectedReceipt] = useState<PaymentTransaction | null>(null);
@@ -97,6 +97,37 @@ export default function BillingPaymentsView() {
           </button>
         </div>
       </div>
+
+      {/* Active Corporate Retainer Banner */}
+      {retainerSubscription?.active && (
+        <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-emerald-600 to-[#0A2540] text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-black uppercase tracking-wider">
+              Active Corporate Retainer • {retainerSubscription.remainingDays} Days Left
+            </span>
+            <h2 className="text-base sm:text-lg font-black">
+              {retainerSubscription.planName} — Unlimited Monthly Vacancies Unlocked
+            </h2>
+            <p className="text-xs text-emerald-100">
+              Dedicated Specialist: <strong>{retainerSubscription.specialistName}</strong> • Priority Telegram &amp; Web Pinning active
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setTab("company-profile")}
+              className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer"
+            >
+              Customize Portal Banner
+            </button>
+            <button
+              onClick={() => setTab("post-job")}
+              className="px-4 py-2 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#0A2540] text-xs font-black cursor-pointer"
+            >
+              Post Unlimited Job (0 ETB)
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* KPI Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -392,16 +423,33 @@ export default function BillingPaymentsView() {
                 All receipts carry official Ethiopian tax and VAT invoice compliance.
               </p>
             </div>
-            <button
-              onClick={() => {
-                exportTransactionsCsv(transactions);
-                showToast("Exported transactions CSV!", "success");
-              }}
-              className="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold text-slate-700 dark:text-slate-300 rounded-xl flex items-center gap-1.5 cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export CSV</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => {
+                  const opened = openConsolidatedMonthlyInvoice(transactions, company);
+                  showToast(
+                    opened
+                      ? "Consolidated Monthly Corporate Tax Invoice opened!"
+                      : "Downloaded Consolidated Monthly Corporate Tax Invoice.",
+                    "success"
+                  );
+                }}
+                className="px-3.5 py-2 bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
+              >
+                <Receipt className="w-3.5 h-3.5" />
+                <span>Monthly Tax Invoice (PDF)</span>
+              </button>
+              <button
+                onClick={() => {
+                  exportTransactionsCsv(transactions);
+                  showToast("Exported transactions CSV!", "success");
+                }}
+                className="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold text-slate-700 dark:text-slate-300 rounded-xl flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export CSV</span>
+              </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto">

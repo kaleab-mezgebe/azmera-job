@@ -12,6 +12,7 @@ import {
   ApplicationStatus,
   PaymentTransaction,
   PaymentModalOptions,
+  RetainerSubscription,
   UserSession,
 } from "@/types";
 import {
@@ -106,7 +107,7 @@ interface AppContextType {
   toggleSaveJob: (jobId: string) => void;
   savedJobIds: string[];
   isJobSaved: (jobId: string) => boolean;
-  postNewJob: (job: Omit<Job, "id" | "postedDate" | "applicantCount"> & { paymentTxRef?: string }) => void;
+  postNewJob: (job: Omit<Job, "id" | "postedDate" | "applicantCount"> & { paymentTxRef?: string; useRetainer?: boolean }) => void;
   updateJob: (jobId: string, updates: Partial<Job>) => void;
   closeJob: (jobId: string) => void;
   deleteJob: (jobId: string) => void;
@@ -165,6 +166,7 @@ interface AppContextType {
   showToast: (msg: string, type?: "success" | "error" | "info") => void;
   // ── Payments & Monetization (Telebirr, CBE, M-Pesa) ──
   transactions: PaymentTransaction[];
+  retainerSubscription: RetainerSubscription | null;
   addTransaction: (tx: PaymentTransaction, options?: { alreadyPersisted?: boolean }) => void;
   openPaymentModal: (options: PaymentModalOptions) => void;
   closePaymentModal: () => void;
@@ -234,11 +236,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // ── Payments & Monetization State ──
   const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
+  const [retainerState, setRetainerState] = useState<RetainerSubscription | null>(null);
   const [paymentModalOptions, setPaymentModalOptions] = useState<PaymentModalOptions | null>(null);
 
-  const openPaymentModal = useCallback((options: PaymentModalOptions) => {
-    setPaymentModalOptions(options);
-  }, []);
+  const openPaymentModal = useCallback(
+    (options: PaymentModalOptions) => {
+      if (role === "guest") {
+        setToastMessage("Please sign in with an Employer account to proceed to Chapa checkout.");
+        setToastType("info");
+        setTimeout(() => setToastMessage((curr) => (curr === "Please sign in with an Employer account to proceed to Chapa checkout." ? null : curr)), 3500);
+        setTabState("signin");
+        try {
+          localStorage.setItem("azm_tab", "signin");
+        } catch {
+          // ignore
+        }
+        return;
+      }
+      setPaymentModalOptions(options);
+    },
+    [role]
+  );
 
   const closePaymentModal = useCallback(() => {
     setPaymentModalOptions(null);
@@ -358,10 +376,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       notifications: NotificationItem[];
       transactions: PaymentTransaction[];
       savedJobIds: string[];
+      retainerSubscription?: RetainerSubscription | null;
     }>("/api/bootstrap");
 
     if (!data) return null;
     if (Array.isArray(data.jobs)) setJobs(data.jobs);
+    if (data.retainerSubscription !== undefined) {
+      setRetainerState(data.retainerSubscription);
+    }
     if (Array.isArray(data.companies)) {
       setCompanies(data.companies);
       const coMatch = data.user?.companyId
@@ -476,6 +498,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               verifyRes.transaction!,
               ...prev.filter((item) => item.id !== verifyRes.transaction!.id),
             ]);
+            try {
+              const pendingRaw = localStorage.getItem("azm_pending_job_post");
+              if (pendingRaw) {
+                const pending = JSON.parse(pendingRaw) as {
+                  txRef?: string;
+                  jobData?: Omit<Job, "id" | "postedDate" | "applicantCount">;
+                };
+                if (pending?.jobData && (!pending.txRef || pending.txRef === paymentRef)) {
+                  await apiFetch<{ ok?: boolean; job?: Job }>("/api/jobs", {
+                    method: "POST",
+                    body: JSON.stringify({ ...pending.jobData, paymentTxRef: paymentRef }),
+                  });
+                }
+                localStorage.removeItem("azm_pending_job_post");
+              }
+            } catch {
+              localStorage.removeItem("azm_pending_job_post");
+            }
             await refreshBootstrap();
             showToast(`Chapa payment verified (${verifyRes.transaction.amount} ETB)!`, "success");
           } else if (verifyRes?.error) {
@@ -507,6 +547,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const addTransaction = useCallback(
     (tx: PaymentTransaction, options?: { alreadyPersisted?: boolean }) => {
       setTransactions((prev) => [tx, ...prev.filter((item) => item.id !== tx.id)]);
+      if (tx.purpose === "employer_subscription" && tx.status === "Completed") {
+        const startedAt = tx.metadata?.startedAt || new Date().toISOString();
+        const expiresAt = tx.metadata?.expiresAt || new Date(Date.now() + 30 * 86400 * 1000).toISOString();
+        setRetainerState({
+          active: true,
+          planName: "Monthly Hotel & Corporate Retainer",
+          startedAt,
+          expiresAt,
+          remainingDays: 30,
+          invoiceNumber: tx.invoiceNumber,
+          txRef: tx.referenceNumber,
+          specialistName: "Selamawit Tadesse (Senior Azmera Talent Specialist)",
+        });
+      }
       if (tx.metadata?.jobId) {
         setJobs((prev) =>
           prev.map((j) =>
@@ -846,7 +900,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     })();
   };
 
-  const postNewJob = (jobData: Omit<Job, "id" | "postedDate" | "applicantCount"> & { paymentTxRef?: string }) => {
+  const postNewJob = (
+    jobData: Omit<Job, "id" | "postedDate" | "applicantCount"> & { paymentTxRef?: string; useRetainer?: boolean }
+  ) => {
     const tempId = `job-${Date.now()}`;
     const optimistic: Job = {
       ...jobData,
@@ -1096,6 +1152,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const selectedJob = jobs.find((j) => j.id === selectedJobId) || jobs[0];
   const selectedCandidate = candidates.find((c) => c.id === selectedCandidateId) || candidates[0];
 
+  const [nowMs] = useState<number>(() => Date.now());
+
+  const computedRetainer: RetainerSubscription | null = React.useMemo(() => {
+    if (retainerState?.active) return retainerState;
+    if (!nowMs) return null;
+    const match = transactions.find((tx) => {
+      if (tx.status !== "Completed") return false;
+      if (tx.purpose !== "employer_subscription" && tx.sku !== "employer_subscription") return false;
+      const expMs = tx.metadata?.expiresAt ? Date.parse(tx.metadata.expiresAt) : nowMs + 30 * 86400 * 1000;
+      return Number.isFinite(expMs) && expMs > nowMs;
+    });
+    if (!match) return null;
+    const expIso = match.metadata?.expiresAt || new Date(nowMs + 30 * 86400 * 1000).toISOString();
+    const remainingDays = Math.max(1, Math.ceil((Date.parse(expIso) - nowMs) / 86400000));
+    return {
+      active: true,
+      planName: "Monthly Hotel & Corporate Retainer",
+      startedAt: match.metadata?.startedAt || new Date(nowMs).toISOString(),
+      expiresAt: expIso,
+      remainingDays,
+      invoiceNumber: match.invoiceNumber,
+      txRef: match.referenceNumber,
+      specialistName: "Selamawit Tadesse (Senior Azmera Talent Specialist)",
+    };
+  }, [retainerState, transactions, nowMs]);
+
   return (
     <AppContext.Provider
       value={{
@@ -1158,6 +1240,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         toastType,
         showToast,
         transactions,
+        retainerSubscription: computedRetainer,
         addTransaction,
         openPaymentModal,
         closePaymentModal,
