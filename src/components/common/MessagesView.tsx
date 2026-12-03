@@ -263,7 +263,7 @@ export default function MessagesView() {
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-[#0A2540] dark:bg-amber-950 dark:text-[#F59E0B]">
-              Direct Messaging
+              {t(lang, "directConversations")}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
@@ -304,7 +304,7 @@ export default function MessagesView() {
               <Search className="w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search conversations..."
+                placeholder={t(lang, "searchConversationsPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full text-xs text-slate-900 dark:text-white bg-transparent outline-none placeholder:text-slate-400"
@@ -442,7 +442,7 @@ export default function MessagesView() {
                 className="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-[#F59E0B] hover:bg-amber-100 text-xs font-bold border border-amber-200 dark:border-amber-900 flex items-center gap-1.5 cursor-pointer"
               >
                 <CalendarCheck className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{role === "employer" ? "Schedule Interview" : "My Interviews"}</span>
+                <span className="hidden sm:inline">{role === "employer" ? t(lang, "schedule") : t(lang, "interviews")}</span>
               </button>
             </div>
           </div>
@@ -503,7 +503,7 @@ export default function MessagesView() {
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 font-bold text-[11px]"
                             >
                               <Video className="w-3 h-3" />
-                              <span>Join Video Call</span>
+                              <span>{t(lang, "joinVideoCallHere")}</span>
                             </a>
                           )}
                         </>
@@ -543,7 +543,7 @@ export default function MessagesView() {
 
             <input
               type="text"
-              placeholder={`Write a message to ${activeConv.participantName}...`}
+              placeholder={t(lang, "typeMessage")}
               value={inputMessage}
               onChange={(e) => setInputMessage(e.target.value)}
               onKeyDown={(e) => {

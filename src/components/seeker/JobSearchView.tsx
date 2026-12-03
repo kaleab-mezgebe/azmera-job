@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useApp } from "@/context/AppContext";
-import { t, tCategory, tWorkplaceType, tJobType } from "@/lib/i18n";
+import { t, tCategory, tExperienceLevel, tJobType, tWorkplaceType } from "@/lib/i18n";
 import { ETHIOPIAN_LOCATIONS, MOCK_CATEGORIES } from "@/data/mockData";
 import { formatSalaryRange } from "@/lib/validation";
 import {
@@ -279,7 +279,7 @@ export default function JobSearchView() {
                     onChange={() => setSelectedExperience(exp)}
                     className="accent-[#0A2540] dark:accent-[#F59E0B]"
                   />
-                  <span>{exp === "All Experience" ? t(lang, "allExperience") : exp}</span>
+                  <span>{exp === "All Experience" ? t(lang, "allExperience") : tExperienceLevel(lang, exp)}</span>
                 </label>
               ))}
             </div>

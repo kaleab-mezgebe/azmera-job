@@ -167,12 +167,12 @@ export default function ManageJobsView() {
           <table className="w-full text-left text-xs text-slate-900 dark:text-white">
             <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-800">
               <tr>
-                <th className="px-6 py-4">Job Title &amp; Sector</th>
-                <th className="px-6 py-4">Deadline &amp; Date</th>
-                <th className="px-6 py-4">Applicants</th>
-                <th className="px-6 py-4">Compensation (ETB)</th>
-                <th className="px-6 py-4">Recruitment Status</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+                <th className="px-6 py-4">{t(lang, "jobTitle")} &amp; {t(lang, "category")}</th>
+                <th className="px-6 py-4">{t(lang, "deadline")}</th>
+                <th className="px-6 py-4">{t(lang, "applicants")}</th>
+                <th className="px-6 py-4">{t(lang, "salary")} ({t(lang, "currency")})</th>
+                <th className="px-6 py-4">{t(lang, "allStatus")}</th>
+                <th className="px-6 py-4 text-right">{t(lang, "moreTools")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { t } from "@/lib/i18n";
 import { isTodayOrFutureDate, isValidEthiopianPhone, isValidUrl } from "@/lib/validation";
 import { Candidate, Application } from "@/types";
 import {
@@ -25,7 +26,7 @@ export default function ScheduleInterviewModal({
   application,
   onClose,
 }: ScheduleInterviewModalProps) {
-  const { jobs, company, currentUser, scheduleInterview, showToast } = useApp();
+  const { jobs, company, currentUser, scheduleInterview, showToast, lang } = useApp();
 
   const activeCompanyId = currentUser?.companyId || company.id;
   const companyJobs = jobs.filter((j) => j.companyId === activeCompanyId);
@@ -253,13 +254,13 @@ export default function ScheduleInterviewModal({
               onClick={onClose}
               className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
-              Cancel
+              {t(lang, "cancel")}
             </button>
             <button
               type="submit"
               className="px-5 py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold shadow-md shadow-[#0A2540]/20 cursor-pointer"
             >
-              Send Interview Invitation
+              {t(lang, "schedule")}
             </button>
           </div>
         </form>

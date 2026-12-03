@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { t } from "@/lib/i18n";
 import { apiFetchRaw } from "@/lib/api";
 import { PaymentMethodType, PaymentTransaction, PaymentModalOptions } from "@/types";
 import { openPrintableVatInvoice } from "@/lib/invoice";
@@ -205,7 +206,7 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
               </span>
             </div>
             <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-0.5">
-              {step === "success" ? "Payment Confirmed! 🎉" : options.title || "Complete Secure Payment"}
+              {step === "success" ? t(lang, "paymentVerifiedTitle") : options.title || t(lang, "completePaymentVia")}
             </h2>
           </div>
 
@@ -280,7 +281,7 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
                   ) : (
                     <>
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>I&apos;ve Paid — Verify Now</span>
+                      <span>{t(lang, "verifyPaymentNow")}</span>
                     </>
                   )}
                 </button>
@@ -787,7 +788,7 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
                 onClick={onClose}
                 className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 cursor-pointer"
               >
-                Cancel
+                {t(lang, "cancel")}
               </button>
 
               <button
@@ -803,7 +804,7 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
                       : "#00B04F",
                 }}
               >
-                <span>Verify & Confirm {options.amount.toLocaleString()} ETB</span>
+                <span>{t(lang, "confirmPayBtn")} ({options.amount.toLocaleString()} {t(lang, "currency")})</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </>
@@ -816,14 +817,14 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
                 onClick={() => setStep("details")}
                 className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 cursor-pointer"
               >
-                Back
+                {t(lang, "backBtn")}
               </button>
               <button
                 type="button"
                 onClick={onClose}
                 className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 cursor-pointer"
               >
-                Close
+                {t(lang, "closeBtnLabel")}
               </button>
             </>
           )}
@@ -846,7 +847,7 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
                 className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-4 h-4 text-[#F59E0B]" />
-                <span>Download VAT Invoice</span>
+                <span>{t(lang, "downloadVatReceipt")}</span>
               </button>
 
               <button
@@ -854,7 +855,7 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
                 onClick={onClose}
                 className="px-6 py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-extrabold cursor-pointer"
               >
-                Done / View Active Vacancy
+                {t(lang, "closeBtnLabel")}
               </button>
             </>
           )}

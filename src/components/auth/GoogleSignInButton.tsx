@@ -171,7 +171,7 @@ export default function GoogleSignInButton({
       <div className="relative flex items-center py-1">
         <div className="flex-1 border-t border-slate-200 dark:border-slate-700" />
         <span className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-          or
+          {t(lang, "orDivider")}
         </span>
         <div className="flex-1 border-t border-slate-200 dark:border-slate-700" />
       </div>
@@ -208,7 +208,7 @@ export default function GoogleSignInButton({
               d="M12 4.75c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.26 0 3.09 2.81 1.05 6.85l3.98 3.14C6.01 6.94 8.76 4.75 12 4.75Z"
             />
           </svg>
-          <span>{submitting ? "Connecting Google..." : t(lang, "continueWithGoogle")}</span>
+          <span>{submitting ? t(lang, "connectingGoogle") : t(lang, "continueWithGoogle")}</span>
         </button>
       )}
     </div>

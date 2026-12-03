@@ -78,10 +78,10 @@ export default function InterviewManagementView() {
           <div className="col-span-2 bg-white dark:bg-[#101E33] p-12 rounded-3xl border border-slate-200 dark:border-slate-800 text-center space-y-2">
             <CalendarCheck className="w-8 h-8 text-slate-400 mx-auto" />
             <h3 className="font-bold text-sm text-slate-900 dark:text-white">
-              No interviews in this view
+              {t(lang, "noInterviewsView")}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Schedule an interview directly from the applicant cards.
+              {t(lang, "scheduleFromCardsHint")}
             </p>
           </div>
         ) : (
@@ -122,7 +122,7 @@ export default function InterviewManagementView() {
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
-                    <span>Date & Time:</span>
+                    <span>{t(lang, "scheduleLabel")}</span>
                   </span>
                   <span className="font-bold text-slate-900 dark:text-white">
                     {item.date} • {item.time}
@@ -144,7 +144,7 @@ export default function InterviewManagementView() {
                 </div>
 
                 <div className="flex items-center justify-between pt-1 border-t border-slate-200 dark:border-slate-700">
-                  <span className="text-slate-500 dark:text-slate-400">Interviewer:</span>
+                  <span className="text-slate-500 dark:text-slate-400">{t(lang, "interviewerLabel")}</span>
                   <span className="font-semibold text-slate-900 dark:text-white">
                     {item.interviewerName}
                   </span>
@@ -154,7 +154,7 @@ export default function InterviewManagementView() {
               {/* Notes */}
               {item.notes && (
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  <strong className="text-slate-900 dark:text-white">Notes:</strong> {item.notes}
+                  <strong className="text-slate-900 dark:text-white">{t(lang, "notesLabel")}</strong> {item.notes}
                 </p>
               )}
 
@@ -167,7 +167,7 @@ export default function InterviewManagementView() {
                     className="px-4 py-2 bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                   >
                     <Video className="w-3.5 h-3.5" />
-                    <span>Join Meeting</span>
+                    <span>{t(lang, "joinInterviewRoom")}</span>
                   </button>
                 ) : (
                   <button
@@ -190,7 +190,7 @@ export default function InterviewManagementView() {
                   }}
                   className="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
-                  {item.status === "Scheduled" || item.status === "Confirmed" ? "Mark Completed" : "Reschedule"}
+                  {item.status === "Scheduled" || item.status === "Confirmed" ? t(lang, "markCompletedLabel") : t(lang, "requestReschedule")}
                 </button>
               </div>
             </div>

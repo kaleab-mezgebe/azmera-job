@@ -329,7 +329,7 @@ export default function LandingView() {
                 100%
               </div>
               <div className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400 mt-1">
-                Admin Verified
+                {t(lang, "adminVerifiedLabel")}
               </div>
             </div>
           </div>
@@ -489,10 +489,10 @@ export default function LandingView() {
 
             <div className="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60">
               <span className="text-[11px] font-extrabold text-emerald-900 dark:text-emerald-300 block">
-                Top Compensation Range:
+                {t(lang, "topCompRangeLabel")}
               </span>
               <span className="text-base font-black text-emerald-700 dark:text-emerald-400">
-                15,000 - 195,000 ETB / month
+                {t(lang, "compRangeVal")}
               </span>
             </div>
           </div>
@@ -560,7 +560,7 @@ export default function LandingView() {
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
               <span className="text-xs font-extrabold text-[#0A2540] dark:text-[#F59E0B] uppercase tracking-wider">
-                HANDPICKED VERIFIED OPENINGS
+                {t(lang, "handpickedBanner")}
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">
                 {t(lang, "featuredVacancies")}
@@ -570,12 +570,12 @@ export default function LandingView() {
             {/* Filter Tabs */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
               {[
-                { id: "all", label: "🔥 All Handpicked" },
-                { id: "direct", label: "⚡ Fast-Track Direct Apply" },
-                { id: "hospitality", label: "🏨 Hospitality (Skylight 124)" },
-                { id: "ngo", label: "🏛️ NGO & Leadership (TDRF)" },
-                { id: "tech", label: "💻 Tech & Software" },
-                { id: "banking", label: "💳 Banking & Finance" },
+                { id: "all", label: t(lang, "allHandpickedTab") },
+                { id: "direct", label: t(lang, "fastTrackTab") },
+                { id: "hospitality", label: t(lang, "hospitalityTab") },
+                { id: "ngo", label: t(lang, "ngoTab") },
+                { id: "tech", label: t(lang, "techTab") },
+                { id: "banking", label: t(lang, "bankingTab") },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -661,7 +661,7 @@ export default function LandingView() {
                       )}
                       {job.openingsCount && (
                         <span className="px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60 flex items-center gap-1">
-                          🔥 {job.openingsCount} Vacancies
+                          🔥 {job.openingsCount} {t(lang, "vacanciesWord")}
                         </span>
                       )}
                       <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
@@ -702,7 +702,7 @@ export default function LandingView() {
               onClick={() => setTab("search")}
               className="px-6 py-3 rounded-2xl bg-white dark:bg-[#101E33] border-2 border-slate-200 dark:border-slate-700 hover:border-[#F59E0B] text-xs font-extrabold text-slate-900 dark:text-white inline-flex items-center gap-2 cursor-pointer transition-all hover:scale-105"
             >
-              <span>Explore All {jobs.length} Active Positions</span>
+              <span>{t(lang, "exploreAllJobsBtn")} ({jobs.length})</span>
               <ChevronRight className="w-4 h-4 text-[#F59E0B]" />
             </button>
           </div>
@@ -715,13 +715,13 @@ export default function LandingView() {
           <div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0A2540]/5 dark:bg-[#F59E0B]/10 text-xs font-bold text-[#0A2540] dark:text-[#FBBF24]">
               <Users className="w-3.5 h-3.5 text-[#F59E0B]" />
-              <span>PRE-SCREENED TALENT POOL</span>
+              <span>{t(lang, "preScreenedPool")}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">
-              Top Ethiopian Candidates Ready for Immediate Hire
+              {t(lang, "topCandidatesHeading")}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Engineers, directors, hotel specialists, and designers vetted by Azmera Job Connect.
+              {t(lang, "topCandidatesDesc")}
             </p>
           </div>
 
@@ -729,7 +729,7 @@ export default function LandingView() {
             onClick={() => goEmployerTab("applicants", "Sign in with an Employer account to view candidates.")}
             className="text-xs sm:text-sm font-bold text-[#0A2540] dark:text-[#F59E0B] hover:underline flex items-center gap-1 self-start sm:self-auto cursor-pointer"
           >
-            <span>View Full Talent Pipeline</span>
+            <span>{t(lang, "viewFullTalentPipeline")}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -748,7 +748,7 @@ export default function LandingView() {
                     className="w-14 h-14 rounded-2xl object-cover border-2 border-[#F59E0B] shadow-xs"
                   />
                   <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200">
-                    AVAILABLE NOW
+                    {t(lang, "availableNow")}
                   </span>
                 </div>
 
@@ -763,7 +763,7 @@ export default function LandingView() {
                   <MapPin className="w-3 h-3 text-[#0A2540] dark:text-[#F59E0B]" />
                   <span>{cand.location}</span>
                   <span>•</span>
-                  <span>{cand.experienceYears}+ yrs exp</span>
+                  <span>{cand.experienceYears}+ {t(lang, "yrsExpLabel")}</span>
                 </div>
 
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-3 line-clamp-2 leading-relaxed">
@@ -787,7 +787,7 @@ export default function LandingView() {
                   onClick={() => goEmployerTab("applicants", `Sign in as an Employer to view ${cand.name}'s profile.`)}
                   className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-[#0A2540] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#0A2540] text-xs font-bold text-slate-800 dark:text-white transition-colors cursor-pointer"
                 >
-                  Request Candidate Profile
+                  {t(lang, "requestCandidateProfile")}
                 </button>
               </div>
             </div>
@@ -800,7 +800,7 @@ export default function LandingView() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
             <span className="text-xs font-extrabold text-[#F59E0B] uppercase tracking-wider">
-              STREAMLINED TWO-SIDED PLATFORM
+              {t(lang, "streamlinedPlatform")}
             </span>
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white">
               {t(lang, "howItWorksTitle")}
@@ -840,21 +840,21 @@ export default function LandingView() {
               {[
                 {
                   step: "01",
-                  title: "Build Verified Profile & CV",
-                  desc: "Create your free digital resume highlighting university degrees, technical skills, and work history.",
-                  badge: "Takes 2 Minutes",
+                  title: t(lang, "seekerStep1Title"),
+                  desc: t(lang, "seekerStep1Desc"),
+                  badge: t(lang, "seekerPerk1"),
                 },
                 {
                   step: "02",
-                  title: "Explore or Fast-Track Apply",
-                  desc: "Browse verified vacancies with transparent ETB salaries or connect directly via Telegram for walk-in roles.",
-                  badge: "100% Salary Transparency",
+                  title: t(lang, "seekerStep2Title"),
+                  desc: t(lang, "seekerStep2Desc"),
+                  badge: t(lang, "seekerPerk2"),
                 },
                 {
                   step: "03",
-                  title: "Interview & Immediate Placement",
-                  desc: "Receive real-time application updates and schedule Google Meet or venue interviews with top employers.",
-                  badge: "94% Placement Success",
+                  title: t(lang, "seekerStep3Title"),
+                  desc: t(lang, "seekerStep3Desc"),
+                  badge: t(lang, "seekerPerk3"),
                 },
               ].map((item, i) => (
                 <div
@@ -882,21 +882,21 @@ export default function LandingView() {
               {[
                 {
                   step: "01",
-                  title: "Author Vacancies in Word Mode",
-                  desc: "Format complete job specifications with headings, tables, flyer images, and downloadable PDF circulars.",
-                  badge: "Word Ribbon Editor",
+                  title: t(lang, "empStep1Title"),
+                  desc: t(lang, "empStep1Desc"),
+                  badge: t(lang, "employerPerk1"),
                 },
                 {
                   step: "02",
-                  title: "Azmera Candidate Pre-Screening",
-                  desc: "Our agency team screens and shortlists qualified candidates directly via Telegram, phone, and online CVs.",
-                  badge: "Saves 14+ Days to Hire",
+                  title: t(lang, "empStep2Title"),
+                  desc: t(lang, "empStep2Desc"),
+                  badge: t(lang, "employerPerk2"),
                 },
                 {
                   step: "03",
-                  title: "One-Click Interview Scheduling",
-                  desc: "Review candidate profiles, schedule interviews into your calendar, and extend verified employment offers.",
-                  badge: "Top Talent Pipeline",
+                  title: t(lang, "empStep3Title"),
+                  desc: t(lang, "empStep3Desc"),
+                  badge: t(lang, "employerPerk3"),
                 },
               ].map((item, i) => (
                 <div
@@ -926,10 +926,10 @@ export default function LandingView() {
       <section className="py-16 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
           <span className="text-xs font-extrabold text-[#0A2540] dark:text-[#F59E0B] uppercase tracking-wider">
-            VERIFIED FEEDBACK
+            {t(lang, "verifiedFeedback")}
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-            What Leaders &amp; Professionals Say
+            {t(lang, "whatLeadersSay")}
           </h2>
         </div>
 
@@ -998,7 +998,7 @@ export default function LandingView() {
           {/* Header */}
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <span className="text-xs font-extrabold text-[#0A2540] dark:text-[#F59E0B] uppercase tracking-wider">
-              ETHIOPIAN MONETIZATION &amp; PAYMENT GATEWAYS
+              {t(lang, "monetizationGatewaysBanner")}
             </span>
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white">
               {t(lang, "pricingTitle")}
@@ -1083,27 +1083,27 @@ export default function LandingView() {
                   {t(lang, "standardPlan")}
                 </span>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  Standard Vacancy
+                  {t(lang, "standardVacancyTitle")}
                 </h3>
                 <div className="flex items-baseline gap-1">
                   <span className="text-3xl font-black text-slate-900 dark:text-white">500</span>
-                  <span className="text-xs font-bold text-slate-500">ETB / 30 Days</span>
+                  <span className="text-xs font-bold text-slate-500">{t(lang, "per30Days")}</span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Ideal for single role hiring across cafes, retail, or standard office positions in Ethiopia.
+                  {t(lang, "standardPlanDesc")}
                 </p>
                 <ul className="space-y-2 text-xs pt-2">
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Live on portal for 30 days</span>
+                    <span>{t(lang, "liveOnPortal30Days")}</span>
                   </li>
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Candidate application dashboard</span>
+                    <span>{t(lang, "candidateAppDashboard")}</span>
                   </li>
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Pay via Telebirr, CBE, or M-Pesa</span>
+                    <span>{t(lang, "payViaLocalGateways")}</span>
                   </li>
                 </ul>
               </div>
@@ -1133,27 +1133,27 @@ export default function LandingView() {
                   {t(lang, "featuredPlan")}
                 </span>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  Featured + Fast-Track
+                  {t(lang, "featuredVacancyTitle")}
                 </h3>
                 <div className="flex items-baseline gap-1">
                   <span className="text-3xl font-black text-amber-600 dark:text-amber-400">1,500</span>
-                  <span className="text-xs font-bold text-slate-500">ETB / 30 Days</span>
+                  <span className="text-xs font-bold text-slate-500">{t(lang, "per30Days")}</span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Maximum visibility with gold badge, pinned to the top of category searches and 48-hour matching.
+                  {t(lang, "featuredPlanDesc")}
                 </p>
                 <ul className="space-y-2 text-xs pt-2">
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>🔥 Gold FEATURED badge pinned at top</span>
+                    <span>{t(lang, "featuredBadgeBullet")}</span>
                   </li>
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Telegram {AZMERA_TELEGRAM_HANDLE} channel alert</span>
+                    <span>{t(lang, "telegramChannelAlertBullet")}</span>
                   </li>
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>48-Hour Talent Matching by Azmera</span>
+                    <span>{t(lang, "talentMatch48hBullet")}</span>
                   </li>
                 </ul>
               </div>
@@ -1169,7 +1169,7 @@ export default function LandingView() {
                 }
                 className="w-full py-3 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-[#0A2540] text-xs font-black shadow-md shadow-[#F59E0B]/20 transition-all cursor-pointer"
               >
-                Pay 1,500 ETB (Telebirr • CBE • M-Pesa)
+                {t(lang, "pay1500Etb")}
               </button>
             </div>
 
@@ -1180,27 +1180,27 @@ export default function LandingView() {
                   {t(lang, "vipPlan")}
                 </span>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  VIP Mega Broadcast
+                  {t(lang, "vipBroadcastTitle")}
                 </h3>
                 <div className="flex items-baseline gap-1">
                   <span className="text-3xl font-black text-slate-900 dark:text-white">2,500</span>
-                  <span className="text-xs font-bold text-slate-500">ETB / Priority</span>
+                  <span className="text-xs font-bold text-slate-500">{t(lang, "perPriority")}</span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Multi-lingual broadcast across Telegram and Facebook with dedicated coordinator screening.
+                  {t(lang, "vipPlanDesc")}
                 </p>
                 <ul className="space-y-2 text-xs pt-2">
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Trilingual broadcast (Amharic, Tigrigna, English)</span>
+                    <span>{t(lang, "trilingualBroadcastBullet")}</span>
                   </li>
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Priority {AZMERA_TELEGRAM_HANDLE} pin &amp; fast-track coordination</span>
+                    <span>{t(lang, "priorityPinBullet")}</span>
                   </li>
                   <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Direct phone screening by Azmera team</span>
+                    <span>{t(lang, "directPhoneScreenBullet")}</span>
                   </li>
                 </ul>
               </div>
@@ -1216,7 +1216,7 @@ export default function LandingView() {
                 }
                 className="w-full py-3 rounded-2xl bg-[#0A2540] hover:bg-[#07192C] text-white dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition-colors cursor-pointer"
               >
-                Pay 2,500 ETB (Telebirr • CBE • M-Pesa)
+                {t(lang, "pay2500Etb")}
               </button>
             </div>
           </div>
@@ -1228,7 +1228,7 @@ export default function LandingView() {
         <div className="max-w-5xl mx-auto px-4 text-center space-y-6 relative z-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-[#F59E0B] text-xs font-extrabold border border-[#F59E0B]/30">
             <Sparkles className="w-4 h-4" />
-            <span>CONNECT WITH AZMERA JOBS</span>
+            <span>{t(lang, "connectWithAzmera")}</span>
           </div>
 
           <h2 className="text-2xl sm:text-5xl font-black tracking-tight">
@@ -1289,7 +1289,7 @@ export default function LandingView() {
               </div>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Ethiopia&apos;s leading employment marketplace connecting verified talent with top employers across Addis Ababa, Mekelle, Hawassa, and nationwide.
+              {t(lang, "footerDesc")}
             </p>
             <div className="flex items-center gap-2 pt-1 text-slate-700 dark:text-slate-300">
               <Phone className="w-3.5 h-3.5 text-[#F59E0B]" />
@@ -1299,7 +1299,7 @@ export default function LandingView() {
             {/* Official Social Media Channels */}
             <div className="pt-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                Follow &amp; Connect
+                {t(lang, "followConnect")}
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 {[
@@ -1358,12 +1358,12 @@ export default function LandingView() {
 
           <div>
             <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] mb-3">
-              For Job Seekers
+              {t(lang, "forJobSeekersFooter")}
             </h4>
             <ul className="space-y-2">
               <li>
-                <button onClick={() => setTab("search")} className="hover:text-[#F59E0B] transition-colors">
-                  Browse All Vacancies
+                <button onClick={() => setTab("search")} className="hover:text-[#F59E0B] transition-colors cursor-pointer">
+                  {t(lang, "browseAllVacancies")}
                 </button>
               </li>
               <li>
@@ -1372,19 +1372,19 @@ export default function LandingView() {
                     setActiveJobTab("direct");
                     setTab("search");
                   }}
-                  className="hover:text-[#F59E0B] transition-colors"
+                  className="hover:text-[#F59E0B] transition-colors cursor-pointer"
                 >
-                  Fast-Track Direct Apply
+                  {t(lang, "fastTrackTab")}
                 </button>
               </li>
               <li>
-                <button onClick={() => setTab("role-selection")} className="hover:text-[#F59E0B] transition-colors">
-                  Create Candidate Profile
+                <button onClick={() => setTab("role-selection")} className="hover:text-[#F59E0B] transition-colors cursor-pointer">
+                  {t(lang, "createCandidateProfile")}
                 </button>
               </li>
               <li>
                 <a href={AZMERA_TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#F59E0B] transition-colors flex items-center gap-1">
-                  Telegram Job Alerts
+                  {t(lang, "telegramJobAlerts")}
                 </a>
               </li>
             </ul>
@@ -1392,7 +1392,7 @@ export default function LandingView() {
 
           <div>
             <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] mb-3">
-              For Employers &amp; HR
+              {t(lang, "forEmployersHr")}
             </h4>
             <ul className="space-y-2">
               <li>
@@ -1400,7 +1400,7 @@ export default function LandingView() {
                   onClick={() => goEmployerTab("post-job")}
                   className="hover:text-[#F59E0B] transition-colors cursor-pointer"
                 >
-                  Post a Vacancy
+                  {t(lang, "postVacancyLink")}
                 </button>
               </li>
               <li>
@@ -1408,7 +1408,7 @@ export default function LandingView() {
                   onClick={() => goEmployerTab("manage-jobs")}
                   className="hover:text-[#F59E0B] transition-colors cursor-pointer"
                 >
-                  Manage Job Postings
+                  {t(lang, "manageJobPostings")}
                 </button>
               </li>
               <li>
@@ -1416,7 +1416,7 @@ export default function LandingView() {
                   onClick={() => goEmployerTab("applicants")}
                   className="hover:text-[#F59E0B] transition-colors cursor-pointer"
                 >
-                  Pre-Screened Talent Search
+                  {t(lang, "preScreenedTalentSearch")}
                 </button>
               </li>
             </ul>
@@ -1424,7 +1424,7 @@ export default function LandingView() {
 
           <div>
             <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] mb-3">
-              Regional Hubs
+              {t(lang, "regionalHubs")}
             </h4>
             <ul className="space-y-2">
               <li>Addis Ababa (Bole, Kazanchis, Summit 72)</li>
@@ -1432,35 +1432,35 @@ export default function LandingView() {
               <li>Hawassa (Industrial &amp; Tourism)</li>
               <li>Dire Dawa (Commercial &amp; Trade)</li>
               <li className="pt-2 text-[11px] text-[#F59E0B] font-bold">
-                Languages: English • Amharic • Afaan Oromo • Tigrigna
+                {t(lang, "languageLabel")}: English • አማርኛ • Afaan Oromo • ትግርኛ
               </li>
             </ul>
           </div>
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-400 text-[11px]">
-          <p>© 2026 Azmera Jobs (Azmera Job Connect). All rights reserved.</p>
+          <p>{t(lang, "copyrightNotice")}</p>
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={() => showToast("All candidate CVs and personal contact details are shared only with verified employers you apply to.", "info")}
               className="hover:underline cursor-pointer"
             >
-              Privacy Policy
+              {t(lang, "privacyPolicy")}
             </button>
             <button
               type="button"
               onClick={() => showToast("Azmera Jobs requires transparent terms and prohibits charging candidates application fees.", "info")}
               className="hover:underline cursor-pointer"
             >
-              Terms of Service
+              {t(lang, "termsOfService")}
             </button>
             <button
               type="button"
               onClick={() => showToast(`Every vacancy and employer passes Azmera Admin verification before going live on ${AZMERA_TELEGRAM_HANDLE}.`, "info")}
               className="hover:underline cursor-pointer"
             >
-              Verification Standards
+              {t(lang, "verificationStandards")}
             </button>
           </div>
         </div>

@@ -112,17 +112,17 @@ export default function ForgotPasswordView() {
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
             {success
-              ? "Password Updated!"
+              ? t(lang, "passwordUpdatedTitle")
               : codeSent
-              ? "Verify Code & Reset"
+              ? t(lang, "verifyCodeResetTitle")
               : t(lang, "resetPassword")}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             {success
-              ? "Your password has been changed. Sign in with your new credentials."
+              ? t(lang, "passwordUpdatedDesc")
               : codeSent
-              ? `Enter the 6-digit code sent to ${identifier}`
-              : "Enter your phone number or email to receive a recovery code"}
+              ? `${t(lang, "enter6DigitOtp")} (${identifier})`
+              : t(lang, "enterPhoneOrEmailDesc")}
           </p>
         </div>
 
@@ -130,13 +130,13 @@ export default function ForgotPasswordView() {
           <div className="text-center space-y-5">
             <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-2xl text-xs font-semibold flex items-center justify-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-              <span>Security credentials successfully verified.</span>
+              <span>{t(lang, "passwordUpdatedTitle")}</span>
             </div>
             <button
               onClick={() => setTab("signin")}
               className="w-full py-3 px-4 rounded-xl font-bold text-sm text-white dark:text-[#0A2540] bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] shadow-md shadow-[#0A2540]/20 flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Sign In Now</span>
+              <span>{t(lang, "signInNow")}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -155,7 +155,7 @@ export default function ForgotPasswordView() {
                     : "text-slate-600 dark:text-slate-400"
                 }`}
               >
-                Ethiopian SMS (+251)
+                {t(lang, "ethiopianSmsTab")}
               </button>
               <button
                 type="button"
@@ -169,13 +169,13 @@ export default function ForgotPasswordView() {
                     : "text-slate-600 dark:text-slate-400"
                 }`}
               >
-                Email Address
+                {t(lang, "emailAddressLabel")}
               </button>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
-                {method === "phone" ? "Mobile Phone Number" : "Email Address"}
+                {method === "phone" ? t(lang, "mobilePhoneLabel") : t(lang, "emailAddressLabel")}
               </label>
               <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
                 {method === "phone" ? (
@@ -199,7 +199,7 @@ export default function ForgotPasswordView() {
               disabled={submitting}
               className="w-full py-3 px-4 rounded-xl font-bold text-sm text-white dark:text-[#0A2540] bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] shadow-md shadow-[#0A2540]/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
             >
-              <span>{submitting ? "Sending..." : "Send Verification Code"}</span>
+              <span>{submitting ? t(lang, "sendingLabel") : t(lang, "sendVerificationCode")}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
@@ -207,7 +207,7 @@ export default function ForgotPasswordView() {
           <form onSubmit={handleVerifyReset} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-900 dark:text-white mb-2 text-center">
-                6-Digit Verification Code
+                {t(lang, "sixDigitCodeLabel")}
               </label>
               <div className="flex justify-between gap-1.5">
                 {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -226,20 +226,20 @@ export default function ForgotPasswordView() {
               </div>
               {devOtpHint && (
                 <p className="text-[11px] text-amber-600 dark:text-amber-400 text-center mt-1.5">
-                  Dev test code: <span className="font-mono font-bold">{devOtpHint}</span>
+                  OTP: <span className="font-mono font-bold">{devOtpHint}</span>
                 </p>
               )}
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
-                New Password
+                {t(lang, "newPasswordLabel")}
               </label>
               <input
                 type="password"
                 required
                 minLength={8}
-                placeholder="At least 8 characters"
+                placeholder={t(lang, "min8CharsPlaceholder")}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs outline-none"
@@ -251,7 +251,7 @@ export default function ForgotPasswordView() {
               disabled={submitting}
               className="w-full py-3 px-4 rounded-xl font-bold text-sm text-white dark:text-[#0A2540] bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] shadow-md shadow-[#0A2540]/20 flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-60"
             >
-              <span>{submitting ? "Updating..." : "Update Password"}</span>
+              <span>{submitting ? t(lang, "updatingLabel") : t(lang, "updatePasswordBtn")}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
@@ -260,7 +260,7 @@ export default function ForgotPasswordView() {
               onClick={() => setCodeSent(false)}
               className="w-full text-center text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
             >
-              Change phone/email or Resend
+              {t(lang, "changeOrResend")}
             </button>
           </form>
         )}

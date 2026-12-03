@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
-import { t, tJobType, tWorkplaceType } from "@/lib/i18n";
+import { t, tCategory, tExperienceLevel, tJobType, tWorkplaceType } from "@/lib/i18n";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
 import { formatSalaryRange } from "@/lib/validation";
 import { resolveAzmeraTelegramHandle, resolveAzmeraTelegramUrl } from "@/lib/constants";
@@ -262,7 +262,7 @@ export default function JobDetailsView() {
               {t(lang, "experienceLevel")}
             </span>
             <span className="text-sm font-bold text-slate-900 dark:text-white">
-              {selectedJob.experienceLevel}
+              {tExperienceLevel(lang, selectedJob.experienceLevel)}
             </span>
           </div>
 
@@ -291,7 +291,7 @@ export default function JobDetailsView() {
             {selectedJob.openingsCount && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60">
                 <Flame className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B]" />
-                {selectedJob.openingsCount} Vacancies Available
+                {selectedJob.openingsCount} {t(lang, "vacanciesAvailable")}
               </span>
             )}
             {selectedJob.workingHours && (
@@ -309,7 +309,7 @@ export default function JobDetailsView() {
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-[#0A2540] text-white hover:bg-[#07192C] dark:bg-[#F59E0B] dark:text-[#0A2540] transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Apply on Official Portal</span>
+                  <span>{t(lang, "applyOfficialPortal")}</span>
                 </a>
               ) : (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
@@ -330,14 +330,14 @@ export default function JobDetailsView() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
-                    Direct Agent Fast-Track Application
+                    {t(lang, "directFastTrackTitle")}
                   </h3>
                   <span className="text-xs font-extrabold text-[#D97706] bg-amber-100 dark:bg-amber-950/60 dark:text-[#FBBF24] px-3 py-0.5 rounded-full border border-amber-300 dark:border-amber-800">
                     {t(lang, "directApplyBadge")}
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  The employer has assigned Azmera Job Connect to directly screen and place qualified candidates immediately. You can contact Azmera directly via Telegram or Phone for fast scheduling!
+                  {t(lang, "directFastTrackDesc")}
                 </p>
               </div>
             </div>
@@ -350,7 +350,7 @@ export default function JobDetailsView() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0088cc] hover:bg-[#0077b5] text-white font-bold text-xs shadow-md shadow-[#0088cc]/20 transition-all hover:scale-[1.02]"
               >
                 <Send className="w-4 h-4" />
-                <span>Apply via Azmera Telegram ({resolveAzmeraTelegramHandle(selectedJob.directTelegramHandle)})</span>
+                <span>{t(lang, "applyViaTelegramLabel")} ({resolveAzmeraTelegramHandle(selectedJob.directTelegramHandle)})</span>
               </a>
 
               <a
@@ -358,7 +358,7 @@ export default function JobDetailsView() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A2540] dark:bg-[#1E293B] hover:bg-[#071A2E] text-white font-bold text-xs border border-slate-300 dark:border-slate-700 shadow-xs transition-all hover:scale-[1.02]"
               >
                 <Phone className="w-4 h-4 text-[#F59E0B]" />
-                <span>Call Directly: {selectedJob.directContactPhone || "+251 91 100 0000"}</span>
+                <span>{t(lang, "callDirectlyLabel")} {selectedJob.directContactPhone || "+251 91 100 0000"}</span>
               </a>
             </div>
           </div>
@@ -408,7 +408,7 @@ export default function JobDetailsView() {
             {/* Qualifications */}
             <div className="pt-4 border-t border-[#E2E8F0] dark:border-slate-800 space-y-3">
               <h3 className="text-sm font-bold text-[#0A1C2E] dark:text-white">
-                Required Qualifications & Experience
+                {t(lang, "qualifications")}
               </h3>
               <ul className="space-y-2.5">
                 {selectedJob.qualifications.map((qual, i) => (
@@ -425,7 +425,7 @@ export default function JobDetailsView() {
 
             {/* Skills */}
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Required Skills</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t(lang, "skills")}</h3>
               <div className="flex flex-wrap gap-2">
                 {selectedJob.skills.map((skill) => (
                   <span
@@ -531,7 +531,7 @@ export default function JobDetailsView() {
                 onClick={handleOpenApplyModal}
                 className="px-5 py-2.5 bg-[#F59E0B] hover:bg-[#D97706] text-[#0A2540] font-black text-xs rounded-xl shadow-md transition-all cursor-pointer"
               >
-                Apply Now
+                {t(lang, "applyNow")}
               </button>
             )}
           </div>
@@ -552,7 +552,7 @@ export default function JobDetailsView() {
                   {selectedJob.companyName}
                 </h3>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {selectedJob.category}
+                  {tCategory(lang, selectedJob.category)}
                 </span>
               </div>
             </div>
@@ -564,17 +564,17 @@ export default function JobDetailsView() {
 
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs text-slate-700 dark:text-slate-300">
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Headquarters:</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{selectedJob.location}</span>
+                <span className="text-slate-500">{t(lang, "experienceLevel")}:</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{tExperienceLevel(lang, selectedJob.experienceLevel)}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Work Model:</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{selectedJob.workplaceType}</span>
+                <span className="text-slate-500">{t(lang, "employmentType")}:</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{tWorkplaceType(lang, selectedJob.workplaceType)}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Verification:</span>
+                <span className="text-slate-500">{t(lang, "verificationStandards")}:</span>
                 <span className="text-[#0A2540] dark:text-[#38BDF8] font-bold flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5" /> Verified
+                  <ShieldCheck className="w-3.5 h-3.5" /> {t(lang, "verifiedBadgeText")}
                 </span>
               </div>
             </div>
@@ -584,7 +584,7 @@ export default function JobDetailsView() {
           {similarJobs.length > 0 && (
             <div className="bg-white dark:bg-[#101E33] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-3">
               <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
-                Similar Opportunities
+                {t(lang, "similarJobs")}
               </h3>
               <div className="space-y-3">
                 {similarJobs.map((sim) => (

@@ -341,7 +341,7 @@ export default function Navbar() {
                         <User className="w-4 h-4 text-[#F59E0B] shrink-0" />
                         <div>
                           <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{t(lang, "myProfile")}</p>
-                          <p className="text-[10px] text-slate-400">CV, Skills &amp; Privacy</p>
+                          <p className="text-[10px] text-slate-400">{t(lang, "cvSkillsPrivacy")}</p>
                         </div>
                       </button>
                     </div>
@@ -659,7 +659,7 @@ export default function Navbar() {
                 {langOpen && (
                   <div className="absolute right-0 mt-2 w-44 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-1.5 z-50 overflow-hidden">
                     <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 text-slate-400">
-                      Language
+                      {t(lang, "languageLabel")}
                     </div>
                     {languages.map((item) => (
                       <button
@@ -842,7 +842,7 @@ export default function Navbar() {
                     <div className="absolute right-0 top-12 w-72 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] shadow-2xl py-3 z-50 animate-in fade-in zoom-in-95 duration-150">
                       <div className="px-4 pb-3 border-b border-slate-100 dark:border-slate-800">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Active Authenticated Session
+                          {t(lang, "activeAuthSession")}
                         </span>
                         <p className="font-extrabold text-sm text-slate-900 dark:text-white mt-0.5">
                           {currentUser?.name || (role === "admin" ? "Azmera Operations Admin" : role === "employer" ? "Skylight Hotel Recruiter" : "Dawit Bekele")}
@@ -862,7 +862,7 @@ export default function Navbar() {
                           className="w-full flex items-center gap-2 p-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
                         >
                           <LogOut className="w-4 h-4" />
-                          <span>Sign Out (Session Exit)</span>
+                          <span>{t(lang, "signOutExit")}</span>
                         </button>
                       </div>
                     </div>
@@ -1046,10 +1046,10 @@ export default function Navbar() {
                 </div>
                 <div>
                   <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">
-                    How Azmera Jobs Operates
+                    {t(lang, "howAzmeraOperates")}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Connecting Talent With Opportunity across Ethiopia
+                    {t(lang, "howAzmeraSub")}
                   </p>
                 </div>
               </div>
@@ -1071,7 +1071,7 @@ export default function Navbar() {
                     : "text-slate-600 dark:text-slate-400"
                 }`}
               >
-                For Job Seekers
+                {t(lang, "forSeekersTab")}
               </button>
               <button
                 onClick={() => setHowItWorksTab("employer")}
@@ -1081,7 +1081,7 @@ export default function Navbar() {
                     : "text-slate-600 dark:text-slate-400"
                 }`}
               >
-                For Employers &amp; Recruiters
+                {t(lang, "forEmployersTab")}
               </button>
             </div>
 
@@ -1090,18 +1090,18 @@ export default function Navbar() {
                 {[
                   {
                     num: "1",
-                    title: "Create Digital Profile & Verified CV",
-                    desc: "Build your candidate resume with education, work history, and skills in under 2 minutes.",
+                    title: t(lang, "seekerStep1Title"),
+                    desc: t(lang, "seekerStep1Desc"),
                   },
                   {
                     num: "2",
-                    title: "Apply Online or Fast-Track via Telegram",
-                    desc: `Browse verified vacancies with transparent ETB compensation. For priority roles, connect directly with Azmera on Telegram (${AZMERA_TELEGRAM_HANDLE}).`,
+                    title: t(lang, "seekerStep2Title"),
+                    desc: t(lang, "seekerStep2Desc"),
                   },
                   {
                     num: "3",
-                    title: "Interview & Immediate Placement",
-                    desc: "Track application progress in real time (Submitted, Review, Shortlisted, Interview, Accepted) and join top teams.",
+                    title: t(lang, "seekerStep3Title"),
+                    desc: t(lang, "seekerStep3Desc"),
                   },
                 ].map((s) => (
                   <div
@@ -1134,7 +1134,7 @@ export default function Navbar() {
                     }}
                     className="px-4 py-2 text-xs font-bold text-[#0A2540] dark:text-[#F59E0B] hover:underline cursor-pointer"
                   >
-                    View on page ↓
+                    {t(lang, "viewOnPageLink")}
                   </button>
                   <button
                     onClick={() => {
@@ -1143,7 +1143,7 @@ export default function Navbar() {
                     }}
                     className="px-5 py-2.5 rounded-xl bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] text-xs font-extrabold shadow-xs cursor-pointer hover:bg-[#07192C] dark:hover:bg-[#D97706]"
                   >
-                    Explore Open Vacancies →
+                    {t(lang, "exploreOpenVacancies")}
                   </button>
                 </div>
               </div>
@@ -1152,18 +1152,18 @@ export default function Navbar() {
                 {[
                   {
                     num: "1",
-                    title: "Post Clear, Structured Vacancies",
-                    desc: "Format complete job specifications with headings, tables, flyer banners, and downloadable official PDF circulars.",
+                    title: t(lang, "empStep1Title"),
+                    desc: t(lang, "empStep1Desc"),
                   },
                   {
                     num: "2",
-                    title: "Azmera Candidate Pre-Screening",
-                    desc: "Our recruitment agency pre-screens and shortlists candidates through direct phone interviews and online CV evaluation.",
+                    title: t(lang, "empStep2Title"),
+                    desc: t(lang, "empStep2Desc"),
                   },
                   {
                     num: "3",
-                    title: "Manage Pipeline & Extend Offers",
-                    desc: "Review candidate profiles, schedule interviews into your calendar, and hire top qualified Ethiopian talent.",
+                    title: t(lang, "empStep3Title"),
+                    desc: t(lang, "empStep3Desc"),
                   },
                 ].map((s) => (
                   <div
@@ -1193,7 +1193,7 @@ export default function Navbar() {
                     }}
                     className="px-5 py-2.5 rounded-xl bg-[#F59E0B] text-[#0A2540] text-xs font-black shadow-xs hover:bg-[#D97706] cursor-pointer"
                   >
-                    Post a Vacancy Now →
+                    {t(lang, "postVacancyNow")}
                   </button>
                 </div>
               </div>

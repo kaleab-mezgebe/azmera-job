@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { useApp } from "@/context/AppContext";
+import { t } from "@/lib/i18n";
 import { Interview } from "@/types";
 import {
   X,
@@ -28,6 +30,7 @@ export default function InterviewRoomModal({
   fallbackSubtitle,
   onClose,
 }: InterviewRoomModalProps) {
+  const { lang } = useApp();
   const [copied, setCopied] = useState(false);
   const [showEmbeddedCall, setShowEmbeddedCall] = useState(false);
 
@@ -88,7 +91,7 @@ export default function InterviewRoomModal({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
-                    <span>Schedule:</span>
+                    <span>{t(lang, "scheduleLabel")}</span>
                   </span>
                   <strong className="text-slate-900 dark:text-white">
                     {interview.date} • {interview.time}
@@ -98,7 +101,7 @@ export default function InterviewRoomModal({
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-700">
                   <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
-                    <span>Interviewer:</span>
+                    <span>{t(lang, "interviewerLabel")}</span>
                   </span>
                   <strong className="text-slate-900 dark:text-white">
                     {interview.interviewerName}
@@ -107,7 +110,7 @@ export default function InterviewRoomModal({
 
                 {interview.notes && (
                   <div className="pt-2 border-t border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 leading-relaxed">
-                    <strong className="text-slate-900 dark:text-white">Notes:</strong> {interview.notes}
+                    <strong className="text-slate-900 dark:text-white">{t(lang, "notesLabel")}</strong> {interview.notes}
                   </div>
                 )}
               </div>
@@ -116,7 +119,7 @@ export default function InterviewRoomModal({
                 <div className="space-y-4">
                   <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 space-y-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                      Meeting Room Link
+                      {t(lang, "meetingRoomLink")}
                     </span>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                       <a
@@ -135,12 +138,12 @@ export default function InterviewRoomModal({
                         {copied ? (
                           <>
                             <Check className="w-3.5 h-3.5 text-emerald-500" />
-                            <span>Copied</span>
+                            <span>{t(lang, "copiedLabel")}</span>
                           </>
                         ) : (
                           <>
                             <Copy className="w-3.5 h-3.5" />
-                            <span>Copy Link</span>
+                            <span>{t(lang, "copyLinkLabel")}</span>
                           </>
                         )}
                       </button>
@@ -169,7 +172,7 @@ export default function InterviewRoomModal({
                       >
                         <Video className="w-4 h-4" />
                         <span>
-                          {showEmbeddedCall ? "Hide In-App Video" : "Join Video Call Here"}
+                          {showEmbeddedCall ? t(lang, "hideInAppVideo") : t(lang, "joinVideoCallHere")}
                         </span>
                       </button>
                     )}
@@ -185,7 +188,7 @@ export default function InterviewRoomModal({
                       }`}
                     >
                       <ExternalLink className="w-4 h-4" />
-                      <span>Open Meeting in New Tab</span>
+                      <span>{t(lang, "openMeetingNewTab")}</span>
                     </a>
                   </div>
                 </div>
@@ -197,10 +200,10 @@ export default function InterviewRoomModal({
                     ) : (
                       <MapPin className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B]" />
                     )}
-                    <span>{interview.type === "Phone" ? "Phone Number" : "Interview Venue"}</span>
+                    <span>{interview.type === "Phone" ? t(lang, "phoneNumberLabel") : t(lang, "interviewVenueLabel")}</span>
                   </div>
                   <p className="text-xs font-bold text-slate-800 dark:text-slate-200 break-words">
-                    {link || "Details will be shared by the hiring team."}
+                    {link}
                   </p>
                   {link && (
                     <button
@@ -209,7 +212,7 @@ export default function InterviewRoomModal({
                       className="px-3 py-1.5 rounded-xl bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copied ? "Copied" : "Copy Details"}</span>
+                      <span>{copied ? t(lang, "copiedLabel") : t(lang, "copyDetailsLabel")}</span>
                     </button>
                   )}
                 </div>
@@ -219,10 +222,10 @@ export default function InterviewRoomModal({
             <div className="p-6 text-center space-y-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
               <CalendarCheck className="w-8 h-8 text-[#F59E0B] mx-auto" />
               <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                Interview Link Pending HR Schedule
+                {t(lang, "interviewPendingTitle")}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-                Your application is in the Interview stage. As soon as the hiring manager finalizes the time slot and room URL, it will appear right here.
+                {t(lang, "interviewPendingDesc")}
               </p>
             </div>
           )}

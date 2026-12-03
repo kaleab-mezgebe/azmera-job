@@ -181,6 +181,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const setLang = useCallback((newLang: LangCode) => {
     setLangState(newLang);
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = newLang;
+    }
     try {
       localStorage.setItem("azm_lang", newLang);
     } catch {
@@ -409,6 +412,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const savedLang = localStorage.getItem("azm_lang") as LangCode | null;
       if (savedLang && ["en", "am", "om", "ti"].includes(savedLang)) {
         setLangState(savedLang);
+        document.documentElement.lang = savedLang;
       }
 
       try {

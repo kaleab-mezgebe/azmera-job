@@ -189,7 +189,7 @@ export default function TalentSourcingView() {
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-              Verified Talent Pool
+              {t(lang, "preScreenedPool")}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
@@ -207,7 +207,7 @@ export default function TalentSourcingView() {
             className="px-4 py-2.5 rounded-2xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold shadow-md flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap"
           >
             <FolderPlus className="w-4 h-4" />
-            <span>+ Create Talent Pool</span>
+            <span>+ {t(lang, "createTalentPoolBtn")}</span>
           </button>
         </div>
       </div>
@@ -250,7 +250,7 @@ export default function TalentSourcingView() {
           <Search className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B]" />
           <input
             type="text"
-            placeholder="Search by role, skills (e.g. React, Hospitality, Amharic)..."
+            placeholder={t(lang, "searchCandidatesPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full text-xs text-slate-900 dark:text-white bg-transparent outline-none placeholder:text-slate-400"
@@ -264,7 +264,7 @@ export default function TalentSourcingView() {
             onChange={(e) => setSelectedLocation(e.target.value)}
             className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer"
           >
-            <option value="All">All Locations (Ethiopia)</option>
+            <option value="All">{t(lang, "allLocations")}</option>
             <option value="Addis Ababa">Addis Ababa</option>
             <option value="Mekelle">Mekelle</option>
             <option value="Hawassa">Hawassa</option>
@@ -277,10 +277,10 @@ export default function TalentSourcingView() {
             onChange={(e) => setSelectedExp(e.target.value)}
             className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer"
           >
-            <option value="All">All Experience</option>
-            <option value="Junior">Junior (0-2 yrs)</option>
-            <option value="Mid">Mid-Level (3-5 yrs)</option>
-            <option value="Senior">Senior (5+ yrs)</option>
+            <option value="All">{t(lang, "allExperienceFilter")}</option>
+            <option value="Junior">{t(lang, "juniorExpFilter")}</option>
+            <option value="Mid">{t(lang, "midExpFilter")}</option>
+            <option value="Senior">{t(lang, "seniorExpFilter")}</option>
           </select>
         </div>
       </div>

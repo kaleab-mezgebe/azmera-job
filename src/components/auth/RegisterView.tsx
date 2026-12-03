@@ -144,7 +144,7 @@ export default function RegisterView() {
         {/* Role Toggle */}
         <div className="mb-6">
           <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
-            I want to join as:
+            {t(lang, "iWantToJoinAs")}
           </label>
           <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700">
             <button
@@ -157,7 +157,7 @@ export default function RegisterView() {
               }`}
             >
               <User className="w-4 h-4" />
-              <span>Job Seeker</span>
+              <span>{t(lang, "jobSeeker")}</span>
             </button>
             <button
               type="button"
@@ -169,7 +169,7 @@ export default function RegisterView() {
               }`}
             >
               <Building2 className="w-4 h-4" />
-              <span>Employer / Recruiter</span>
+              <span>{t(lang, "employerRecruiter")}</span>
             </button>
           </div>
         </div>
@@ -178,7 +178,7 @@ export default function RegisterView() {
           {roleType === "seeker" ? (
             <div>
               <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
-                Full Name (in English or Amharic)
+                {t(lang, "fullNameLabel")}
               </label>
               <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
                 <User className="w-4 h-4 text-slate-400 shrink-0" />
@@ -195,7 +195,7 @@ export default function RegisterView() {
           ) : (
             <div>
               <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
-                Company / Organization Name
+                {t(lang, "companyNameLabel")}
               </label>
               <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
                 <Building2 className="w-4 h-4 text-slate-400 shrink-0" />
@@ -214,7 +214,7 @@ export default function RegisterView() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
-                Email Address
+                {t(lang, "emailAddressLabel")}
               </label>
               <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
                 <Mail className="w-4 h-4 text-slate-400 shrink-0" />
@@ -231,7 +231,7 @@ export default function RegisterView() {
 
             <div>
               <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
-                Ethiopian Phone
+                {t(lang, "ethiopianPhoneLabel")}
               </label>
               <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
                 <Phone className="w-4 h-4 text-slate-400 shrink-0" />
@@ -249,7 +249,7 @@ export default function RegisterView() {
 
           <div>
             <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
-              Primary City / Sub-City
+              {t(lang, "primaryCityLabel")}
             </label>
             <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
               <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
@@ -271,14 +271,14 @@ export default function RegisterView() {
 
           <div>
             <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
-              Password (min. 8 characters)
+              {t(lang, "passwordMin8Label")}
             </label>
             <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
               <Lock className="w-4 h-4 text-slate-400 shrink-0" />
               <input
                 type="password"
                 required
-                placeholder="Create strong password"
+                placeholder={t(lang, "createStrongPassword")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full text-xs text-slate-900 dark:text-white bg-transparent outline-none border-none ring-0 focus:outline-none focus:ring-0 focus:border-none shadow-none focus:shadow-none placeholder:text-slate-400"
@@ -295,9 +295,9 @@ export default function RegisterView() {
                 className="mt-0.5 rounded border-slate-300 dark:border-slate-700 text-[#0A2540] dark:text-[#F59E0B] focus:ring-[#F59E0B]"
               />
               <span>
-                I agree to the Azmera Job{" "}
-                <span className="text-[#0A2540] dark:text-[#F59E0B] underline font-bold">Terms of Service</span> and{" "}
-                <span className="text-[#0A2540] dark:text-[#F59E0B] underline font-bold">Privacy Policy</span>.
+                {t(lang, "agreeTermsPrefix")}{" "}
+                <span className="text-[#0A2540] dark:text-[#F59E0B] underline font-bold">{t(lang, "termsOfService")}</span> {t(lang, "andWord")}{" "}
+                <span className="text-[#0A2540] dark:text-[#F59E0B] underline font-bold">{t(lang, "privacyPolicy")}</span>.
               </span>
             </label>
           </div>
@@ -316,8 +316,8 @@ export default function RegisterView() {
               />
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 {devOtpHint
-                  ? `Dev verification code pre-filled (${devOtpHint}). Click below to verify and create your workspace.`
-                  : "Enter the 6-digit verification code sent to your email or phone."}
+                  ? `OTP (${devOtpHint}) — ${t(lang, "enter6DigitOtp")}`
+                  : t(lang, "enter6DigitOtp")}
               </p>
             </div>
           )}
@@ -327,7 +327,7 @@ export default function RegisterView() {
             disabled={submitting}
             className="w-full py-3.5 px-4 rounded-xl font-extrabold text-sm text-white bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] dark:text-[#0A2540] shadow-md shadow-[#0A2540]/20 dark:shadow-[#F59E0B]/20 flex items-center justify-center gap-2 transition-all cursor-pointer mt-4 disabled:opacity-60"
           >
-            <span>{submitting ? "Creating account..." : otpStep ? t(lang, "verifyOtp") : t(lang, "registerNow")}</span>
+            <span>{submitting ? t(lang, "creatingAccount") : otpStep ? t(lang, "verifyOtp") : t(lang, "registerNow")}</span>
             <ArrowRight className="w-4 h-4 text-[#F59E0B] dark:text-[#0A2540]" />
           </button>
         </form>
@@ -340,12 +340,12 @@ export default function RegisterView() {
         />
 
         <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 text-center">
-          <span className="text-xs text-slate-500 dark:text-slate-400">Already have an account? </span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">{t(lang, "alreadyHaveAccount")} </span>
           <button
             onClick={() => setTab("signin")}
             className="text-xs font-bold text-[#F59E0B] hover:underline cursor-pointer"
           >
-            Sign In
+            {t(lang, "signIn")}
           </button>
         </div>
       </div>

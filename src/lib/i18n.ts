@@ -1622,6 +1622,211 @@ export const translations: Translations = {
   },
 };
 
+type BaseTranslationKey = TranslationKey;
+
+export const EXTRA_TRANSLATIONS = {
+  // Global & Navigation
+  languageLabel: { en: "Language", am: "ቋንቋ", om: "Afaan", ti: "ቋንቋ" },
+  activeAuthSession: { en: "Active Authenticated Session", am: "ንቁ የገቡበት ክፍለ ጊዜ", om: "Turtii Eeyyamame", ti: "ንጡፍ ዝተረጋገጸ ክፍለ ግዜ" },
+  signOutExit: { en: "Sign Out (Session Exit)", am: "ውጣ (ከክፍለ ጊዜ ውጣ)", om: "Ba'i (Turtii Cufi)", ti: "ውጻእ (ካብ ክፍለ ግዜ ውጻእ)" },
+  cvSkillsPrivacy: { en: "CV, Skills & Privacy", am: "ሲቪ፣ ክህሎቶች እና ግላዊነት", om: "CV, Ogummaa fi Iccitii", ti: "ሲቪ፣ ክእለትን ግላዊነትን" },
+  governanceRoot: { en: "Governance Root", am: "ዋና አስተዳደር", om: "Bulchiinsa Olaanaa", ti: "ዋና ምምሕዳር" },
+  azmeraGovConsole: { en: "Azmera Governance Console", am: "የአዝመራ አስተዳደር መቆጣጠሪያ", om: "Koonsoolii Bulchiinsaa Azmera", ti: "መቆጻጸሪ ምምሕዳር ኣዝመራ" },
+  seekerWorkspace: { en: "Job Seeker Workspace", am: "የሥራ ፈላጊ መስሪያ ቦታ", om: "Iddoo Hojii Barbaadaa", ti: "መስርሒ ቦታ ደላይ ስራሕ" },
+  recruitmentConsole: { en: "Recruitment Console", am: "የቅጥር መቆጣጠሪያ", om: "Koonsoolii Qacarii", ti: "መቆጻጸሪ ቅጥሪ" },
+  verifiedRecruiter: { en: "Verified Recruiter", am: "የተረጋገጠ ቀጣሪ", om: "Qacaraa Mirkaneeffame", ti: "ዝተረጋገጸ ቀጣሪ" },
+  liveBadge: { en: "Live", am: "ቀጥታ", om: "Kallattii", ti: "ቀጥታ" },
+  verifiedBadgeText: { en: "Verified", am: "የተረጋገጠ", om: "Mirkaneeffame", ti: "ዝተረጋገጸ" },
+  profilesSuffix: { en: "Profiles", am: "መገለጫዎች", om: "Profaayiloota", ti: "ፕሮፋይላት" },
+  etbPayBadge: { en: "ETB Pay", am: "በብር ክፍያ", om: "Kaffaltii ETB", ti: "ክፍሊት ETB" },
+  viewBtnLabel: { en: "View", am: "ይመልከቱ", om: "Ilaali", ti: "ርኣይ" },
+  // How It Works Modal
+  howAzmeraOperates: { en: "How Azmera Jobs Operates", am: "አዝመራ ጆብስ እንዴት እንደሚሰራ", om: "Azmera Jobs Akkamitti Akka Hojjetu", ti: "ኣዝመራ ጆብስ ከመይ ይሰርሕ" },
+  howAzmeraSub: { en: "Connecting Talent With Opportunity across Ethiopia", am: "በመላው ኢትዮጵያ ባለሙያዎችን ከሥራ ዕድሎች ጋር ማገናኘት", om: "Itoophiyaa guutuutti ogeessota carraa hojii waliin wal qunnamsiisuu", ti: "ኣብ መላእ ኢትዮጵያ ሰብ ሞያ ምስ ዕድላት ስራሕ ምርኻብ" },
+  forSeekersTab: { en: "For Job Seekers", am: "ለሥራ ፈላጊዎች", om: "Barbaaddota Hojiif", ti: "ንደለይቲ ስራሕ" },
+  forEmployersTab: { en: "For Employers & Recruiters", am: "ለቀጣሪዎች እና ለHR ባለሙያዎች", om: "Qacartootaa fi HRf", ti: "ንቀጠርትን HRን" },
+  seekerStep1Title: { en: "Create Digital Profile & Verified CV", am: "ዲጂታል ፕሮፋይል እና የተረጋገጠ ሲቪ ይፍጠሩ", om: "Profaayila Dijitaalaa fi CV Mirkaneeffame Uumaa", ti: "ዲጂታል ፕሮፋይልን ዝተረጋገጸ ሲቪን ፍጠሩ" },
+  seekerStep1Desc: { en: "Build your candidate resume with education, work history, and skills in under 2 minutes.", am: "የትምህርት፣ የሥራ ልምድ እና ክህሎት መረጃዎን ከ2 ደቂቃ በታች ይገንቡ።", om: "Seenaa barnootaa, muuxannoo fi ogummaa keessan daqiiqaa 2 gaditti ijaaraa.", ti: "ትምህርቲ፣ ተመኩሮ ስራሕን ክእለትን ኣብ ትሕቲ 2 ደቒቕ ኣዳልዉ።" },
+  seekerStep2Title: { en: "Apply Online or Fast-Track via Telegram", am: "በመስመር ላይ ወይም በቴሌግራም በፍጥነት ያመልክቱ", om: "Tooyannoo ykn Telegiraamiin Saffisaan Iyyadhaa", ti: "ብኢንተርኔት ወይ ብቴሌግራም ብቕልጡፍ ኣመልክቱ" },
+  seekerStep2Desc: { en: `Browse verified vacancies with transparent ETB compensation. For priority roles, connect directly with Azmera on Telegram (${AZMERA_TELEGRAM_HANDLE}).`, am: `ግልጽ የብር ደሞዝ ያላቸውን ሥራዎች ያስሱ፤ ለቅድሚያ ሥራዎች በቴሌግራም (${AZMERA_TELEGRAM_HANDLE}) በቀጥታ ይገናኙ።`, om: `Hojii mindaa ETB ifa qabu sakatta'aa; hojii ariifachiisaaf Telegiraamii (${AZMERA_TELEGRAM_HANDLE}) irratti wal qunnamaa.`, ti: `ግሉጽ ደሞዝ ETB ዘለዎም ስራሓት ድለዩ፤ ንህጹጽ ስራሕ ብቴሌግራም (${AZMERA_TELEGRAM_HANDLE}) ተራኸቡ።` },
+  seekerStep3Title: { en: "Interview & Immediate Placement", am: "ቃለ መጠይቅ እና ፈጣን ምደባ", om: "Gaaffii fi Deebii fi Qacarii Saffisaa", ti: "ቃለ-መሕትቶን ቅልጡፍ ምደባን" },
+  seekerStep3Desc: { en: "Track application progress in real time (Submitted, Review, Shortlisted, Interview, Accepted) and join top teams.", am: "የማመልከቻዎን ሂደት በቀጥታ ይከታተሉ እና ከምርጥ ድርጅቶች ጋር ይቀላቀሉ።", om: "Adeemsa iyyannoo keessanii yeroo dhugaatti hordofaati dhaabbilee ciccimootti makamaa.", ti: "ከይዲ ማመልከቻኹም ብቐጥታ ተኸታተሉ እሞ ምስ ብሉጻት ትካላት ተጸንበሩ።" },
+  empStep1Title: { en: "Post Clear, Structured Vacancies", am: "ግልጽ እና የተደራጀ የሥራ ማስታወቂያ ይለጥፉ", om: "Beeksisa Hojii Qulqulluu fi Qindaa'e Maxxansaa", ti: "ንጹርን ዝተወደበን ምልክታ ስራሕ ኣውጽኡ" },
+  empStep1Desc: { en: "Format complete job specifications with headings, tables, flyer banners, and downloadable official PDF circulars.", am: "ዝርዝር የሥራ መስፈርቶችን፣ ሠንጠረዦችን እና የፒዲኤፍ ማስታወቂያዎችን በቀላሉ ያዘጋጁ።", om: "Ibsa hojii guutuu mata duree, gabatee, suuraa fi PDF wajjin qopheessaa.", ti: "ምሉእ ዝርዝር ስራሕ ምስ ሰሌዳታት፣ ስእልን PDF ምልክታን ኣዳልዉ።" },
+  empStep2Title: { en: "Azmera Candidate Pre-Screening", am: "በአዝመራ ቅድመ እጩ ማጣሪያ", om: "Calallii Duraa Kaadhimamtootaa Azmeraa", ti: "ቅድመ-ምጽራይ ሕጹያት ብኣዝመራ" },
+  empStep2Desc: { en: "Our recruitment agency pre-screens and shortlists qualified candidates through direct phone interviews and online CV evaluation.", am: "ቡድናችን ብቁ እጩዎችን በስልክ እና በሲቪ ግምገማ በፍጥነት ያጣራል።", om: "Gareen keenya kaadhimamtoota gahumsa qaban bilbilaa fi CVn dursa ni calala.", ti: "ጉጅለና ብቑዓት ሕጹያት ብስልክን ብምዘና ሲቪን ኣቐዲሙ የጻሪ።" },
+  empStep3Title: { en: "Manage Pipeline & Extend Offers", am: "የቅጥር ሂደትን ያስተዳድሩ እና የሥራ ግብዣ ይላኩ", om: "Adeemsa Qacarii Hogganaa fi Carraa Dhiyeessaa", ti: "መስርሕ ቅጥሪ ኣመሓድሩን ዕድል ቅጥሪ ስደዱን" },
+  empStep3Desc: { en: "Review candidate profiles, schedule interviews into your calendar, and hire top qualified Ethiopian talent.", am: "የእጩዎችን መገለጫ ይመልከቱ፣ ቃለ መጠይቅ ያስይዙ እና ብቁ ባለሙያዎችን ይቅጠሩ።", om: "Profaayila kaadhimamtootaa ilaalaa, gaaffii fi deebii qopheessaa, ogeessota ciccimoo qacaraa.", ti: "ፕሮፋይል ሕጹያት ርኣዩ፣ ቃለ-መሕትቶ ኣትሕዙ፣ ብቑዓት ሰብ ሞያ ቅጸሩ።" },
+  viewOnPageLink: { en: "View on page ↓", am: "በገጹ ላይ ይመልከቱ ↓", om: "Fuula irratti ilaali ↓", ti: "ኣብ ገጽ ርኣይ ↓" },
+  exploreOpenVacancies: { en: "Explore Open Vacancies →", am: "ክፍት ቦታዎችን ይመልከቱ →", om: "Hojiiwwan Banaa Sakatta'i →", ti: "ክፉታት ስራሓት ድለይ →" },
+  postVacancyNow: { en: "Post a Vacancy Now →", am: "ክፍት ሥራ አሁን ያስታውቁ →", om: "Amma Hojii Maxxansi →", ti: "ሕጂ ክፉት ስራሕ ኣውጽእ →" },
+  // Auth & Demo Persona in SignInView
+  accountIdentity: { en: "Account Identity", am: "የመለያ ዓይነት", om: "Eenyummaa Akkaawuntii", ti: "መንነት ኣካውንት" },
+  adminRoleLabel: { en: "Admin", am: "አስተዳዳሪ", om: "Bulchaa", ti: "ኣመሓዳሪ" },
+  emailOrPhoneLabel: { en: "Email or Ethiopian Phone (+251)", am: "ኢሜይል ወይም የኢትዮጵያ ስልክ (+251)", om: "Imeelii ykn Bilbila Itoophiyaa (+251)", ti: "ኢመይል ወይ ስልኪ ኢትዮጵያ (+251)" },
+  emailOrPhonePlaceholder: { en: "you@domain.com or 0911...", am: "you@domain.com ወይም 0911...", om: "you@domain.com ykn 0911...", ti: "you@domain.com ወይ 0911..." },
+  passwordLabel: { en: "Password", am: "የይለፍ ቃል", om: "Jecha Darbii", ti: "መሕለፊ ቃል" },
+  enterPasswordPlaceholder: { en: "Enter your password", am: "የይለፍ ቃልዎን ያስገቡ", om: "Jecha darbii keessan galchaa", ti: "መሕለፊ ቃልኩም የእትዉ" },
+  rememberMe: { en: "Remember me", am: "አስታውሰኝ", om: "Na yaadadhu", ti: "ዘክረኒ" },
+  signingIn: { en: "Signing in...", am: "በመግባት ላይ...", om: "Seenaa jira...", ti: "ኣብ ምእታው..." },
+  demoPersonaTitle: { en: "Demo Persona Quick Access", am: "የሙከራ መለያ ፈጣን መግቢያ", om: "Seensa Ariifachiisaa Yaalii", ti: "ቅልጡፍ መእተዊ ፈተነ" },
+  demoPersonaSubtitle: { en: "Explore a role workspace in one click or browse as a visitor", am: "በአንድ ጠቅታ የሥራ ፈላጊ፣ የቀጣሪ ወይም የጎብኚ እይታን ይሞክሩ", om: "Cuqaasaa tokkoon bakka hojii ilaalaa ykn akka daawwataatti itti fufaa", ti: "ብሓደ ጠውቂ ናይ ደላይ ስራሕ፣ ቀጣሪ ወይ በጻሒ ገጽ ፈትኑ" },
+  visitorRole: { en: "Visitor", am: "ጎብኚ", om: "Daawwataa", ti: "በጻሒ" },
+  orDivider: { en: "or", am: "ወይም", om: "ykn", ti: "ወይ" },
+  connectingGoogle: { en: "Connecting Google...", am: "ከGoogle ጋር በመገናኘት ላይ...", om: "Google waliin wal qabsiisaa jira...", ti: "ምስ Google ኣብ ምርኻብ..." },
+  iWantToJoinAs: { en: "I want to join as:", am: "መቀላቀል የምፈልገው እንደ፦", om: "Akka armaan gadiitti makamuu barbaada:", ti: "ክጽንበር ዝደሊ ከም፡" },
+  employerRecruiter: { en: "Employer / Recruiter", am: "ቀጣሪ / ድርጅት", om: "Qacaraa / Dhaabbata", ti: "ቀጣሪ / ትካል" },
+  fullNameLabel: { en: "Full Name (in English or Amharic)", am: "ሙሉ ስም", om: "Maqaa Guutuu", ti: "ምሉእ ሽም" },
+  companyNameLabel: { en: "Company / Organization Name", am: "የድርጅት / የኩባንያ ስም", om: "Maqaa Dhaabbataa", ti: "ሽም ትካል / ኩባንያ" },
+  emailAddressLabel: { en: "Email Address", am: "ኢሜይል አድራሻ", om: "Teessoo Imeelii", ti: "ኣድራሻ ኢመይል" },
+  ethiopianPhoneLabel: { en: "Ethiopian Phone", am: "የኢትዮጵያ ስልክ ቁጥር", om: "Bilbila Itoophiyaa", ti: "ስልኪ ኢትዮጵያ" },
+  primaryCityLabel: { en: "Primary City / Sub-City", am: "ዋና ከተማ / ክፍለ ከተማ", om: "Magaalaa / Kutaa Magaalaa", ti: "ቀንዲ ከተማ / ክፍለ ከተማ" },
+  passwordMin8Label: { en: "Password (min. 8 characters)", am: "የይለፍ ቃል (ቢያንስ 8 ቁምፊዎች)", om: "Jecha Darbii (xiqqaatu qubee 8)", ti: "መሕለፊ ቃል (ብውሑዱ 8 ፊደላት)" },
+  createStrongPassword: { en: "Create strong password", am: "ጠንካራ የይለፍ ቃል ይፍጠሩ", om: "Jecha darbii cimaa uumaa", ti: "ብርቱዕ መሕለፊ ቃል ፍጠሩ" },
+  agreeTermsPrefix: { en: "I agree to the Azmera Job", am: "የአዝመራ ጆብስ", om: "Waliigaltee tajaajilaa fi iccitii Azmera Job", ti: "ናይ ኣዝመራ ጆብስ" },
+  andWord: { en: "and", am: "እና", om: "fi", ti: "ን" },
+  agreeTermsSuffix: { en: "accepted.", am: "እስማማለሁ።", om: "nan fudhaddha.", ti: "ይሰማማዕ።" },
+  creatingAccount: { en: "Creating account...", am: "መለያ በመፍጠር ላይ...", om: "Akkaawuntii uumaa jira...", ti: "ኣካውንት ኣብ ምፍጣር..." },
+  enter6DigitOtp: { en: "Enter the 6-digit verification code sent to your email or phone.", am: "ወደ ኢሜይልዎ ወይም ስልክዎ የተላከውን ባለ 6 አሃዝ ኮድ ያስገቡ።", om: "Koodii mirkaneessaa lakkoofsa 6 imeelii ykn bilbila keessanitti ergame galchaa.", ti: "ናብ ኢመይልኩም ወይ ስልክኹም ዝተላእከ 6 ኣሃዝ ኮድ የእትዉ።" },
+  selectAccountSub: { en: "Select your account type to personalize your experience.", am: "አገልግሎቱን ለእርስዎ ለማስተካከል የመለያ ዓይነት ይምረጡ።", om: "Muuxannoo keessan sirreessuuf gosa akkaawuntii filadhaa.", ti: "ተመኩሮኹም ንምትዕርራይ ዓይነት ኣካውንት ምረጹ።" },
+  selectedBadge: { en: "Selected", am: "ተመርጧል", om: "Filatameera", ti: "ተመሪጹ" },
+  seekerCardDesc: { en: "Explore thousands of verified vacancies, build your professional CV, and apply directly to top Ethiopian employers.", am: "የተረጋገጡ ክፍት ቦታዎችን ያስሱ፣ ሲቪዎን ይገንቡ እና በቀጥታ ያመልክቱ።", om: "Carraa hojii mirkaneeffame sakatta'aa, CV keessan ijaaraa fi kallattiin iyyadhaa.", ti: "ዝተረጋገጹ ስራሓት ድለዩ፣ ሲቪኹም ህነጹን ብቐጥታ ኣመልክቱን።" },
+  seekerPerk1: { en: "Free candidate profile", am: "ነጻ የእጩ መገለጫ", om: "Profaayila bilisaa", ti: "ናጻ ፕሮፋይል ሕጹይ" },
+  seekerPerk2: { en: "ETB salary transparency", am: "ግልጽ የብር ደሞዝ", om: "Ifummaa mindaa ETB", ti: "ግሉጽነት ደሞዝ ብር" },
+  seekerPerk3: { en: "Application status tracking", am: "የማመልከቻ ሂደት ክትትል", om: "Hordoffii haala iyyannoo", ti: "ክትትል ኩነታት ማመልከቻ" },
+  employerCardDesc: { en: "Post job openings, screen qualified Ethiopian candidates, review CVs, and schedule interviews with ease.", am: "ክፍት ቦታዎችን ይለጥፉ፣ ብቁ እጩዎችን ያጣሩ፣ ሲቪ ይገምግሙ እና ቃለ መጠይቅ ያስይዙ።", om: "Hojii maxxansaa, kaadhimamtoota calalaa, CV ilaalaa fi gaaffii qopheessaa.", ti: "ክፉታት ስራሓት ኣውጽኡ፣ ሕጹያት ኣጽርዩ፣ ሲቪ ርኣዩ፣ ቃለ-መሕትቶ ኣትሕዙ።" },
+  employerPerk1: { en: "Verified company badge", am: "የተረጋገጠ የድርጅት ባጅ", om: "Mallattoo mirkaneessaa dhaabbataa", ti: "ዝተረጋገጸ ባጅ ትካል" },
+  employerPerk2: { en: "Rich applicant pipeline", am: "የተደራጀ የእጩዎች መከታተያ", om: "Hordoffii iyyattootaa guutuu", ti: "ዝተማልአ መስርሕ ኣመልከትቲ" },
+  employerPerk3: { en: "Built-in interview tool", am: "አብሮገነብ የቃለ መጠይቅ መሣሪያ", om: "Meeshaa gaaffii fi deebii keessoo", ti: "ውሽጣዊ መሳርሒ ቃለ-መሕትቶ" },
+  passwordUpdatedTitle: { en: "Password Updated!", am: "የይለፍ ቃል ተዘምኗል!", om: "Jechi Darbii Haaromfameera!", ti: "መሕለፊ ቃል ተሓዲሱ!" },
+  verifyCodeResetTitle: { en: "Verify Code & Reset", am: "ኮድ ያረጋግጡ እና ይቀይሩ", om: "Koodii Mirkaneessi & Jijjiiri", ti: "ኮድ ኣረጋግጽን ቀይርን" },
+  passwordUpdatedDesc: { en: "Your password has been changed. Sign in with your new credentials.", am: "የይለፍ ቃልዎ ተቀይሯል። በአዲሱ መረጃዎ ይግቡ።", om: "Jechi darbii keessan jijjiirameera. Eenyummaa haaraan seenaa.", ti: "መሕለፊ ቃልኩም ተቐዪሩ ኣሎ። ብሓዲሽ መረዳእታኹም እተዉ።" },
+  enterPhoneOrEmailDesc: { en: "Enter your phone number or email to receive a recovery code", am: "የማረጋገጫ ኮድ ለማግኘት ስልክ ቁጥርዎን ወይም ኢሜይልዎን ያስገቡ", om: "Koodii deebisaa argachuuf bilbila ykn imeelii keessan galchaa", ti: "ኮድ መመለሲ ንምርካብ ስልኪ ወይ ኢመይል የእትዉ" },
+  ethiopianSmsTab: { en: "Ethiopian SMS (+251)", am: "የኢትዮጵያ ኤስኤምኤስ (+251)", om: "SMS Itoophiyaa (+251)", ti: "ናይ ኢትዮጵያ SMS (+251)" },
+  mobilePhoneLabel: { en: "Mobile Phone Number", am: "የሞባይል ስልክ ቁጥር", om: "Lakkoofsa Bilbila Moobaayilii", ti: "ቁጽሪ ሞባይል ስልኪ" },
+  sendVerificationCode: { en: "Send Verification Code", am: "የማረጋገጫ ኮድ ላክ", om: "Koodii Mirkaneessaa Ergi", ti: "ኮድ መረጋገጺ ስደድ" },
+  sendingLabel: { en: "Sending...", am: "በመላክ ላይ...", om: "Ergaa jira...", ti: "ኣብ ምልኣኽ..." },
+  sixDigitCodeLabel: { en: "6-Digit Verification Code", am: "ባለ 6 አሃዝ የማረጋገጫ ኮድ", om: "Koodii Mirkaneessaa Lakkoofsa 6", ti: "6 ኣሃዝ ኮድ መረጋገጺ" },
+  newPasswordLabel: { en: "New Password", am: "አዲስ የይለፍ ቃል", om: "Jecha Darbii Haaraa", ti: "ሓዲሽ መሕለፊ ቃል" },
+  min8CharsPlaceholder: { en: "At least 8 characters", am: "ቢያንስ 8 ቁምፊዎች", om: "Xiqqaatu qubee 8", ti: "ብውሑዱ 8 ፊደላት" },
+  updatePasswordBtn: { en: "Update Password", am: "የይለፍ ቃል አዘምን", om: "Jecha Darbii Haaromsi", ti: "መሕለፊ ቃል ኣሐድስ" },
+  updatingLabel: { en: "Updating...", am: "በማዘመን ላይ...", om: "Haaromsaa jira...", ti: "ኣብ ምሕዳስ..." },
+  changeOrResend: { en: "Change phone/email or Resend", am: "ስልክ/ኢሜይል ቀይር ወይም ድጋሚ ላክ", om: "Bilbila/Imeelii jijjiiri ykn deebisi ergi", ti: "ስልኪ/ኢመይል ቀይር ወይ ደጊምካ ስደድ" },
+  // Landing Page Remaining Sections
+  adminVerifiedLabel: { en: "Admin Verified", am: "በአስተዳዳሪ የተረጋገጠ", om: "Bulchaan Mirkaneeffame", ti: "ብኣመሓዳሪ ዝተረጋገጸ" },
+  topCompRangeLabel: { en: "Top Compensation Range:", am: "ከፍተኛ የደሞዝ ክልል፦", om: "Daangaa Mindaa Olaanaa:", ti: "ላዕለዋይ ደረጃ ደሞዝ፡" },
+  compRangeVal: { en: "15,000 - 195,000 ETB / month", am: "15,000 - 195,000 ብር / ወር", om: "15,000 - 195,000 ETB / ji'atti", ti: "15,000 - 195,000 ETB / ወርሒ" },
+  handpickedBanner: { en: "HANDPICKED VERIFIED OPENINGS", am: "የተመረጡ የተረጋገጡ ክፍት ቦታዎች", om: "HOJIIWWAN FILATAMOO MIRKANEEFFAMAN", ti: "ዝተመርጹ ዝተረጋገጹ ክፉታት ስራሓት" },
+  allHandpickedTab: { en: "🔥 All Handpicked", am: "🔥 ሁሉም የተመረጡ", om: "🔥 Hunda Filatamoo", ti: "🔥 ኩሎም ዝተመርጹ" },
+  fastTrackTab: { en: "⚡ Fast-Track Direct Apply", am: "⚡ ፈጣን ቀጥታ ማመልከቻ", om: "⚡ Iyyannoo Kallattii Saffisaa", ti: "⚡ ቅልጡፍ ቀጥታዊ ማመልከቻ" },
+  hospitalityTab: { en: "🏨 Hospitality & Hotels", am: "🏨 ሆስፒታሊቲ እና ሆቴሎች", om: "🏨 Hoteela fi Keessummeessaa", ti: "🏨 ሆስፒታሊቲን ሆቴላትን" },
+  ngoTab: { en: "🏛️ NGO & Leadership", am: "🏛️ መንግስታዊ ያልሆኑ እና አመራር", om: "🏛️ NGO fi Hoggansa", ti: "🏛️ NGOን መሪሕነትን" },
+  techTab: { en: "💻 Tech & Software", am: "💻 ቴክኖሎጂ እና ሶፍትዌር", om: "💻 Teeknooloojii fi Sooftiweerii", ti: "💻 ቴክኖሎጂን ሶፍትዌርን" },
+  bankingTab: { en: "💳 Banking & Finance", am: "💳 ባንክ እና ፋይናንስ", om: "💳 Baankii fi Faayinaansii", ti: "💳 ባንክን ፋይናንስን" },
+  vacanciesWord: { en: "Vacancies", am: "ክፍት ቦታዎች", om: "Hojiiwwan", ti: "ክፉታት ቦታታት" },
+  exploreAllJobsBtn: { en: "Explore All Active Positions", am: "ሁሉንም ንቁ የሥራ ቦታዎች ይመልከቱ", om: "Hojiiwwan Banaa Hunda Sakatta'i", ti: "ኩሎም ንጡፋት ስራሓት ርኣይ" },
+  preScreenedPool: { en: "PRE-SCREENED TALENT POOL", am: "ቀድሞ የተጣሩ ባለሙያዎች", om: "OGEESSOTA DURSA CALALAMAN", ti: "ኣቐዲሞም ዝተጻረዩ ሰብ ሞያ" },
+  topCandidatesHeading: { en: "Top Ethiopian Candidates Ready for Immediate Hire", am: "ለቅጥር ዝግጁ የሆኑ ምርጥ ኢትዮጵያውያን ባለሙያዎች", om: "Kaadhimamtoota Itoophiyaa Ciccimoo Qacariif Qophaa'an", ti: "ንቅጥሪ ድሉዋት ዝኾኑ ብሉጻት ሰብ ሞያ ኢትዮጵያ" },
+  topCandidatesDesc: { en: "Engineers, directors, hotel specialists, and designers vetted by Azmera Job Connect.", am: "በአዝመራ የተጣሩ መሐንዲሶች፣ ዳይሬክተሮች፣ የሆቴል ባለሙያዎች እና ዲዛይነሮች።", om: "Injinerooni, daayirektaroonni fi ogeessonni Azmeraan calalaman.", ti: "ብኣዝመራ ዝተጻረዩ መሃንዲሳት፣ ዳይሬክተራትን ሰብ ሞያ ሆቴልን።" },
+  viewFullTalentPipeline: { en: "View Full Talent Pipeline", am: "ሙሉ የባለሙያዎች ዝርዝር ይመልከቱ", om: "Tarree Ogeessotaa Guutuu Ilaali", ti: "ምሉእ ዝርዝር ሰብ ሞያ ርኣይ" },
+  availableNow: { en: "AVAILABLE NOW", am: "አሁን ዝግጁ", om: "AMMA QOPHII", ti: "ሕጂ ድሉው" },
+  yrsExpLabel: { en: "yrs exp", am: "ዓመት ልምድ", om: "waggaa muuxannoo", ti: "ዓመት ተመኩሮ" },
+  requestCandidateProfile: { en: "Request Candidate Profile", am: "የእጩውን መገለጫ ይጠይቁ", om: "Profaayila Kaadhimamaa Gaafadhu", ti: "ፕሮፋይል ሕጹይ ሕተት" },
+  streamlinedPlatform: { en: "STREAMLINED TWO-SIDED PLATFORM", am: "ቀላል እና ዘመናዊ የሁለት ወገን መድረክ", om: "WALTAAJJII QINDAA'AA GAMA LACHUU", ti: "ቅልጡፍ ክልተ-ወገናዊ መድረኽ" },
+  verifiedFeedback: { en: "VERIFIED FEEDBACK", am: "የተረጋገጡ አስተያየቶች", om: "YAADA MIRKANEEFFAME", ti: "ዝተረጋገጸ ርኢቶ" },
+  whatLeadersSay: { en: "What Leaders & Professionals Say", am: "መሪዎች እና ባለሙያዎች ምን ይላሉ?", om: "Hoggantoonnii fi Ogeessonni Maal Jedhu?", ti: "መራሕትን ሰብ ሞያን እንታይ ይብሉ?" },
+  monetizationGatewaysBanner: { en: "ETHIOPIAN MONETIZATION & PAYMENT GATEWAYS", am: "የኢትዮጵያ የክፍያ መንገዶች እና ዋጋዎች", om: "KARAALEE KAFFALTII ITOOPHIYAA FI GATII", ti: "መንገድታት ክፍሊት ኢትዮጵያን ዋጋታትን" },
+  standardVacancyTitle: { en: "Standard Vacancy", am: "መደበኛ የሥራ ማስታወቂያ", om: "Beeksisa Hojii Idilee", ti: "መደበኛ ምልክታ ስራሕ" },
+  featuredVacancyTitle: { en: "Featured + Fast-Track", am: "ተመራጭ + ፈጣን ማጣሪያ", om: "Adda + Calallii Saffisaa", ti: "ዝተፈለየ + ቅልጡፍ ምጽራይ" },
+  vipBroadcastTitle: { en: "VIP Mega Broadcast", am: "ቪአይፒ ሜጋ ስርጭት", om: "Tamsaasa Guddaa VIP", ti: "ቪኣይፒ ሜጋ ብሮድካስት" },
+  per30Days: { en: "ETB / 30 Days", am: "ብር / 30 ቀናት", om: "ETB / Guyyaa 30", ti: "ETB / 30 መዓልቲ" },
+  perPriority: { en: "ETB / Priority", am: "ብር / ቅድሚያ", om: "ETB / Dursaa", ti: "ETB / ቀዳምነት" },
+  standardPlanDesc: { en: "Ideal for single role hiring across cafes, retail, or standard office positions in Ethiopia.", am: "ለአንድ የሥራ መደብ ቅጥር (ካፌ፣ ንግድ ወይም የቢሮ ሥራ) ተስማሚ።", om: "Qacarii hojii tokkoo (kaaffee, daldala ykn hojii biiroo) tiif mijataa.", ti: "ንሓደ ስራሕ ቅጥሪ (ካፈ፣ ንግዲ ወይ ቢሮ ስራሕ) ተስማሚ።" },
+  featuredPlanDesc: { en: "Maximum visibility with gold badge, pinned to the top of category searches and 48-hour matching.", am: "በወርቅ ባጅ ከፍተኛ ታይነት እና በ48 ሰዓት ውስጥ የእጩ ማዛመድ።", om: "Mul'ina olaanaa mallattoo warqii fi walitti fufinsa sa'aatii 48 keessatti.", ti: "ብወርቂ ባጅ ላዕለዋይ ርእየትን ኣብ 48 ሰዓት ምትእስሳር ሕጹያትን።" },
+  vipPlanDesc: { en: "Multi-lingual broadcast across Telegram and Facebook with dedicated coordinator screening.", am: "በቴሌግራም እና ፌስቡክ በብዙ ቋንቋ ስርጭት ከልዩ የአስተባባሪ ማጣሪያ ጋር።", om: "Tamsaasa afaanota hedduu Telegiraamii fi Feesbuukii irratti calallii addaa waliin.", ti: "ብብዙሕ ቋንቋ ኣብ ቴሌግራምን ፌስቡክን ምዝርጋሕ ምስ ፍሉይ ምጽራይ።" },
+  liveOnPortal30Days: { en: "Live on portal for 30 days", am: "ለ30 ቀናት በመድረኩ ላይ ይቆያል", om: "Guyyaa 30f waltajjicha irratti ni tura", ti: "ን30 መዓልቲ ኣብ መድረኽ ይጸንሕ" },
+  candidateAppDashboard: { en: "Candidate application dashboard", am: "የእጩዎች ማመልከቻ መቆጣጠሪያ", om: "Daashboordii iyyannoo kaadhimamtootaa", ti: "ዳሽቦርድ ማመልከቻ ሕጹያት" },
+  payViaLocalGateways: { en: "Pay via Telebirr, CBE, or M-Pesa", am: "በቴሌብር፣ CBE ወይም M-Pesa ይክፈሉ", om: "Telebirr, CBE ykn M-Pesa tiin kaffalaa", ti: "ብቴሌብር፣ CBE ወይ M-Pesa ክፈሉ" },
+  featuredBadgeBullet: { en: "🔥 Gold FEATURED badge pinned at top", am: "🔥 ከላይ የሚሰቀል የወርቅ ባጅ", om: "🔥 Mallattoo warqii gubbaa irratti maxxanu", ti: "🔥 ኣብ ላዕሊ ዝስቀል ወርቃዊ ባጅ" },
+  telegramChannelAlertBullet: { en: `Telegram ${AZMERA_TELEGRAM_HANDLE} channel alert`, am: `በ${AZMERA_TELEGRAM_HANDLE} ቴሌግራም ማስታወቂያ`, om: `Beeksisa Telegiraamii ${AZMERA_TELEGRAM_HANDLE}`, ti: `ምልክታ ቴሌግራም ${AZMERA_TELEGRAM_HANDLE}` },
+  talentMatch48hBullet: { en: "48-Hour Talent Matching by Azmera", am: "በአዝመራ የ48 ሰዓት የባለሙያ ማዛመድ", om: "Walitti fufinsa ogeessaa sa'aatii 48", ti: "ኣብ 48 ሰዓት ምትእስሳር ሰብ ሞያ" },
+  trilingualBroadcastBullet: { en: "Multilingual broadcast (Amharic, Tigrigna, Oromo, English)", am: "በአማርኛ፣ ትግርኛ፣ ኦሮምኛ እና እንግሊዝኛ ስርጭት", om: "Tamsaasa afaanota Amaariffaa, Tigiriffaa, Oromoo fi Ingiliffaa", ti: "ብትግርኛ፣ ኣምሓርኛ፣ ኦሮምኛን እንግሊዝኛን ምዝርጋሕ" },
+  priorityPinBullet: { en: `Priority ${AZMERA_TELEGRAM_HANDLE} pin & coordination`, am: `በ${AZMERA_TELEGRAM_HANDLE} ቀዳሚ ስርጭት እና ማስተባበር`, om: `Dursaa ${AZMERA_TELEGRAM_HANDLE} fi qindoomina`, ti: `ቀዳምነት ኣብ ${AZMERA_TELEGRAM_HANDLE} ምስ ቅንብር` },
+  directPhoneScreenBullet: { en: "Direct phone screening by Azmera team", am: "በአዝመራ ቡድን ቀጥታ የስልክ ማጣሪያ", om: "Calallii bilbilaa kallattii garee Azmeraan", ti: "ቀጥታዊ ምጽራይ ስልኪ ብጉጅለ ኣዝመራ" },
+  pay1500Etb: { en: "Pay 1,500 ETB (Telebirr • CBE • M-Pesa)", am: "1,500 ብር ይክፈሉ (ቴሌብር • CBE • M-Pesa)", om: "1,500 ETB Kaffali (Telebirr • CBE • M-Pesa)", ti: "1,500 ETB ክፈል (ቴሌብር • CBE • M-Pesa)" },
+  pay2500Etb: { en: "Pay 2,500 ETB (Telebirr • CBE • M-Pesa)", am: "2,500 ብር ይክፈሉ (ቴሌብር • CBE • M-Pesa)", om: "2,500 ETB Kaffali (Telebirr • CBE • M-Pesa)", ti: "2,500 ETB ክፈል (ቴሌብር • CBE • M-Pesa)" },
+  connectWithAzmera: { en: "CONNECT WITH AZMERA JOBS", am: "ከአዝመራ ጆብስ ጋር ይገናኙ", om: "AZMERA JOBS WALIIN WAL QUNNAMAA", ti: "ምስ ኣዝመራ ጆብስ ተራኸቡ" },
+  footerDesc: { en: "Ethiopia's leading employment marketplace connecting verified talent with top employers across Addis Ababa, Mekelle, Hawassa, and nationwide.", am: "በአዲስ አበባ፣ መቀሌ፣ ሐዋሳ እና በመላው ኢትዮጵያ የተረጋገጡ ባለሙያዎችን ከምርጥ ቀጣሪዎች ጋር የሚያገናኝ ቀዳሚ የሥራ መድረክ።", om: "Finfinnee, Maqalee, Hawaasaa fi Itoophiyaa guutuutti ogeessota mirkaneeffaman qacartoota waliin wal qunnamsiisu.", ti: "ኣብ ኣዲስ ኣበባ፣ መቐለ፣ ሃዋሳን መላእ ኢትዮጵያን ዝተረጋገጹ ሰብ ሞያ ምስ ብሉጻት ቀጠርቲ ዘራኽብ መድረኽ።" },
+  followConnect: { en: "Follow & Connect", am: "ይከተሉን እና ይገናኙ", om: "Nu Hordofaa & Wal Qunnamaa", ti: "ተኸተሉናን ተራኸቡን" },
+  forJobSeekersFooter: { en: "For Job Seekers", am: "ለሥራ ፈላጊዎች", om: "Barbaaddota Hojiif", ti: "ንደለይቲ ስራሕ" },
+  browseAllVacancies: { en: "Browse All Vacancies", am: "ሁሉንም ክፍት ቦታዎች ያስሱ", om: "Hojiiwwan Hunda Sakatta'i", ti: "ኩሎም ክፉታት ስራሓት ድለይ" },
+  createCandidateProfile: { en: "Create Candidate Profile", am: "የእጩ መገለጫ ይፍጠሩ", om: "Profaayila Kaadhimamaa Uumaa", ti: "ፕሮፋይል ሕጹይ ፍጠሩ" },
+  telegramJobAlerts: { en: "Telegram Job Alerts", am: "የቴሌግራም የሥራ ማንቂያዎች", om: "Beeksisa Hojii Telegiraamii", ti: "መፍለጢታት ስራሕ ቴሌግራም" },
+  forEmployersHr: { en: "For Employers & HR", am: "ለቀጣሪዎች እና HR", om: "Qacartootaa fi HRf", ti: "ንቀጠርትን HRን" },
+  postVacancyLink: { en: "Post a Vacancy", am: "ክፍት ሥራ ይለጥፉ", om: "Hojii Maxxansi", ti: "ክፉት ስራሕ ኣውጽእ" },
+  manageJobPostings: { en: "Manage Job Postings", am: "የሥራ ማስታወቂያዎችን ያስተዳድሩ", om: "Beeksisa Hojii Hoggani", ti: "ምልክታታት ስራሕ ኣመሓድር" },
+  preScreenedTalentSearch: { en: "Pre-Screened Talent Search", am: "የተጣሩ ባለሙያዎች ፍለጋ", om: "Barbaacha Ogeessota Calalamanii", ti: "ምድላይ ዝተጻረዩ ሰብ ሞያ" },
+  regionalHubs: { en: "Regional Hubs", am: "የክልል ማዕከላት", om: "Wiirtuuwwan Naannoo", ti: "ዞባዊ ማእከላት" },
+  privacyPolicy: { en: "Privacy Policy", am: "የግላዊነት ፖሊሲ", om: "Imaammata Iccitii", ti: "ፖሊሲ ግላዊነት" },
+  termsOfService: { en: "Terms of Service", am: "የአገልግሎት ውሎች", om: "Waliigaltee Tajaajilaa", ti: "ውዕል ኣገልግሎት" },
+  verificationStandards: { en: "Verification Standards", am: "የማረጋገጫ መስፈርቶች", om: "Ulaagaalee Mirkaneessaa", ti: "መዐቀኒታት ምርግጋጽ" },
+  copyrightNotice: { en: "© 2026 Azmera Jobs (Azmera Job Connect). All rights reserved.", am: "© 2026 አዝመራ ጆብስ። መብቱ በሕግ የተጠበቀ ነው።", om: "© 2026 Azmera Jobs. Mirgi hundi seeraan eegamaadha.", ti: "© 2026 ኣዝመራ ጆብስ። ኩሉ መሰል ዝተሓለወ እዩ።" },
+  // Modals, Seeker, Employer, Admin Common Labels
+  allTab: { en: "All", am: "ሁሉም", om: "Hunda", ti: "ኩሉ" },
+  activeTab: { en: "Active", am: "ንቁ", om: "Si'aawaa", ti: "ንጡፍ" },
+  completedTab: { en: "Completed", am: "የተጠናቀቀ", om: "Xumurame", ti: "ዝተዛዘመ" },
+  savedJobsDesc: { en: "Keep track of job openings you want to review and apply to later.", am: "በኋላ ለመመልከት እና ለማመልከት የፈለጉትን ክፍት ቦታዎች እዚህ ይከታተሉ።", om: "Hojiiwwan booda ilaaluu fi iyyachuu barbaaddan asitti hordofaa.", ti: "ጸኒሕኩም ክትርእይዎምን ክትመልክቱሎምን እትደልዩ ስራሓት ኣብዚ ተኸታተሉ።" },
+  savedJobsEmptyDesc: { en: "When you find a vacancy you like, tap the bookmark icon to save it here.", am: "የሚፈልጉትን ሥራ ሲያገኙ ለማስቀመጥ የዕልባት ምልክቱን ይንኩ።", om: "Hojii jaallattan yoo argattan mallattoo qusannoo tuqaa.", ti: "ዝፈተኹሞ ስራሕ ምስ ረኸብኩም ንምዕቃብ ምልክት ዕልባት ጠውቑ።" },
+  directFastTrackTitle: { en: "Direct Agent Fast-Track Application", am: "ፈጣን ቀጥታ ማመልከቻ በአዝመራ", om: "Iyyannoo Kallattii Saffisaa Azmeraa", ti: "ቀጥታዊ ቅልጡፍ ማመልከቻ ብኣዝመራ" },
+  directFastTrackDesc: { en: "The employer has assigned Azmera Job Connect to directly screen and place qualified candidates immediately. You can contact Azmera directly via Telegram or Phone for fast scheduling!", am: "ቀጣሪው ብቁ እጩዎችን በቀጥታ እንድናጣራ ወክሎናል። ለፈጣን ቀጠሮ በቴሌግራም ወይም በስልክ በቀጥታ ያግኙን!", om: "Qacaraan kaadhimamtoota kallattiin akka calallu nu ramadeera. Telegiraamii ykn bilbilaan nu qunnamaa!", ti: "ቀጣሪ ብቑዓት ሕጹያት ብቐጥታ ከነጻሪ ወኪሉና ኣሎ። ንቅልጡፍ ቆጸራ ብቴሌግራም ወይ ብስልኪ ተራኸቡና!" },
+  applyViaTelegramLabel: { en: "Apply via Azmera Telegram", am: "በአዝመራ ቴሌግራም ያመልክቱ", om: "Telegiraamii Azmeraan Iyyadhu", ti: "ብቴሌግራም ኣዝመራ ኣመልክት" },
+  callDirectlyLabel: { en: "Call Directly:", am: "በቀጥታ ይደውሉ፦", om: "Kallattiin Bilbili:", ti: "ብቐጥታ ደውል፡" },
+  applyOfficialPortal: { en: "Apply on Official Portal", am: "በዋናው ድረ-ገጽ ያመልክቱ", om: "Poortaala Idileetti Iyyadhu", ti: "ኣብ ወግዓዊ መድረኽ ኣመልክት" },
+  vacanciesAvailable: { en: "Vacancies Available", am: "ክፍት ቦታዎች አሉ", om: "Bakka Hojii Banaa", ti: "ክፉታት ቦታታት ኣለዉ" },
+  copiedLabel: { en: "Copied", am: "ተቀድቷል", om: "Waraabameera", ti: "ተቐዲሑ" },
+  copyLinkLabel: { en: "Copy Link", am: "አገናኙን ቅዳ", om: "Liinkii Waraabi", ti: "ሊንክ ቅዳሕ" },
+  meetingRoomLink: { en: "Meeting Room Link", am: "የስብሰባ ክፍል አገናኝ", om: "Liinkii Kutaa Walgahii", ti: "ሊንክ ክፍሊ ኣኼባ" },
+  joinVideoCallHere: { en: "Join Video Call Here", am: "የቪዲዮ ጥሪውን እዚህ ይቀላቀሉ", om: "Bilbila Viidiyoo Asitti Makami", ti: "ናይ ቪድዮ ጻውዒት ኣብዚ ተጸንበር" },
+  hideInAppVideo: { en: "Hide In-App Video", am: "ቪዲዮውን ደብቅ", om: "Viidiyoo Dhoksi", ti: "ቪድዮ ሕባእ" },
+  openMeetingNewTab: { en: "Open Meeting in New Tab", am: "ስብሰባውን በአዲስ ትር ክፈት", om: "Walgahii Taabii Haaraatti Bani", ti: "ኣኼባ ኣብ ሓዲሽ ታብ ክፈት" },
+  interviewPendingTitle: { en: "Interview Link Pending HR Schedule", am: "የቃለ መጠይቅ አገናኝ በመጠበቅ ላይ", om: "Liinkii Gaaffii Eegamaa Jira", ti: "ሊንክ ቃለ-መሕትቶ ይጽበ ኣሎ" },
+  interviewPendingDesc: { en: "Your application is in the Interview stage. As soon as the hiring manager finalizes the time slot and room URL, it will appear right here.", am: "ማመልከቻዎ በቃለ መጠይቅ ደረጃ ላይ ነው። ቀጣሪው ሰዓቱን እና አገናኙን ሲያዘጋጅ እዚህ ይታያል።", om: "Iyyannoon keessan sadarkaa gaaffii irra jira. Akkuma yeroon qophaa'een asitti mul'ata.", ti: "ማመልከቻኹም ኣብ ደረጃ ቃለ-መሕትቶ ኣሎ። ሰዓትን ሊንክን ምስ ተወደአ ኣብዚ ክረአ እዩ።" },
+  scheduleLabel: { en: "Schedule:", am: "ቀጠሮ፦", om: "Sagantaa:", ti: "ቆጸራ፡" },
+  interviewerLabel: { en: "Interviewer:", am: "ጠያቂ፦", om: "Gaafataa:", ti: "ሓታቲ፡" },
+  notesLabel: { en: "Notes:", am: "ማስታወሻዎች፦", om: "Yaadannoo:", ti: "መዘኻኸሪ፡" },
+  phoneNumberLabel: { en: "Phone Number", am: "ስልክ ቁጥር", om: "Lakkoofsa Bilbilaa", ti: "ቁጽሪ ስልኪ" },
+  interviewVenueLabel: { en: "Interview Venue", am: "የቃለ መጠይቅ ቦታ", om: "Iddoo Gaaffii", ti: "ቦታ ቃለ-መሕትቶ" },
+  copyDetailsLabel: { en: "Copy Details", am: "ዝርዝሩን ቅዳ", om: "Bal'ina Waraabi", ti: "ዝርዝር ቅዳሕ" },
+  directConversations: { en: "Direct Conversations", am: "ቀጥታ ውይይቶች", om: "Haasawa Kallattii", ti: "ቀጥታዊ ዝርርባት" },
+  searchConversationsPlaceholder: { en: "Search messages or recruiter...", am: "መልእክቶችን ወይም ቀጣሪ ይፈልጉ...", om: "Ergaa ykn qacaraa barbaadi...", ti: "መልእኽትታት ወይ ቀጣሪ ድለይ..." },
+  markCompletedLabel: { en: "Mark Completed", am: "ተጠናቅቋል በል", om: "Xumurameera Jedhi", ti: "ተዛዚሙ በል" },
+  noInterviewsView: { en: "No interviews in this view", am: "በዚህ ክፍል ቃለ መጠይቅ የለም", om: "Kana keessatti gaaffiin hin jiru", ti: "ኣብዚ ገጽ ቃለ-መሕትቶ የለን" },
+  scheduleFromCardsHint: { en: "Schedule an interview directly from the applicant cards.", am: "ከእጩዎች ካርድ ላይ በቀጥታ ቃለ መጠይቅ ያስይዙ።", om: "Kaardii iyyattootaa irraa kallattiin gaaffii qopheessaa.", ti: "ካብ ካርድታት ኣመልከትቲ ብቐጥታ ቃለ-መሕትቶ ኣትሕዙ።" },
+  completePaymentVia: { en: "Complete Checkout via Ethiopian Gateway", am: "ክፍያውን በኢትዮጵያ መንገድ ያጠናቅቁ", om: "Kaffaltii Karaa Itoophiyaatiin Xumuri", ti: "ክፍሊት ብመንገዲ ኢትዮጵያ ዛዝም" },
+  confirmPayBtn: { en: "Confirm & Pay", am: "አረጋግጥ እና ክፈል", om: "Mirkaneessi & Kaffali", ti: "ኣረጋግጽን ክፈልን" },
+  verifyPaymentNow: { en: "Verify Payment Now", am: "ክፍያውን አሁን አረጋግጥ", om: "Kaffaltii Amma Mirkaneessi", ti: "ክፍሊት ሕጂ ኣረጋግጽ" },
+  paymentVerifiedTitle: { en: "Payment Verified & Settled", am: "ክፍያው ተረጋግጧል", om: "Kaffaltiin Mirkaneeffameera", ti: "ክፍሊት ተረጋጊጹ ኣሎ" },
+  downloadVatReceipt: { en: "Print / Download VAT Receipt", am: "የVAT ደረሰኝ አውርድ / አትም", om: "Nagahee VAT Buusi / Maxxansi", ti: "ቅብሊት VAT ኣውርድ / ሕተም" },
+  closeBtnLabel: { en: "Close", am: "ዝጋ", om: "Cufi", ti: "ዕጾ" },
+  allLocationsFilter: { en: "All Locations", am: "ሁሉም ቦታዎች", om: "Iddoowwan Hunda", ti: "ኩሎም ቦታታት" },
+  allExperienceFilter: { en: "All Experience", am: "ሁሉም ልምድ", om: "Muuxannoo Hunda", ti: "ኩሉ ተመኩሮ" },
+  juniorExpFilter: { en: "Junior (0-2 yrs)", am: "ጀማሪ (0-2 ዓመት)", om: "Jalqabaa (waggaa 0-2)", ti: "ጀማሪ (0-2 ዓመት)" },
+  midExpFilter: { en: "Mid (3-5 yrs)", am: "መካከለኛ (3-5 ዓመት)", om: "Giddugaleessaa (waggaa 3-5)", ti: "ማእከላይ (3-5 ዓመት)" },
+  seniorExpFilter: { en: "Senior (5+ yrs)", am: "ከፍተኛ (5+ ዓመት)", om: "Olaanaa (waggaa 5+)", ti: "ላዕለዋይ (5+ ዓመት)" },
+  searchCandidatesPlaceholder: { en: "Search name, title, or skill...", am: "ስም፣ የሥራ መደብ ወይም ክህሎት ይፈልጉ...", om: "Maqaa, gahee ykn ogummaa barbaadi...", ti: "ሽም፣ ስራሕ ወይ ክእለት ድለይ..." },
+  createTalentPoolBtn: { en: "Create Talent Pool", am: "የባለሙያ ቡድን ፍጠር", om: "Kuusaa Ogeessotaa Uumi", ti: "እኩብ ሰብ ሞያ ፍጠር" },
+  totalSpentLabel: { en: "Total Spent", am: "ጠቅላላ ወጪ", om: "Baasii Waliigalaa", ti: "ጠቕላላ ወጻኢ" },
+  taxCompliantVat: { en: "100% Tax Compliant with VAT", am: "100% ከVAT ጋር ሕጋዊ", om: "100% VAT waliin seera qabeessa", ti: "100% ምስ VAT ሕጋዊ" },
+  leadDirectorLevel: { en: "Lead / Director", am: "መሪ / ዳይሬክተር", om: "Hoogganaa / Daayirektara", ti: "መራሒ / ዳይሬክተር" },
+  internshipType: { en: "Internship", am: "ልምምድ", om: "Leenjii Hojii", ti: "ስልጠና ስራሕ" },
+  searchJobsHeroBtn: { en: "Explore Jobs", am: "ሥራዎችን ያስሱ", om: "Hojiiwwan Sakatta'i", ti: "ስራሓት ድለይ" },
+  popularTagSoftware: { en: "Software & Next.js", am: "ሶፍትዌር እና Next.js", om: "Sooftiweerii & Next.js", ti: "ሶፍትዌርን Next.jsን" },
+  popularTagFastTrack: { en: "⚡ Fast-Track Direct Apply", am: "⚡ ፈጣን ቀጥታ ማመልከቻ", om: "⚡ Iyyannoo Kallattii Saffisaa", ti: "⚡ ቅልጡፍ ቀጥታዊ ማመልከቻ" },
+} as const satisfies Record<string, Record<LangCode, string>>;
+
+export type ExtraTranslationKey = keyof typeof EXTRA_TRANSLATIONS;
+export type AnyTranslationKey = BaseTranslationKey | ExtraTranslationKey;
+
 export function tStatus(lang: LangCode, status: string): string {
   switch (status) {
     case "All": return t(lang, "allStatus");
@@ -1636,12 +1841,19 @@ export function tStatus(lang: LangCode, status: string): string {
     case "Offer": return t(lang, "offerExtended");
     case "Hired": return t(lang, "hired");
     case "Rejected": return t(lang, "rejected");
+    case "Completed": return t(lang, "completedTab");
+    case "Scheduled": return t(lang, "interviewScheduled");
     default: return status;
   }
 }
 
-export function t(lang: LangCode, key: TranslationKey): string {
-  return translations[lang]?.[key] ?? translations["en"][key] ?? key;
+export function t(lang: LangCode, key: AnyTranslationKey): string {
+  if (key in EXTRA_TRANSLATIONS) {
+    const entry = EXTRA_TRANSLATIONS[key as ExtraTranslationKey];
+    return entry[lang] ?? entry.en;
+  }
+  const baseKey = key as BaseTranslationKey;
+  return translations[lang]?.[baseKey] ?? translations["en"][baseKey] ?? String(key);
 }
 
 export function tCategory(lang: LangCode, category: string): string {
@@ -1655,7 +1867,13 @@ export function tCategory(lang: LangCode, category: string): string {
     "Education & Teaching": { en: "Education & Teaching", am: "ትምህርት እና ስልጠና", om: "Barnootaa fi Leenjii", ti: "ትምህርትን ስልጠናን" },
     "Engineering & Construction": { en: "Engineering & Construction", am: "ምህንድስና እና ኮንስትራክሽን", om: "Injinariingii fi Ijaarsa", ti: "ኢንጂነሪንግን ህንጸትን" },
     "Logistics & Transport": { en: "Logistics & Transport", am: "ሎጂስቲክስ እና ትራንስፖርት", om: "Lojistikii fi Geejjiba", ti: "ሎጂስቲክስን መጓዓዝያን" },
+    "Logistics & Supply Chain": { en: "Logistics & Supply Chain", am: "ሎጂስቲክስ እና አቅርቦት", om: "Lojistikii fi Dhiyeessii", ti: "ሎጂስቲክስን ቀረብን" },
     "Sales & Marketing": { en: "Sales & Marketing", am: "ሽያጭ እና ማርኬቲንግ", om: "Gurgurtaa fi Beeksisa", ti: "ንግድን ዕዳጋን" },
+    "UI/UX & Product Design": { en: "UI/UX & Product Design", am: "UI/UX እና ዲዛይን", om: "Dizaayinii UI/UX", ti: "UI/UXን ዲዛይንን" },
+    "Customer Service & Spa": { en: "Customer Service & Spa", am: "የደንበኞች አገልግሎት እና ስፓ", om: "Tajaajila Maamiltootaa", ti: "ኣገልግሎት ዓማዊልን ስፓን" },
+    "Telecommunications": { en: "Telecommunications", am: "ቴሌኮሙኒኬሽን", om: "Telekoominikeeshinii", ti: "ቴሌኮሙኒኬሽን" },
+    "Data & Analytics": { en: "Data & Analytics", am: "ዳታ እና ትንተና", om: "Daataa fi Xiinxala", ti: "ዳታን ትንታነን" },
+    "Executive Management": { en: "Executive Management", am: "ከፍተኛ አመራር", om: "Hoggansa Olaanaa", ti: "ላዕለዋይ ኣመራርሓ" },
   };
   return map[category]?.[lang] || category;
 }
@@ -1671,5 +1889,16 @@ export function tJobType(lang: LangCode, type: string): string {
   if (type === "Full-time") return t(lang, "fullTime");
   if (type === "Part-time") return t(lang, "partTime");
   if (type === "Contract") return t(lang, "contract");
+  if (type === "Internship") return t(lang, "internshipType");
+  if (type === "Remote") return t(lang, "remote");
+  if (type === "Hybrid") return t(lang, "hybrid");
   return type;
+}
+
+export function tExperienceLevel(lang: LangCode, level: string): string {
+  if (level.startsWith("Entry")) return t(lang, "entryLevel");
+  if (level.startsWith("Mid")) return t(lang, "midLevel");
+  if (level.startsWith("Senior")) return t(lang, "seniorLevel");
+  if (level.startsWith("Lead")) return t(lang, "leadDirectorLevel");
+  return level;
 }

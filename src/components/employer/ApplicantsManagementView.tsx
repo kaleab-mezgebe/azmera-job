@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { Candidate, Application, ApplicationStatus } from "@/types";
-import { t } from "@/lib/i18n";
+import { t, tStatus } from "@/lib/i18n";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
 import {
   Users,
@@ -231,7 +231,7 @@ export default function ApplicantsManagementView() {
           <Search className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B]" />
           <input
             type="text"
-            placeholder="Search candidate or job role..."
+            placeholder={t(lang, "searchCandidatesPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full text-xs text-slate-900 dark:text-white bg-transparent outline-none placeholder:text-slate-400"
@@ -249,7 +249,7 @@ export default function ApplicantsManagementView() {
                   : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700"
               }`}
             >
-              {st}
+              {tStatus(lang, st)}
             </button>
           ))}
         </div>

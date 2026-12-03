@@ -176,7 +176,7 @@ export default function SeekerApplicationsView() {
                           {app.companyName}
                         </span>
                         <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
-                          • Applied on {app.appliedDate}
+                          • {t(lang, "appliedOn")} {app.appliedDate}
                         </span>
                       </div>
                       <h3
@@ -253,7 +253,7 @@ export default function SeekerApplicationsView() {
                 {app.statusNotes && (
                   <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-2xl text-xs text-slate-800 dark:text-slate-200 space-y-1">
                     <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                      Recruitment Update:
+                      {t(lang, "activeCandidacies")}:
                     </span>
                     <p className="leading-relaxed">{app.statusNotes}</p>
                     {app.interviewDate && (

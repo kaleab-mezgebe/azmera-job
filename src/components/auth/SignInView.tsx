@@ -10,17 +10,33 @@ import {
   ArrowRight,
   User,
   Building2,
-  Sparkles,
-  ShieldCheck,
-  CheckCircle2,
+  Globe2,
+  Zap,
 } from "lucide-react";
 
 export default function SignInView() {
-  const { authenticateCredentials, setTab, showToast, lang } = useApp();
+  const { authenticateCredentials, setRole, setTab, showToast, lang } = useApp();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [userRole, setUserRole] = useState<"seeker" | "employer" | "admin">("seeker");
   const [submitting, setSubmitting] = useState(false);
+
+  const handleDemoPersona = async (persona: "guest" | "seeker" | "employer") => {
+    if (persona === "guest") {
+      setRole("guest");
+      setTab("landing");
+      return;
+    }
+    const demoEmail =
+      persona === "seeker" ? "dawit.bekele@gmail.com" : "recruitment@skylighthotel.et";
+    const demoPass = "azmera2026";
+    setUserRole(persona);
+    setEmail(demoEmail);
+    setPassword(demoPass);
+    setSubmitting(true);
+    await authenticateCredentials(demoEmail, demoPass, persona);
+    setSubmitting(false);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,13 +67,13 @@ export default function SignInView() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold mb-1" style={{ color: "var(--text)" }}>
-              Account Identity
+              {t(lang, "accountIdentity")}
             </label>
             <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80">
               <button
                 type="button"
                 onClick={() => setUserRole("seeker")}
-                className={`py-2 text-xs rounded-lg transition-all font-bold ${userRole === "seeker"
+                className={`py-2 text-xs rounded-lg transition-all font-bold cursor-pointer ${userRole === "seeker"
                     ? "bg-emerald-600 text-white shadow-xs"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   }`}
@@ -67,7 +83,7 @@ export default function SignInView() {
               <button
                 type="button"
                 onClick={() => setUserRole("employer")}
-                className={`py-2 text-xs rounded-lg transition-all font-bold ${userRole === "employer"
+                className={`py-2 text-xs rounded-lg transition-all font-bold cursor-pointer ${userRole === "employer"
                     ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] shadow-xs"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   }`}
@@ -77,19 +93,19 @@ export default function SignInView() {
               <button
                 type="button"
                 onClick={() => setUserRole("admin")}
-                className={`py-2 text-xs rounded-lg transition-all font-bold ${userRole === "admin"
+                className={`py-2 text-xs rounded-lg transition-all font-bold cursor-pointer ${userRole === "admin"
                     ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] shadow-xs"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   }`}
               >
-                Admin
+                {t(lang, "adminRoleLabel")}
               </button>
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
-              Email or Ethiopian Phone (+251)
+              {t(lang, "emailOrPhoneLabel")}
             </label>
             <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
               <Mail className="w-4 h-4 text-slate-400 shrink-0" />
@@ -98,7 +114,7 @@ export default function SignInView() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@domain.com or 0911..."
+                placeholder={t(lang, "emailOrPhonePlaceholder")}
                 className="w-full text-xs text-slate-900 dark:text-white bg-transparent outline-none border-none ring-0 focus:outline-none focus:ring-0 focus:border-none shadow-none focus:shadow-none placeholder:text-slate-400"
               />
             </div>
@@ -106,7 +122,7 @@ export default function SignInView() {
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold text-slate-900 dark:text-white">Password</label>
+              <label className="text-xs font-bold text-slate-900 dark:text-white">{t(lang, "passwordLabel")}</label>
               <button
                 type="button"
                 onClick={() => setTab("forgot-password")}
@@ -122,7 +138,7 @@ export default function SignInView() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder={t(lang, "enterPasswordPlaceholder")}
                 className="w-full text-xs text-slate-900 dark:text-white bg-transparent outline-none border-none ring-0 focus:outline-none focus:ring-0 focus:border-none shadow-none focus:shadow-none placeholder:text-slate-400"
               />
             </div>
@@ -135,7 +151,7 @@ export default function SignInView() {
                 defaultChecked
                 className="rounded border-[#E2E8F0] text-[#0A2540] focus:ring-[#F59E0B]"
               />
-              <span>Remember me</span>
+              <span>{t(lang, "rememberMe")}</span>
             </label>
           </div>
 
@@ -144,12 +160,54 @@ export default function SignInView() {
             disabled={submitting}
             className="w-full py-3.5 px-4 rounded-xl font-extrabold text-sm text-white bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] dark:text-[#0A2540] shadow-md shadow-[#0A2540]/20 dark:shadow-[#F59E0B]/20 border border-[#F59E0B]/30 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
           >
-            <span>{submitting ? "Signing in..." : t(lang, "signIn")}</span>
+            <span>{submitting ? t(lang, "signingIn") : t(lang, "signIn")}</span>
             <ArrowRight className="w-4 h-4 text-[#F59E0B] dark:text-[#0A2540]" />
           </button>
         </form>
 
         <GoogleSignInButton mode="signin" selectedRole={userRole} />
+
+        {/* Demo Persona Quick Access (moved here inside Sign-In page) */}
+        <div className="mt-5 p-3.5 rounded-2xl border border-[#F59E0B]/40 bg-[#0A2540] dark:bg-[#071424] text-white space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#F59E0B]">
+              <Zap className="w-3.5 h-3.5" />
+              <span>{t(lang, "demoPersonaTitle")}</span>
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-300 leading-snug">
+            {t(lang, "demoPersonaSubtitle")}
+          </p>
+          <div className="grid grid-cols-3 gap-1.5 pt-0.5">
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => void handleDemoPersona("guest")}
+              className="py-2 px-2 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-[#F59E0B] hover:text-[#0A2540] text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60"
+            >
+              <Globe2 className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{t(lang, "visitorRole")}</span>
+            </button>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => void handleDemoPersona("seeker")}
+              className="py-2 px-2 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-[#F59E0B] hover:text-[#0A2540] text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60"
+            >
+              <User className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{t(lang, "jobSeeker")}</span>
+            </button>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => void handleDemoPersona("employer")}
+              className="py-2 px-2 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-[#F59E0B] hover:text-[#0A2540] text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60"
+            >
+              <Building2 className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{t(lang, "employer")}</span>
+            </button>
+          </div>
+        </div>
 
         <div className="mt-6 pt-4 border-t border-[#E2E8F0] dark:border-[#1E334D] text-center">
           <span className="text-xs" style={{ color: "var(--text-muted)" }}>{t(lang, "noAccountYet")} </span>

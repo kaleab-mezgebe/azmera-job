@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useApp } from "@/context/AppContext";
-import { t } from "@/lib/i18n";
+import { t, tStatus } from "@/lib/i18n";
 import {
   Briefcase,
   Users,
@@ -186,11 +186,11 @@ export default function EmployerDashboardView() {
           <table className="w-full text-left text-xs text-slate-900 dark:text-white">
             <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-slate-100 dark:border-slate-800">
               <tr>
-                <th className="px-6 py-3.5">Candidate</th>
-                <th className="px-6 py-3.5">Target Position</th>
-                <th className="px-6 py-3.5">Applied Date</th>
-                <th className="px-6 py-3.5">Status</th>
-                <th className="px-6 py-3.5 text-right">Actions</th>
+                <th className="px-6 py-3.5">{t(lang, "jobSeeker")}</th>
+                <th className="px-6 py-3.5">{t(lang, "jobTitle")}</th>
+                <th className="px-6 py-3.5">{t(lang, "appliedOn")}</th>
+                <th className="px-6 py-3.5">{t(lang, "allStatus")}</th>
+                <th className="px-6 py-3.5 text-right">{t(lang, "moreTools")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -229,7 +229,7 @@ export default function EmployerDashboardView() {
                           : "bg-[#EEF4FA] text-[#0A2540] dark:bg-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
                       }`}
                     >
-                      {app.status}
+                      {tStatus(lang, app.status)}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">
@@ -241,7 +241,7 @@ export default function EmployerDashboardView() {
                         }}
                         className="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-900 dark:text-white cursor-pointer"
                       >
-                        Profile & CV
+                        {t(lang, "viewProfile")}
                       </button>
                       {app.status !== "Shortlisted" && app.status !== "Interview" && (
                         <button
@@ -250,7 +250,7 @@ export default function EmployerDashboardView() {
                           }
                           className="px-3 py-1 rounded-lg bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-[11px] font-bold cursor-pointer"
                         >
-                          Shortlist
+                          {t(lang, "shortlist")}
                         </button>
                       )}
                     </div>

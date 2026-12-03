@@ -301,7 +301,7 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold text-slate-900 dark:text-white">
-                  2. Cover Letter
+                  2. {t(lang, "coverLetter")}
                 </label>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
                   Personalize for {job.companyName}

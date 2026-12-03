@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
+import { t, tStatus } from "@/lib/i18n";
 import { Candidate, Application } from "@/types";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
 import {
@@ -34,7 +35,7 @@ export default function CandidateProfileModal({
   onClose,
   onScheduleInterview,
 }: CandidateProfileModalProps) {
-  const { updateApplicationStatus, showToast, openPaymentModal } = useApp();
+  const { updateApplicationStatus, showToast, openPaymentModal, lang } = useApp();
   const [isHiredOrUnlocked, setIsHiredOrUnlocked] = useState(false);
 
   return (
@@ -63,7 +64,7 @@ export default function CandidateProfileModal({
                         : "bg-[#EEF4FA] text-[#0A2540] dark:bg-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
                     }`}
                   >
-                    {application.status}
+                    {tStatus(lang, application.status)}
                   </span>
                 )}
               </div>
@@ -95,7 +96,7 @@ export default function CandidateProfileModal({
                 className="px-4 py-2 bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
               >
                 <CalendarCheck className="w-4 h-4" />
-                <span>Schedule Interview</span>
+                <span>{t(lang, "schedule")}</span>
               </button>
             )}
 
@@ -151,7 +152,7 @@ export default function CandidateProfileModal({
                 }}
                 className="px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-600 hover:text-white text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold rounded-xl transition-colors cursor-pointer"
               >
-                Shortlist Candidate
+                {t(lang, "shortlist")}
               </button>
             )}
 

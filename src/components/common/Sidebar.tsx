@@ -19,9 +19,9 @@ export default function Sidebar() {
   if (role === "guest") return null;
 
   const adminNavItems = [
-    { id: "admin-dashboard", label: t(lang, "adminConsole"), icon: LayoutDashboard, badge: "Live" },
+    { id: "admin-dashboard", label: t(lang, "adminConsole"), icon: LayoutDashboard, badge: t(lang, "liveBadge") },
     { id: "admin-approvals", label: t(lang, "jobApprovals"), icon: Briefcase, badge: `${jobs.length}` },
-    { id: "admin-payments", label: t(lang, "paymentAudit"), icon: CreditCard, badge: "ETB Pay", badgeVariant: "green" },
+    { id: "admin-payments", label: t(lang, "paymentAudit"), icon: CreditCard, badge: t(lang, "etbPayBadge"), badgeVariant: "green" },
     { id: "admin-companies", label: t(lang, "verifiedEmployers"), icon: Building2, badge: `${companies.length}` },
     { id: "admin-talent", label: t(lang, "talentDirectory"), icon: Users, badge: `${candidates.length}` },
   ];
@@ -39,11 +39,11 @@ export default function Sidebar() {
     { id: "employer-dashboard", label: t(lang, "dashboard"), icon: LayoutDashboard, badge: null },
     { id: "manage-jobs", label: t(lang, "manageJobs"), icon: Briefcase, badge: `${jobs.filter((j) => j.companyId === company.id).length}` },
     { id: "applicants", label: t(lang, "applicants"), icon: Users, badge: `${applications.length}` },
-    { id: "talent-sourcing", label: t(lang, "findTalent"), icon: Search, badge: `${candidates.length} Profiles`, badgeVariant: "green" },
+    { id: "talent-sourcing", label: t(lang, "findTalent"), icon: Search, badge: `${candidates.length} ${t(lang, "profilesSuffix")}`, badgeVariant: "green" },
     { id: "messages", label: t(lang, "messages"), icon: MessageSquare, badge: null },
     { id: "interviews", label: t(lang, "interviews"), icon: CalendarCheck, badge: `${interviews.filter((i) => i.status === "Scheduled").length}`, badgeVariant: "amber" },
-    { id: "billing", label: t(lang, "billingGateways"), icon: CreditCard, badge: "ETB Pay", badgeVariant: "green" },
-    { id: "company-profile", label: t(lang, "companyProfile"), icon: Building2, badge: "✓ Verified", badgeVariant: "green" },
+    { id: "billing", label: t(lang, "billingGateways"), icon: CreditCard, badge: t(lang, "etbPayBadge"), badgeVariant: "green" },
+    { id: "company-profile", label: t(lang, "companyProfile"), icon: Building2, badge: `✓ ${t(lang, "verifiedBadgeText")}`, badgeVariant: "green" },
   ];
 
   const items = role === "admin" ? adminNavItems : role === "seeker" ? seekerNavItems : employerNavItems;
@@ -68,7 +68,7 @@ export default function Sidebar() {
                 {t(lang, "administrator")}
               </p>
               <span className="inline-block mt-1 text-[9px] font-black uppercase rounded-md px-1.5 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                Governance Root
+                {t(lang, "governanceRoot")}
               </span>
             </div>
           </div>
@@ -95,7 +95,7 @@ export default function Sidebar() {
                 <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--primary)" }} />
               </div>
               <p className="text-[11px] truncate" style={{ color: "var(--text-muted)" }}>{company.industry}</p>
-              <span className="inline-block mt-1 text-[10px] font-semibold rounded-md px-1.5 py-0.5 badge-green">Verified Recruiter</span>
+              <span className="inline-block mt-1 text-[10px] font-semibold rounded-md px-1.5 py-0.5 badge-green">{t(lang, "verifiedRecruiter")}</span>
             </div>
           </div>
         )}
@@ -115,7 +115,7 @@ export default function Sidebar() {
       {/* Nav list */}
       <div className="space-y-1 flex-1">
         <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-          {role === "admin" ? "Azmera Governance Console" : role === "seeker" ? "Job Seeker Workspace" : "Recruitment Console"}
+          {role === "admin" ? t(lang, "azmeraGovConsole") : role === "seeker" ? t(lang, "seekerWorkspace") : t(lang, "recruitmentConsole")}
         </p>
 
         {items.map((item) => {

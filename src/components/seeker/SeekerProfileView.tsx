@@ -213,7 +213,7 @@ export default function SeekerProfileView() {
           {/* Profile Strength Widget */}
           <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 text-center sm:text-right shrink-0">
             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-              Profile Completeness
+              {t(lang, "profileStrength")}
             </span>
             <div className="text-2xl font-extrabold text-[#0A2540] dark:text-[#F59E0B] my-0.5">
               {seeker.profileCompletion}%

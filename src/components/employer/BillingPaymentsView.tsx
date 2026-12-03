@@ -103,7 +103,7 @@ export default function BillingPaymentsView() {
         {/* Total Investment */}
         <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Total Spent</span>
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{t(lang, "totalSpentLabel")}</span>
             <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold text-xs">
               ETB
             </div>
@@ -113,7 +113,7 @@ export default function BillingPaymentsView() {
             <span className="text-xs font-bold text-slate-400">ETB</span>
           </div>
           <span className="text-[11px] font-semibold flex items-center gap-1 mt-1 text-emerald-600">
-            <TrendingUp className="w-3.5 h-3.5" /> 100% Tax Compliant with VAT
+            <TrendingUp className="w-3.5 h-3.5" /> {t(lang, "taxCompliantVat")}
           </span>
         </div>
 
@@ -126,7 +126,7 @@ export default function BillingPaymentsView() {
             </div>
           </div>
           <div className="text-2xl sm:text-3xl font-black mt-2 text-slate-900 dark:text-white">
-            {featuredJobsCount} {featuredJobsCount === 1 ? "Vacancy" : "Vacancies"}
+            {featuredJobsCount} {t(lang, "vacanciesWord")}
           </div>
           <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
             Pinned to search &amp; {AZMERA_TELEGRAM_HANDLE}
@@ -136,7 +136,7 @@ export default function BillingPaymentsView() {
         {/* Settled Invoices */}
         <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Verified Receipts</span>
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{t(lang, "verifiedOnly")}</span>
             <div className="w-9 h-9 rounded-xl bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center font-bold text-xs">
               <ShieldCheck className="w-5 h-5" />
             </div>

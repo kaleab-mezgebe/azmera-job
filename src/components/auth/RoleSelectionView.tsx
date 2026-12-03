@@ -39,8 +39,7 @@ export default function RoleSelectionView() {
             {t(lang, "selectAccountType")}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2">
-            Select your account type to personalize your experience. You can easily
-            switch views at any time.
+            {t(lang, "selectAccountSub")}
           </p>
         </div>
 
@@ -57,7 +56,7 @@ export default function RoleSelectionView() {
           >
             {selected === "seeker" && (
               <span className="absolute -top-3 right-6 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#0A2540] text-white dark:bg-[#F59E0B] dark:text-[#0A2540] shadow-xs">
-                Selected
+                {t(lang, "selectedBadge")}
               </span>
             )}
             <div>
@@ -88,15 +87,14 @@ export default function RoleSelectionView() {
                 {t(lang, "lookingForJob")}
               </h3>
               <p className="text-xs mt-1.5 leading-relaxed text-slate-500 dark:text-slate-400">
-                Explore thousands of verified vacancies, build your professional CV, and
-                apply directly to top Ethiopian employers.
+                {t(lang, "seekerCardDesc")}
               </p>
 
               <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800 space-y-2">
                 {[
-                  "Free candidate profile",
-                  "ETB salary transparency",
-                  "Application status tracking",
+                  t(lang, "seekerPerk1"),
+                  t(lang, "seekerPerk2"),
+                  t(lang, "seekerPerk3"),
                 ].map((item, i) => (
                   <div
                     key={i}
@@ -121,7 +119,7 @@ export default function RoleSelectionView() {
           >
             {selected === "employer" && (
               <span className="absolute -top-3 right-6 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#0A2540] text-white dark:bg-[#F59E0B] dark:text-[#0A2540] shadow-xs">
-                Selected
+                {t(lang, "selectedBadge")}
               </span>
             )}
             <div>
@@ -152,15 +150,14 @@ export default function RoleSelectionView() {
                 {t(lang, "hiringTalent")}
               </h3>
               <p className="text-xs mt-1.5 leading-relaxed text-slate-500 dark:text-slate-400">
-                Post job openings, screen qualified Ethiopian candidates, review CVs, and
-                schedule interviews with ease.
+                {t(lang, "employerCardDesc")}
               </p>
 
               <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800 space-y-2">
                 {[
-                  "Verified company badge",
-                  "Rich applicant pipeline",
-                  "Built-in interview tool",
+                  t(lang, "employerPerk1"),
+                  t(lang, "employerPerk2"),
+                  t(lang, "employerPerk3"),
                 ].map((item, i) => (
                   <div
                     key={i}

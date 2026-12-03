@@ -19,7 +19,7 @@ export default function SavedJobsView() {
             {t(lang, "savedJobsTitle")} ({savedJobs.length})
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Keep track of job openings you want to review and apply to later.
+            {t(lang, "savedJobsDesc")}
           </p>
         </div>
 
@@ -38,7 +38,7 @@ export default function SavedJobsView() {
           </div>
           <h3 className="font-bold text-sm text-slate-900 dark:text-white">{t(lang, "noSavedJobs")}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            When you find a vacancy you like, tap the bookmark icon to save it here.
+            {t(lang, "savedJobsEmptyDesc")}
           </p>
           <button
             onClick={() => setTab("search")}
