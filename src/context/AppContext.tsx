@@ -535,12 +535,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             "",
             `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ""}`
           );
+        } else {
+          const deepJobId = params.get("job");
+          if (deepJobId) {
+            setSelectedJobId(deepJobId);
+            setTabState("job-details");
+          }
         }
       } catch {
         // ignore URL verification errors
       }
     })();
   }, [applySessionState, refreshBootstrap, showToast]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const jobParam = params.get("job");
+      if (jobParam) {
+        setSelectedJobId(jobParam);
+        setTabState("job-details");
+      } else {
+        setTabState((prev) =>
+          prev === "job-details" ? (role === "guest" ? "landing" : "search") : prev
+        );
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [role]);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
@@ -717,6 +740,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setTab = useCallback((newTab: string) => {
     setTabState(newTab);
     localStorage.setItem("azm_tab", newTab);
+    if (typeof window !== "undefined" && newTab !== "job-details") {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("job")) {
+        url.searchParams.delete("job");
+        window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+      }
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
@@ -734,7 +764,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // ── Jobs ──
   const selectJob = (jobId: string | null) => {
     setSelectedJobId(jobId);
-    if (jobId) setTab("job-details");
+    if (jobId) {
+      if (typeof window !== "undefined") {
+        const url = new URL(window.location.href);
+        url.searchParams.set("job", jobId);
+        window.history.pushState({ tab: "job-details", jobId }, "", `${url.pathname}${url.search}`);
+      }
+      setTabState("job-details");
+      localStorage.setItem("azm_tab", "job-details");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   const toggleSaveJob = (jobId: string) => {

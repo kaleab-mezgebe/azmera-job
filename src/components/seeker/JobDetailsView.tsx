@@ -28,6 +28,7 @@ import {
   FileText,
   Download,
   Paperclip,
+  Zap,
 } from "lucide-react";
 import ApplyJobModal from "./ApplyJobModal";
 import RichDocumentRenderer from "@/components/common/RichDocumentRenderer";
@@ -87,10 +88,19 @@ export default function JobDetailsView() {
     setShareMenuOpen((prev) => !prev);
   };
 
+  const getShareUrl = () => {
+    if (typeof window === "undefined") return "https://azmerajobs.com";
+    const url = new URL(window.location.href);
+    url.searchParams.set("job", selectedJob.id);
+    return url.toString();
+  };
+
+  const shareUrl = getShareUrl();
+
   const copyJobLink = () => {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard
-        .writeText(window.location.href)
+        .writeText(shareUrl)
         .then(() => showToast("Job link copied to clipboard!"))
         .catch(() => showToast("Job link ready to share!"));
     } else {
@@ -100,7 +110,6 @@ export default function JobDetailsView() {
   };
 
   const shareText = `${selectedJob.title} at ${selectedJob.companyName} (${selectedJob.location}) — ${selectedJob.salaryMin.toLocaleString()}–${selectedJob.salaryMax.toLocaleString()} ETB on Azmera Jobs`;
-  const shareUrl = typeof window !== "undefined" ? window.location.href : "https://azmerajobs.com";
 
   const similarJobs = jobs
     .filter((j) => j.id !== selectedJob.id && j.category === selectedJob.category)
@@ -118,22 +127,16 @@ export default function JobDetailsView() {
       </button>
 
       {/* Hero Header Card */}
-      <div
-        className={`bg-white dark:bg-[#101E33] rounded-3xl shadow-sm ${
-          selectedJob.featured
-            ? "border-2 border-amber-400 dark:border-amber-500/80 ring-1 ring-amber-400/20"
-            : "border border-slate-200 dark:border-slate-800"
-        }`}
-      >
+      <div className="bg-white dark:bg-[#131D2D] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
         {jobCompany?.bannerUrl && (
-          <div className="h-28 sm:h-36 w-full bg-gradient-to-r from-[#0A2540] to-[#F59E0B] relative overflow-hidden rounded-t-3xl">
+          <div className="h-28 sm:h-36 w-full bg-[#0A2540] relative overflow-hidden rounded-t-2xl">
             <img
               src={jobCompany.bannerUrl}
               alt={`${selectedJob.companyName} Portal Banner`}
               className="w-full h-full object-cover opacity-55"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0A2540]/70 to-transparent" />
-            <span className="absolute bottom-2.5 right-4 text-[10px] font-black uppercase tracking-wider text-white/90 bg-[#0A2540]/80 px-2.5 py-1 rounded-full">
+            <div className="absolute inset-0 bg-[#0A2540]/45" />
+            <span className="absolute bottom-2.5 right-4 text-[10px] font-bold uppercase tracking-wider text-white/95 bg-[#0A2540]/85 px-2.5 py-1 rounded-md">
               {selectedJob.retainerCovered ? "Official Corporate Partner Portal" : selectedJob.companyName}
             </span>
           </div>
@@ -149,20 +152,21 @@ export default function JobDetailsView() {
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
                 {selectedJob.featured && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-black text-white bg-gradient-to-r from-amber-500 to-amber-600 px-2.5 py-0.5 rounded-md shadow-2xs">
-                    🔥 {t(lang, "featuredGoldBadge")}
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60 px-2 py-0.5 rounded-md">
+                    {t(lang, "featuredGoldBadge")}
                   </span>
                 )}
                 {daysRemaining !== null && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800">
-                    ⏳ {daysRemaining}d Active
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+                    <Clock className="w-3 h-3" />
+                    {daysRemaining}d left
                   </span>
                 )}
-                <span className="font-bold text-sm text-slate-500 dark:text-slate-400">
+                <span className="font-semibold text-sm text-slate-600 dark:text-slate-300">
                   {selectedJob.companyName}
                 </span>
                 {selectedJob.verified && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0A2540] dark:text-[#F59E0B] bg-[#EEF4FA] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-md">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0A2540] dark:text-[#F59E0B] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     {t(lang, "verifiedEmployer")}
                   </span>
@@ -384,27 +388,28 @@ export default function JobDetailsView() {
                   <span>{t(lang, "applyOfficialPortal")}</span>
                 </a>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                  📋 Source: {selectedJob.sourceCircular}
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Source: {selectedJob.sourceCircular}</span>
                 </span>
               )
             )}
           </div>
         )}
 
-        {/* Direct Fast-Track Apply Card (ናባይ ቀጥታ ኣመልክቱ) */}
+        {/* Direct Fast-Track Apply Card */}
         {selectedJob.directAgentApply && (
-          <div className="bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent border-2 border-[#F59E0B] p-5 sm:p-6 rounded-3xl space-y-3.5">
+          <div className="bg-slate-50 dark:bg-[#111927] border border-slate-200 dark:border-slate-700 p-5 rounded-2xl space-y-3.5">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#F59E0B] text-[#0A2540] flex items-center justify-center font-black text-lg shadow-sm shrink-0">
-                ⚡
+              <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-[#D97706] dark:text-[#F59E0B] border border-amber-200/70 dark:border-amber-800/50 flex items-center justify-center shrink-0">
+                <Zap className="w-4 h-4" />
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
+                  <h3 className="font-bold text-base text-slate-900 dark:text-white">
                     {t(lang, "directFastTrackTitle")}
                   </h3>
-                  <span className="text-xs font-extrabold text-[#D97706] bg-amber-100 dark:bg-amber-950/60 dark:text-[#FBBF24] px-3 py-0.5 rounded-full border border-amber-300 dark:border-amber-800">
+                  <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 bg-slate-200/70 dark:bg-slate-800 px-2.5 py-0.5 rounded-md">
                     {t(lang, "directApplyBadge")}
                   </span>
                 </div>
@@ -414,12 +419,12 @@ export default function JobDetailsView() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <a
                 href={resolveAzmeraTelegramUrl(selectedJob.directTelegramHandle)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0088cc] hover:bg-[#0077b5] text-white font-bold text-xs shadow-md shadow-[#0088cc]/20 transition-all hover:scale-[1.02]"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] font-semibold text-xs transition-colors"
               >
                 <Send className="w-4 h-4" />
                 <span>{t(lang, "applyViaTelegramLabel")} ({resolveAzmeraTelegramHandle(selectedJob.directTelegramHandle)})</span>
@@ -427,9 +432,9 @@ export default function JobDetailsView() {
 
               <a
                 href={`tel:${selectedJob.directContactPhone || "+251911000000"}`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A2540] dark:bg-[#1E293B] hover:bg-[#071A2E] text-white font-bold text-xs border border-slate-300 dark:border-slate-700 shadow-xs transition-all hover:scale-[1.02]"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-semibold text-xs border border-slate-200 dark:border-slate-700 transition-colors"
               >
-                <Phone className="w-4 h-4 text-[#F59E0B]" />
+                <Phone className="w-4 h-4 text-slate-500 dark:text-slate-300" />
                 <span>{t(lang, "callDirectlyLabel")} {selectedJob.directContactPhone || "+251 91 100 0000"}</span>
               </a>
             </div>
@@ -588,7 +593,7 @@ export default function JobDetailsView() {
           )}
 
           {/* Bottom Apply Card */}
-          <div className="bg-gradient-to-r from-[#0A2540] to-[#0E2F52] p-6 rounded-3xl text-white flex flex-col sm:flex-row items-center justify-between gap-4 border border-[#F59E0B]/30">
+          <div className="bg-[#0A2540] dark:bg-[#131D2D] p-6 rounded-2xl text-white flex flex-col sm:flex-row items-center justify-between gap-4 border border-slate-200 dark:border-slate-700">
             <div>
               <h3 className="text-base font-extrabold">Ready to take the next step?</h3>
               <p className="text-xs text-slate-200 mt-1">

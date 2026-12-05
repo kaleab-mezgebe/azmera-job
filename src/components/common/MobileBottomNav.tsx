@@ -90,15 +90,10 @@ export default function MobileBottomNav() {
             <Briefcase className="w-5 h-5 mb-0.5 shrink-0" />
             <span className="truncate max-w-full">{t(lang, "manageJobs")}</span>
           </button>
-          <div className="flex-1 min-w-0 flex justify-center">
-            <button
-              onClick={() => setTab("post-job")}
-              className="-mt-5 bg-[#F59E0B] text-[#0A2540] p-3 rounded-full shadow-xl hover:bg-[#D97706] flex items-center justify-center border-2 border-white dark:border-[#111F33] shrink-0 cursor-pointer"
-              title={t(lang, "postJob")}
-            >
-              <PlusCircle className="w-6 h-6 stroke-[2.5]" />
-            </button>
-          </div>
+          <button onClick={() => setTab("post-job")} className={tabClass(tab === "post-job")}>
+            <PlusCircle className="w-5 h-5 mb-0.5 shrink-0" />
+            <span className="truncate max-w-full">{t(lang, "postJob")}</span>
+          </button>
           <button onClick={() => setTab("applicants")} className={tabClass(tab === "applicants")}>
             <Users className="w-5 h-5 mb-0.5 shrink-0" />
             <span className="truncate max-w-full">{t(lang, "applicants")}</span>

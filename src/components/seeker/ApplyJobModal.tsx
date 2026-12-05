@@ -18,6 +18,7 @@ import {
   Mail,
   Sparkles,
   Send,
+  Zap,
 } from "lucide-react";
 
 interface ApplyJobModalProps {
@@ -180,7 +181,7 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
             {job.directAgentApply && (
               <div className="p-3.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 rounded-2xl flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2.5">
-                  <span className="text-lg">⚡</span>
+                  <Zap className="w-4 h-4 text-[#D97706] dark:text-[#F59E0B] shrink-0" />
                   <div>
                     <span className="font-bold text-amber-950 dark:text-amber-200 block">
                       {t(lang, "directApplyBadge")}

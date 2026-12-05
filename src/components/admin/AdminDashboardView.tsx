@@ -207,8 +207,10 @@ export default function AdminDashboardView() {
     })();
   }, [adminTab]);
 
-  // Sync outer sidebar tab → inner admin sub-tab
-  useEffect(() => {
+  // Sync outer sidebar tab → inner admin sub-tab during render when `tab` changes
+  const [prevOuterTab, setPrevOuterTab] = useState(tab);
+  if (tab !== prevOuterTab) {
+    setPrevOuterTab(tab);
     if (tab === "admin-payments") { setAdminTab("payments"); setActiveCategory("finance"); }
     else if (tab === "admin-companies") { setAdminTab("companies"); setActiveCategory("moderation"); }
     else if (tab === "admin-talent") { setAdminTab("talent"); setActiveCategory("finance"); }
@@ -216,7 +218,7 @@ export default function AdminDashboardView() {
       setAdminTab("approvals");
       setActiveCategory("moderation");
     }
-  }, [tab]);
+  }
 
   // Close dropdown on click outside
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -245,7 +247,7 @@ export default function AdminDashboardView() {
     {
       id: "moderation",
       label: t(lang, "moderationKyc"),
-      icon: "📋",
+      icon: "",
       badge: `${jobs.length}`,
       tabs: [
         { id: "approvals", label: t(lang, "jobListingApprovals"), badge: `${jobs.length}` },
@@ -255,7 +257,7 @@ export default function AdminDashboardView() {
     {
       id: "finance",
       label: t(lang, "financeGateways"),
-      icon: "💳",
+      icon: "",
       badge: `${transactions.length}`,
       tabs: [
         { id: "payments", label: t(lang, "paymentLedger"), badge: `${transactions.length}` },
@@ -265,7 +267,7 @@ export default function AdminDashboardView() {
     {
       id: "safety",
       label: t(lang, "trustSafety"),
-      icon: "🛡️",
+      icon: "",
       badge: `${usersList.length}`,
       tabs: [
         { id: "users", label: t(lang, "userGovernance"), badge: `${usersList.length}` },
@@ -276,7 +278,7 @@ export default function AdminDashboardView() {
     {
       id: "channels",
       label: t(lang, "telegramBroadcast"),
-      icon: "📢",
+      icon: "",
       badge: "Live",
       tabs: [
         { id: "telegram", label: t(lang, "telegramSyndication"), badge: "Bot" },
@@ -540,7 +542,7 @@ export default function AdminDashboardView() {
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
-                  <span>{cat.icon}</span>
+                  {cat.icon && <span>{cat.icon}</span>}
                   <span>{cat.label}</span>
                 </button>
               );
@@ -570,8 +572,8 @@ export default function AdminDashboardView() {
                 </div>
                 {CATEGORIES.map((cat) => (
                   <div key={cat.id} className="py-1">
-                    <div className="px-3.5 py-1 text-[10px] font-black uppercase text-[#0A2540] dark:text-[#F59E0B] bg-slate-50 dark:bg-slate-800/60">
-                      {cat.icon} {cat.label}
+                    <div className="px-3.5 py-1 text-[10px] font-bold uppercase text-[#0A2540] dark:text-[#F59E0B] bg-slate-50 dark:bg-slate-800/60">
+                      {cat.label}
                     </div>
                     {cat.tabs.map((tab) => {
                       const isSelected = adminTab === tab.id;
@@ -685,13 +687,13 @@ export default function AdminDashboardView() {
                               <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 flex-wrap">
                                 <span>{job.title}</span>
                                 {job.featured && (
-                                  <span className="text-[10px] bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-black px-1.5 py-0.2 rounded">
-                                    ★ Featured
+                                  <span className="text-[10px] bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-semibold px-1.5 py-0.2 rounded">
+                                    Featured
                                   </span>
                                 )}
                                 {job.packageType === "vip_broadcast" && (
-                                  <span className="text-[10px] bg-[#0A2540] text-[#F59E0B] font-black px-1.5 py-0.2 rounded">
-                                    👑 VIP Intake
+                                  <span className="text-[10px] bg-[#0A2540] text-[#F59E0B] font-semibold px-1.5 py-0.2 rounded">
+                                    VIP Intake
                                   </span>
                                 )}
                                 {job.retainerCovered && (
@@ -1119,7 +1121,7 @@ export default function AdminDashboardView() {
                     Target: {disp.reportedItem}
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                    "{disp.reason}"
+                    &ldquo;{disp.reason}&rdquo;
                   </p>
                 </div>
 
@@ -1217,10 +1219,10 @@ export default function AdminDashboardView() {
 
               <button
                 onClick={handleManualTelegramBroadcast}
-                className="w-full py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-black shadow-md flex items-center justify-center gap-2 cursor-pointer transition-transform hover:scale-[1.02]"
+                className="w-full py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <Send className="w-4 h-4" />
-                <span>{t(lang, "triggerBroadcast")} 🚀</span>
+                <span>{t(lang, "triggerBroadcast")}</span>
               </button>
             </div>
 
@@ -1228,14 +1230,14 @@ export default function AdminDashboardView() {
               <span className="text-[10px] font-bold uppercase text-[#0A2540] dark:text-[#F59E0B] block">
                 Telegram Post Format Template:
               </span>
-              <div className="p-3 bg-white dark:bg-[#101E33] rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5 leading-relaxed">
-                <p className="font-bold text-slate-900 dark:text-white">📢 #AzmeraJobs_Vacancy</p>
-                <p>🏢 <strong>Ethiopian Skylight Hotel</strong></p>
-                <p>📍 Bole, Addis Ababa</p>
-                <p>💼 Senior Full Stack Software Engineer (Hotel Tech)</p>
-                <p>💰 <strong>50,000 - 85,000 ETB / Month</strong></p>
-                <p>⚡ <strong>Fast-Track Apply:</strong> https://azmerajobs.com/jobs/skylight-101</p>
-                <p className="text-[11px] text-slate-400">💬 Direct apply &amp; Channel: {AZMERA_TELEGRAM_HANDLE}</p>
+              <div className="p-3 bg-white dark:bg-[#131D2D] rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5 leading-relaxed">
+                <p className="font-bold text-slate-900 dark:text-white">#AzmeraJobs_Vacancy</p>
+                <p><strong>Ethiopian Skylight Hotel</strong></p>
+                <p>Location: Bole, Addis Ababa</p>
+                <p>Role: Senior Full Stack Software Engineer (Hotel Tech)</p>
+                <p>Salary: <strong>50,000 - 85,000 ETB / Month</strong></p>
+                <p><strong>Fast-Track Apply:</strong> https://azmerajobs.com/jobs/skylight-101</p>
+                <p className="text-[11px] text-slate-400">Direct apply &amp; Channel: {AZMERA_TELEGRAM_HANDLE}</p>
               </div>
             </div>
           </div>

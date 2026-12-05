@@ -19,31 +19,31 @@ export default function Sidebar() {
   if (role === "guest") return null;
 
   const adminNavItems = [
-    { id: "admin-dashboard", label: t(lang, "adminConsole"), icon: LayoutDashboard, badge: t(lang, "liveBadge") },
-    { id: "admin-approvals", label: t(lang, "jobApprovals"), icon: Briefcase, badge: `${jobs.length}` },
-    { id: "admin-payments", label: t(lang, "paymentAudit"), icon: CreditCard, badge: t(lang, "etbPayBadge"), badgeVariant: "green" },
+    { id: "admin-dashboard", label: t(lang, "adminConsole"), icon: LayoutDashboard, badge: null },
+    { id: "admin-approvals", label: t(lang, "jobApprovals"), icon: Briefcase, badge: `${jobs.filter((j) => !j.approved).length || jobs.length}` },
+    { id: "admin-payments", label: t(lang, "paymentAudit"), icon: CreditCard, badge: null },
     { id: "admin-companies", label: t(lang, "verifiedEmployers"), icon: Building2, badge: `${companies.length}` },
-    { id: "admin-talent", label: t(lang, "talentDirectory"), icon: Users, badge: `${candidates.length}` },
+    { id: "admin-talent", label: t(lang, "talentDirectory"), icon: Users, badge: null },
   ];
 
   const seekerNavItems = [
     { id: "dashboard", label: t(lang, "dashboard"), icon: LayoutDashboard, badge: null },
     { id: "search", label: t(lang, "exploreJobs"), icon: Search, badge: `${jobs.length}` },
-    { id: "applications", label: t(lang, "applications"), icon: FileCheck2, badge: `${applications.length}` },
+    { id: "applications", label: t(lang, "applications"), icon: FileCheck2, badge: applications.length > 0 ? `${applications.length}` : null },
     { id: "messages", label: t(lang, "messages"), icon: MessageSquare, badge: null },
-    { id: "saved", label: t(lang, "savedJobs"), icon: Bookmark, badge: `${savedJobIds.length}` },
-    { id: "profile", label: t(lang, "myProfile"), icon: User, badge: `${seeker.profileCompletion}%`, badgeVariant: "green" },
+    { id: "saved", label: t(lang, "savedJobs"), icon: Bookmark, badge: savedJobIds.length > 0 ? `${savedJobIds.length}` : null },
+    { id: "profile", label: t(lang, "myProfile"), icon: User, badge: null },
   ];
 
   const employerNavItems = [
     { id: "employer-dashboard", label: t(lang, "dashboard"), icon: LayoutDashboard, badge: null },
     { id: "manage-jobs", label: t(lang, "manageJobs"), icon: Briefcase, badge: `${jobs.filter((j) => j.companyId === company.id).length}` },
-    { id: "applicants", label: t(lang, "applicants"), icon: Users, badge: `${applications.length}` },
-    { id: "talent-sourcing", label: t(lang, "findTalent"), icon: Search, badge: `${candidates.length} ${t(lang, "profilesSuffix")}`, badgeVariant: "green" },
+    { id: "applicants", label: t(lang, "applicants"), icon: Users, badge: applications.length > 0 ? `${applications.length}` : null },
+    { id: "talent-sourcing", label: t(lang, "findTalent"), icon: Search, badge: null },
     { id: "messages", label: t(lang, "messages"), icon: MessageSquare, badge: null },
-    { id: "interviews", label: t(lang, "interviews"), icon: CalendarCheck, badge: `${interviews.filter((i) => i.status === "Scheduled").length}`, badgeVariant: "amber" },
-    { id: "billing", label: t(lang, "billingGateways"), icon: CreditCard, badge: t(lang, "etbPayBadge"), badgeVariant: "green" },
-    { id: "company-profile", label: t(lang, "companyProfile"), icon: Building2, badge: `✓ ${t(lang, "verifiedBadgeText")}`, badgeVariant: "green" },
+    { id: "interviews", label: t(lang, "interviews"), icon: CalendarCheck, badge: interviews.filter((i) => i.status === "Scheduled").length > 0 ? `${interviews.filter((i) => i.status === "Scheduled").length}` : null },
+    { id: "billing", label: t(lang, "billingGateways"), icon: CreditCard, badge: null },
+    { id: "company-profile", label: t(lang, "companyProfile"), icon: Building2, badge: null },
   ];
 
   const items = role === "admin" ? adminNavItems : role === "seeker" ? seekerNavItems : employerNavItems;
@@ -80,7 +80,7 @@ export default function Sidebar() {
               <p className="text-[11px] truncate" style={{ color: "var(--text-muted)" }}>{seeker.title}</p>
               <div className="flex items-center gap-1 mt-1.5">
                 <div className="w-16 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--border)" }}>
-                  <div className="h-full rounded-full bg-gradient-to-r from-[#0A2540] to-[#F59E0B]" style={{ width: `${seeker.profileCompletion}%` }} />
+                  <div className="h-full rounded-full bg-[#0A2540] dark:bg-[#F59E0B]" style={{ width: `${seeker.profileCompletion}%` }} />
                 </div>
                 <span className="text-[10px] font-bold text-[#F59E0B]">{seeker.profileCompletion}%</span>
               </div>
@@ -105,7 +105,7 @@ export default function Sidebar() {
       {role === "employer" && (
         <button
           onClick={() => setTab("post-job")}
-          className="w-full mb-5 py-2.5 px-4 rounded-xl font-bold text-sm text-white dark:text-[#0A2540] bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] shadow-md shadow-[#0A2540]/15 flex items-center justify-center gap-2 transition-all cursor-pointer"
+          className="w-full mb-5 py-2.5 px-4 rounded-xl font-semibold text-xs text-white dark:text-[#0B111B] bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] shadow-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
           <PlusCircle className="w-4 h-4" />
           {t(lang, "postJob")}
@@ -141,14 +141,10 @@ export default function Sidebar() {
               </div>
               {item.badge && (
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                  className={`px-2 py-0.5 rounded-md text-[10px] font-semibold shrink-0 tabular-nums ${
                     isActive
-                      ? "bg-white/20 text-white dark:bg-[#0A2540]/15 dark:text-[#0A2540]"
-                      : item.badgeVariant === "green"
-                      ? "badge-green"
-                      : item.badgeVariant === "amber"
-                      ? "badge-amber"
-                      : "badge-gray"
+                      ? "bg-white/20 text-white dark:bg-[#0B111B]/15 dark:text-[#0B111B]"
+                      : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                   }`}
                 >
                   {item.badge}

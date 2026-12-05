@@ -125,10 +125,10 @@ export default function CandidateProfileModal({
                   },
                 });
               }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
                 isHiredOrUnlocked
                   ? "bg-emerald-600 text-white shadow-xs"
-                  : "bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-[#0A2540] shadow-md shadow-amber-500/20"
+                  : "bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] shadow-xs"
               }`}
             >
               {isHiredOrUnlocked ? (

@@ -73,8 +73,8 @@ export default function SignInView() {
               <button
                 type="button"
                 onClick={() => setUserRole("seeker")}
-                className={`py-2 text-xs rounded-lg transition-all font-bold cursor-pointer ${userRole === "seeker"
-                    ? "bg-emerald-600 text-white shadow-xs"
+                className={`py-2 text-xs rounded-lg transition-all font-semibold cursor-pointer ${userRole === "seeker"
+                    ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0B111B] shadow-xs"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   }`}
               >

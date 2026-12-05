@@ -672,7 +672,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                 }`}
             >
               <Zap className="w-4 h-4 text-[#F59E0B] dark:text-[#0A2540]" />
-              <span>⚡ {t(lang, "expressModeLabel")}</span>
+              <span>{t(lang, "expressModeLabel")}</span>
               <span className="text-[10px] bg-white/20 dark:bg-[#0A2540]/20 px-2 py-0.5 rounded-full font-bold">
                 Recommended
               </span>
@@ -743,7 +743,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                     className="flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-extrabold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900 text-[#0A2540] dark:text-[#F59E0B] border border-amber-200 dark:border-amber-800 transition-all cursor-pointer shadow-2xs"
                   >
                     <Sparkles className={`w-3.5 h-3.5 text-[#F59E0B] ${isAiGenerating ? "animate-spin" : ""}`} />
-                    <span>{isAiGenerating ? "Generating..." : "✨ AI Draft with Gemini"}</span>
+                    <span>{isAiGenerating ? "Generating..." : "AI Draft with Gemini"}</span>
                   </button>
                 </div>
                 <input
@@ -955,8 +955,8 @@ We are building high-resilience payment infrastructure powering digital commerce
             {/* Fast-Track Direct Apply Switch */}
             <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 rounded-2xl flex items-center justify-between gap-3">
               <div>
-                <span className="text-xs font-black text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
-                  <span className="text-base">⚡</span> {t(lang, "directApplyBadge")}
+                <span className="text-xs font-bold text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
+                  <Zap className="w-3.5 h-3.5 text-[#D97706] dark:text-[#F59E0B]" /> {t(lang, "directApplyBadge")}
                 </span>
                 <p className="text-[11px] text-amber-900/80 dark:text-amber-300/80 mt-0.5">
                   Candidates apply directly to Azmera coordinator on Telegram ({AZMERA_TELEGRAM_HANDLE}) for rapid screening and channel syndication.
@@ -1595,7 +1595,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                   Most Popular
                 </div>
                 <div className="flex justify-between items-start mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">🔥 Recommended</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Recommended</span>
                   <span className="text-sm font-black text-amber-600 dark:text-amber-400">1,500 ETB</span>
                 </div>
                 <h3 className="font-bold text-xs text-slate-900 dark:text-white">Featured + 48h Match</h3>
@@ -1612,7 +1612,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                   }`}
               >
                 <div className="flex justify-between items-start mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0A2540] dark:text-[#F59E0B]">👑 Omnichannel VIP</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0A2540] dark:text-[#F59E0B]">Omnichannel VIP</span>
                   <span className="text-sm font-black text-[#0A2540] dark:text-[#F59E0B]">2,500 ETB</span>
                 </div>
                 <h3 className="font-bold text-xs text-slate-900 dark:text-white">VIP Mega Broadcast</h3>

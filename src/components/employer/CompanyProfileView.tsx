@@ -214,8 +214,8 @@ export default function CompanyProfileView() {
   return (
     <div className="space-y-6 pb-20 max-w-4xl mx-auto">
       {/* Header Banner */}
-      <div className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-xs">
-        <div className="h-44 w-full bg-gradient-to-r from-[#0A2540] to-[#F59E0B] relative">
+      <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs">
+        <div className="h-44 w-full bg-[#0A2540] relative">
           <img
             src={company.bannerUrl}
             alt="Office"
@@ -473,7 +473,7 @@ export default function CompanyProfileView() {
           </div>
 
           {/* Subscription Banner */}
-          <div className="bg-gradient-to-br from-[#0A2540] to-[#101E33] text-white p-6 rounded-3xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+          <div className="bg-[#0A2540] dark:bg-[#131D2D] text-white p-6 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
             <div className="space-y-1">
               <span className="px-2.5 py-0.5 rounded text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                 ACTIVE PLAN: VIP ENTERPRISE
@@ -788,7 +788,7 @@ export default function CompanyProfileView() {
                 </label>
                 <select
                   value={inviteRole}
-                  onChange={(e) => setInviteRole(e.target.value as any)}
+                  onChange={(e) => setInviteRole(e.target.value as "Recruiter" | "Interviewer" | "Company Admin")}
                   className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none cursor-pointer"
                 >
                   <option value="Recruiter">Recruiter (Post jobs &amp; manage pipeline)</option>

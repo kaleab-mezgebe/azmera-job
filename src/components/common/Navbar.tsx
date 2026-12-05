@@ -30,6 +30,7 @@ import {
   Bookmark,
   Calendar,
   Users,
+  Lightbulb,
 } from "lucide-react";
 
 export default function Navbar() {
@@ -277,7 +278,7 @@ export default function Navbar() {
                   >
                     <span>{t(lang, "careerHub")}</span>
                     {(savedJobIds.length > 0 || unreadCount > 0) && (
-                      <span className="w-2 h-2 rounded-full bg-[#F59E0B] animate-pulse" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] dark:bg-[#F59E0B]" />
                     )}
                     <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${seekerMenuOpen ? "rotate-180" : ""}`} />
                   </button>
@@ -977,9 +978,9 @@ export default function Navbar() {
                 {[
                   { id: "admin-dashboard", label: t(lang, "adminConsole") },
                   { id: "admin-approvals", label: t(lang, "jobApprovals") },
-                  { id: "admin-payments", label: `💳 ${t(lang, "paymentAudit")}` },
-                  { id: "admin-companies", label: `🏢 ${t(lang, "verifiedEmployers")}` },
-                  { id: "admin-talent", label: `🎯 ${t(lang, "talentDirectory")}` },
+                  { id: "admin-payments", label: t(lang, "paymentAudit") },
+                  { id: "admin-companies", label: t(lang, "verifiedEmployers") },
+                  { id: "admin-talent", label: t(lang, "talentDirectory") },
                 ].map((item) => (
                   <button
                     key={item.id}
@@ -1041,8 +1042,8 @@ export default function Navbar() {
           <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-[#0A2540] text-[#F59E0B] flex items-center justify-center font-black">
-                  💡
+                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center shrink-0">
+                  <Lightbulb className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">

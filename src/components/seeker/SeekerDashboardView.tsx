@@ -79,104 +79,76 @@ export default function SeekerDashboardView() {
   const interviewCount = applications.filter((a) => a.status === "Interview").length;
 
   return (
-    <div className="space-y-8 pb-16">
-      {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-[#0A2540] via-[#102A4C] to-[#0A1C2E] rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-[#1E385B]">
-        {/* Subtle decorative background circles & Azmera logo watermark */}
-        <div className="absolute right-0 top-0 w-80 h-80 bg-[#F59E0B]/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="hidden sm:block absolute right-8 top-1/2 -translate-y-1/2 w-32 h-32 rounded-full overflow-hidden border-2 border-[#F59E0B]/40 shadow-xl opacity-90 pointer-events-none bg-white/10 backdrop-blur-xs">
-          <img src={`${BASE_PATH}/azmera-logo.png`} alt="Azmera" className="w-full h-full object-cover object-top" />
-        </div>
-
-        <div className="relative z-10 max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#F59E0B] text-xs font-bold backdrop-blur-xs border border-[#F59E0B]/20">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Azmera Jobs • {t(lang, "tagline")}</span>
-          </div>
-
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight">
-            {t(lang, "welcome")}, {seeker.name.split(" ")[0]}! 👋
+    <div className="space-y-6 pb-16">
+      {/* Clean Header */}
+      <div className="bg-white dark:bg-[#131D2D] rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            Azmera Jobs · {t(lang, "tagline")}
+          </p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+            {t(lang, "welcome")}, {seeker.name.split(" ")[0]}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            <strong className="font-bold underline text-[#F59E0B]">{jobs.length}</strong>{" "}
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            <strong className="font-semibold text-slate-900 dark:text-white">{jobs.length}</strong>{" "}
             {t(lang, "showingJobs")}
           </p>
-
-          {/* Quick Search */}
-          <form
-            onSubmit={handleSearchSubmit}
-            className="pt-2 flex flex-col sm:flex-row gap-2"
-          >
-            <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 bg-white rounded-xl text-[#0A2540] shadow-xs">
-              <Search className="w-4 h-4 text-[#F59E0B] shrink-0" />
-              <input
-                type="text"
-                placeholder={t(lang, "searchPlaceholder")}
-                value={localSearch}
-                onChange={(e) => setLocalSearch(e.target.value)}
-                className="w-full text-xs text-[#0A2540] outline-none"
-              />
-            </div>
-            <div className="sm:w-52 flex items-center gap-2 px-3 py-2.5 bg-white rounded-xl text-[#0A2540] shadow-xs">
-              <MapPin className="w-4 h-4 text-[#0A2540] shrink-0" />
-              <select
-                value={localLocation}
-                onChange={(e) => setLocalLocation(e.target.value)}
-                className="w-full text-xs text-[#0A2540] outline-none cursor-pointer"
-              >
-                <option value="">{t(lang, "allLocations")}</option>
-                {ETHIOPIAN_LOCATIONS.filter((l) => !l.includes("All Locations")).map(
-                  (loc) => (
-                    <option key={loc} value={loc}>
-                      {loc}
-                    </option>
-                  )
-                )}
-              </select>
-            </div>
-            <button
-              type="submit"
-              className="px-5 py-2.5 bg-[#F59E0B] hover:bg-[#D97706] text-[#0A2540] font-black text-xs rounded-xl shadow-xs transition-colors shrink-0"
-            >
-              {t(lang, "findJobs")}
-            </button>
-          </form>
         </div>
+
+        <form
+          onSubmit={handleSearchSubmit}
+          className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto sm:min-w-[360px]"
+        >
+          <div className="flex-1 flex items-center gap-2 px-3 py-2 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+            <Search className="w-4 h-4 text-slate-400 shrink-0" />
+            <input
+              type="text"
+              placeholder={t(lang, "searchPlaceholder")}
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
+              className="w-full text-xs bg-transparent outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            className="px-4 py-2 bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] font-semibold text-xs rounded-xl transition-colors shrink-0 cursor-pointer"
+          >
+            {t(lang, "findJobs")}
+          </button>
+        </form>
       </div>
 
       {/* Application Status Summary Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div
           onClick={() => setTab("applications")}
-          className="p-4 rounded-2xl border shadow-xs hover:border-[#0A2540] transition-all cursor-pointer"
-          style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+          className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold" style={{ color: "var(--text-muted)" }}>{t(lang, "totalApplied")}</span>
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "var(--bg)", color: "var(--text)" }}>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t(lang, "totalApplied")}</span>
+            <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center">
               <FileCheck2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-extrabold mt-2" style={{ color: "var(--text)" }}>
+          <div className="text-2xl font-bold mt-2 text-slate-900 dark:text-white tabular-nums">
             {applications.length}
           </div>
-          <span className="text-[11px] font-medium flex items-center gap-1 mt-1" style={{ color: "var(--primary)" }}>
+          <span className="text-[11px] font-medium flex items-center gap-1 mt-1 text-[#0A2540] dark:text-[#F59E0B]">
             {t(lang, "activeCandidacies")} <ChevronRight className="w-3 h-3" />
           </span>
         </div>
 
         <div
           onClick={() => setTab("applications")}
-          className="p-4 rounded-2xl border shadow-xs hover:border-[#0A2540] transition-all cursor-pointer"
-          style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+          className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold" style={{ color: "var(--text-muted)" }}>{t(lang, "underReview")}</span>
-            <div className="w-8 h-8 rounded-lg bg-[#0A2540]/5 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t(lang, "underReview")}</span>
+            <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-extrabold mt-2" style={{ color: "var(--text)" }}>
+          <div className="text-2xl font-bold mt-2 text-slate-900 dark:text-white tabular-nums">
             {underReviewCount}
           </div>
           <span className="text-[11px] text-[#0A2540] dark:text-[#F59E0B] font-medium mt-1 block">

@@ -90,9 +90,9 @@ export default function BillingPaymentsView() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => handlePurchasePackage(MOCK_PRICING_PACKAGES[1])}
-            className="px-5 py-3 rounded-2xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold shadow-md shadow-[#0A2540]/20 flex items-center gap-2 transition-all cursor-pointer hover:scale-[1.02]"
+            className="px-4 py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
           >
-            <Zap className="w-4 h-4 text-[#F59E0B] dark:text-[#0A2540]" />
+            <Zap className="w-4 h-4" />
             <span>Top-up / Post Featured Job (1,500 ETB)</span>
           </button>
         </div>
@@ -100,28 +100,28 @@ export default function BillingPaymentsView() {
 
       {/* Active Corporate Retainer Banner */}
       {retainerSubscription?.active && (
-        <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-emerald-600 to-[#0A2540] text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-5 rounded-2xl bg-[#0A2540] dark:bg-[#131D2D] border border-slate-200 dark:border-slate-700 text-white shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-black uppercase tracking-wider">
-              Active Corporate Retainer • {retainerSubscription.remainingDays} Days Left
+            <span className="px-2.5 py-0.5 rounded-md bg-white/15 text-[10px] font-bold uppercase tracking-wider">
+              Active Corporate Retainer · {retainerSubscription.remainingDays} Days Left
             </span>
-            <h2 className="text-base sm:text-lg font-black">
+            <h2 className="text-base sm:text-lg font-bold">
               {retainerSubscription.planName} — Unlimited Monthly Vacancies Unlocked
             </h2>
-            <p className="text-xs text-emerald-100">
-              Dedicated Specialist: <strong>{retainerSubscription.specialistName}</strong> • Priority Telegram &amp; Web Pinning active
+            <p className="text-xs text-slate-300">
+              Dedicated Specialist: <strong>{retainerSubscription.specialistName}</strong> · Priority Telegram &amp; Web Pinning active
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setTab("company-profile")}
-              className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
             >
               Customize Portal Banner
             </button>
             <button
               onClick={() => setTab("post-job")}
-              className="px-4 py-2 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#0A2540] text-xs font-black cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#0B111B] text-xs font-semibold cursor-pointer"
             >
               Post Unlimited Job (0 ETB)
             </button>
@@ -152,8 +152,8 @@ export default function BillingPaymentsView() {
         <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Active Featured Jobs</span>
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-[#F59E0B] flex items-center justify-center font-bold text-xs">
-              🔥
+            <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-[#D97706] dark:text-[#F59E0B] flex items-center justify-center">
+              <Zap className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl sm:text-3xl font-black mt-2 text-slate-900 dark:text-white">
@@ -247,14 +247,14 @@ export default function BillingPaymentsView() {
             {MOCK_PRICING_PACKAGES.map((pkg) => (
               <div
                 key={pkg.id}
-                className={`rounded-3xl p-6 flex flex-col justify-between transition-all relative border ${
+                className={`rounded-2xl p-6 flex flex-col justify-between transition-colors relative border ${
                   pkg.recommended
-                    ? "bg-white dark:bg-[#101E33] border-amber-400 shadow-xl shadow-amber-500/10 ring-2 ring-amber-400/30"
-                    : "bg-white dark:bg-[#101E33] border-slate-200 dark:border-slate-800 shadow-xs"
+                    ? "bg-white dark:bg-[#131D2D] border-2 border-[#0A2540] dark:border-[#F59E0B] shadow-sm"
+                    : "bg-white dark:bg-[#131D2D] border-slate-200 dark:border-slate-800 shadow-xs"
                 }`}
               >
                 {pkg.recommended && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-gradient-to-r from-amber-500 to-amber-600 text-white text-[10px] font-black rounded-full shadow-md uppercase tracking-wide">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0B111B] text-[10px] font-bold rounded-md uppercase tracking-wide">
                     {pkg.badge}
                   </div>
                 )}

@@ -40,6 +40,7 @@ import {
   Layers,
   FileCheck,
   Calendar,
+  CreditCard,
 } from "lucide-react";
 
 export default function LandingView() {
@@ -153,38 +154,33 @@ export default function LandingView() {
 
   return (
     <div className="flex flex-col min-h-screen theme-bg theme-text">
-      {/* ── 1. TALENTHUB STYLE HERO SECTION (CENTERED + 3-ZONE SEARCH CAPSULE + 4-COLUMN STATS) ── */}
-      <section className="relative overflow-hidden pt-12 pb-16 md:pt-16 md:pb-20 border-b border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-[#F9FBFA] via-[#FFFFFF] to-[#F3F7F5] dark:from-[#060D17] dark:via-[#091526] dark:to-[#0C1B2E]">
-        {/* Soft ambient background warmth & dot matrix */}
-        <div className="absolute inset-0 hero-grid-pattern opacity-40 pointer-events-none" />
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[min(92vw,720px)] h-[360px] bg-gradient-to-r from-[#F59E0B]/15 via-amber-300/10 to-[#0A2540]/10 rounded-full blur-3xl pointer-events-none" />
-
+      {/* ── 1. HERO SECTION ── */}
+      <section className="relative pt-12 pb-16 md:pt-16 md:pb-20 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B111B]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          {/* Top Pill Tag - Azmera Official */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 dark:bg-[#F59E0B]/15 border border-amber-200 dark:border-[#F59E0B]/30 text-xs font-bold text-[#B45309] dark:text-[#FBBF24] shadow-xs mb-6">
-            <span className="text-[#F59E0B] dark:text-[#FBBF24]">✦</span>
+          {/* Eyebrow */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-6">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
             <span>{t(lang, "heroBadge")}</span>
           </div>
 
-          {/* Centered High-Impact Headline with Underline Bar */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-[#0A2540] dark:text-white tracking-tight leading-[1.15] max-w-4xl mx-auto">
+          {/* Centered Editorial Headline */}
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-[#0A2540] dark:text-white tracking-tight leading-[1.12] max-w-4xl mx-auto">
             {t(lang, "heroTitlePart1")}
             <br />
-            <span className="relative inline-block mt-2 sm:mt-3">
+            <span className="text-[#D97706] dark:text-[#F59E0B] inline-block mt-1 sm:mt-2">
               {t(lang, "heroTitlePart2")}
-              <span className="absolute -bottom-1 sm:-bottom-2 left-0 right-0 h-2 sm:h-3 bg-[#F59E0B] rounded-full" />
             </span>
           </h1>
 
           {/* Centered Subtitle */}
-          <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto mt-6 text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
+          <p className="text-sm sm:text-base max-w-2xl mx-auto mt-5 text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
             {t(lang, "heroSubtitle")}
           </p>
 
-          {/* Centerpiece: The Floating Search Capsule (3 distinct fields + Azmera Gold CTA) */}
+          {/* Search Bar */}
           <form
             onSubmit={handleHeroSearch}
-            className="mt-10 p-2 sm:p-2.5 rounded-2xl md:rounded-full bg-white dark:bg-[#101E33] border border-slate-200/90 dark:border-slate-700/80 shadow-xl shadow-[#0A2540]/10 dark:shadow-black/60 flex flex-col md:flex-row items-center gap-2 max-w-4xl mx-auto transition-all focus-within:border-[#F59E0B] focus-within:ring-4 focus-within:ring-[#F59E0B]/15"
+            className="mt-9 p-2 rounded-2xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col md:flex-row items-center gap-2 max-w-4xl mx-auto transition-colors focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B]"
           >
             {/* Field 1: Keyword search */}
             <div className="flex-1 w-full flex items-center gap-3 px-4 py-2">
@@ -264,7 +260,7 @@ export default function LandingView() {
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full md:w-auto px-7 py-3.5 bg-[#F59E0B] hover:bg-[#D97706] text-[#0A2540] font-extrabold text-sm sm:text-base rounded-xl md:rounded-full shadow-lg shadow-[#F59E0B]/25 flex items-center justify-center gap-2 cursor-pointer transition-all hover:scale-[1.02] shrink-0"
+              className="w-full md:w-auto px-6 py-3 bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] font-semibold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shrink-0"
             >
               <span>{t(lang, "searchJobs")}</span>
               <ArrowRight className="w-4 h-4" />
@@ -273,14 +269,14 @@ export default function LandingView() {
 
           {/* Popular Search Suggestions */}
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-            <span className="font-bold text-slate-700 dark:text-slate-300">{t(lang, "popular")}</span>
+            <span className="font-semibold text-slate-700 dark:text-slate-300">{t(lang, "popular")}</span>
             {[
               "Software & Next.js",
               "Ethiopian Skylight Hotel",
               "TDRF Mekelle (NGO)",
               "Commercial Bank",
               "Bole, Addis Ababa",
-              "⚡ Fast-Track Direct Apply",
+              "Fast-Track Direct Apply",
             ].map((term) => (
               <button
                 key={term}
@@ -293,7 +289,7 @@ export default function LandingView() {
                     setTab("search");
                   }
                 }}
-                className="px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] text-slate-600 dark:text-slate-300 hover:border-[#F59E0B] hover:text-[#0A2540] dark:hover:text-[#F59E0B] text-xs font-semibold transition-colors shadow-2xs cursor-pointer"
+                className="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#131D2D] text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 hover:text-[#0A2540] dark:hover:text-white text-xs font-medium transition-colors cursor-pointer"
               >
                 {term}
               </button>
@@ -301,45 +297,45 @@ export default function LandingView() {
           </div>
 
           {/* Live Platform Stats Strip */}
-          <div className="mt-14 max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 text-center">
-            <div className="py-4 px-3">
-              <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0A2540] dark:text-white tracking-tight">
+          <div className="mt-12 max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 text-center">
+            <div className="py-3 px-3">
+              <div className="text-2xl sm:text-3xl font-bold text-[#0A2540] dark:text-white tracking-tight tabular-nums">
                 {jobs.filter((j) => j.approved !== false && j.status === "Active").length}
               </div>
-              <div className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400 mt-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">
                 {t(lang, "activeJobs")}
               </div>
             </div>
-            <div className="py-4 px-3">
-              <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0A2540] dark:text-white tracking-tight">
+            <div className="py-3 px-3">
+              <div className="text-2xl sm:text-3xl font-bold text-[#0A2540] dark:text-white tracking-tight tabular-nums">
                 {companies.length}
               </div>
-              <div className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400 mt-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">
                 {t(lang, "companies")}
               </div>
             </div>
-            <div className="py-4 px-3">
-              <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0A2540] dark:text-white tracking-tight">
+            <div className="py-3 px-3">
+              <div className="text-2xl sm:text-3xl font-bold text-[#0A2540] dark:text-white tracking-tight tabular-nums">
                 {candidates.length}
               </div>
-              <div className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400 mt-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">
                 {t(lang, "jobSeekersCount")}
               </div>
             </div>
-            <div className="py-4 px-3">
-              <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0A2540] dark:text-white tracking-tight">
+            <div className="py-3 px-3">
+              <div className="text-2xl sm:text-3xl font-bold text-[#0A2540] dark:text-white tracking-tight tabular-nums">
                 100%
               </div>
-              <div className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400 mt-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">
                 {t(lang, "adminVerifiedLabel")}
               </div>
             </div>
           </div>
 
-          {/* Azmera Job Matchmaking Banner & Girl Mascot Spotlight */}
-          <div className="mt-12 max-w-4xl mx-auto p-5 sm:p-6 rounded-3xl border-2 border-amber-200 dark:border-amber-900/60 bg-gradient-to-r from-amber-50/90 via-white to-amber-50/90 dark:from-[#111C2E] dark:via-[#132238] dark:to-[#111C2E] shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 text-left">
+          {/* Azmera Job Matchmaking Banner */}
+          <div className="mt-10 max-w-4xl mx-auto p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#131D2D] flex flex-col md:flex-row items-center justify-between gap-5 text-left">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-3 border-[#F59E0B] shadow-md overflow-hidden bg-white shrink-0">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white shrink-0">
                 <img
                   src={`${BASE_PATH}/azmera-logo.png`}
                   alt="Azmera Jobs Logo"
@@ -348,34 +344,34 @@ export default function LandingView() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                  <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                     Azmera Job Connect
                   </span>
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#0A2540] text-[#F59E0B] dark:bg-[#F59E0B] dark:text-[#0A2540]">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                     {t(lang, "verifiedOnly")}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 max-w-md font-medium leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 max-w-md leading-relaxed">
                   {t(lang, "jobMatchDesc")}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 w-full md:w-auto shrink-0">
+            <div className="flex items-center gap-2.5 w-full md:w-auto shrink-0">
               <a
                 href={AZMERA_TELEGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 md:flex-initial px-5 py-3 rounded-2xl bg-[#0088cc] hover:bg-[#0077b5] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-md cursor-pointer transition-transform hover:scale-[1.02]"
+                className="flex-1 md:flex-initial px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-[#0A2540] dark:text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
                 <span>{t(lang, "applyTelegram")}</span>
               </a>
               <button
                 onClick={() => goEmployerTab("post-job", "Sign in with an Employer account to post a job.")}
-                className="flex-1 md:flex-initial px-5 py-3 rounded-2xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-md cursor-pointer transition-transform hover:scale-[1.02]"
+                className="flex-1 md:flex-initial px-4 py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
-                <Building2 className="w-4 h-4 text-[#F59E0B] dark:text-[#0A2540]" />
+                <Building2 className="w-3.5 h-3.5" />
                 <span>{t(lang, "postJobNavy")}</span>
               </button>
             </div>
@@ -384,52 +380,58 @@ export default function LandingView() {
       </section>
 
       {/* ── 2. TRUSTED BY INDUSTRY LEADERS & ENTERPRISES ── */}
-      <section className="py-10 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070F1A]">
+      <section className="py-9 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B111B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-center text-xs font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-6">
+          <p className="text-center text-[11px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-5">
             {t(lang, "trustedBy")}
           </p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4 items-center justify-center">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-center justify-center">
             {[
-              { name: "Ethiopian Skylight", tag: "Hospitality & Hotels", icon: "🏨" },
-              { name: "Dashen Bank", tag: "Commercial Banking", icon: "🏛️" },
-              { name: "Chapa Technologies", tag: "FinTech Switch", icon: "💳" },
-              { name: "UNICEF Ethiopia", tag: "Humanitarian Org", icon: "🇺🇳" },
-              { name: "TDRF Tigray", tag: "Relief Fund", icon: "🤝" },
-              { name: "Kuraz Technologies", tag: "Design & Software", icon: "💻" },
-            ].map((co, i) => (
-              <div
-                key={i}
-                className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0A1628] hover:border-[#F59E0B] transition-all flex items-center gap-3 group cursor-pointer"
-                onClick={() => {
-                  setSearchQuery(co.name);
-                  setTab("search");
-                }}
-              >
-                <span className="text-xl">{co.icon}</span>
-                <div className="truncate">
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#F59E0B]">
-                    {co.name}
-                  </h4>
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate block">
-                    {co.tag}
-                  </span>
-                </div>
-              </div>
-            ))}
+              { name: "Ethiopian Skylight", tag: "Hospitality & Hotels", Icon: Building2 },
+              { name: "Dashen Bank", tag: "Commercial Banking", Icon: Landmark },
+              { name: "Chapa Technologies", tag: "FinTech Switch", Icon: CreditCard },
+              { name: "UNICEF Ethiopia", tag: "Humanitarian Org", Icon: Globe2 },
+              { name: "TDRF Tigray", tag: "Relief Fund", Icon: Users },
+              { name: "Kuraz Technologies", tag: "Design & Software", Icon: Code },
+            ].map((co, i) => {
+              const Icon = co.Icon;
+              return (
+                <button
+                  type="button"
+                  key={i}
+                  className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] hover:border-slate-300 dark:hover:border-slate-600 transition-colors flex items-center gap-2.5 text-left group cursor-pointer"
+                  onClick={() => {
+                    setSearchQuery(co.name);
+                    setTab("search");
+                  }}
+                >
+                  <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="truncate">
+                    <h4 className="text-xs font-semibold text-slate-900 dark:text-white truncate group-hover:text-[#0A2540] dark:group-hover:text-[#F59E0B]">
+                      {co.name}
+                    </h4>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate block">
+                      {co.tag}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ── 3. BENTO GRID: THE AZMERA RECRUITMENT ADVANTAGE ── */}
-      <section className="py-16 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="text-center max-w-3xl mx-auto mb-12 space-y-2">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0A2540]/5 dark:bg-[#F59E0B]/10 text-xs font-bold text-[#0A2540] dark:text-[#FBBF24]">
-            <Zap className="w-3.5 h-3.5 text-[#F59E0B]" />
+      {/* ── 3. THE AZMERA RECRUITMENT ADVANTAGE ── */}
+      <section className="py-14 md:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+            <Zap className="w-3.5 h-3.5 text-[#D97706] dark:text-[#F59E0B]" />
             <span>{t(lang, "modernRecruitmentStandard")}</span>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
             {t(lang, "recruitmentAdvantageTitle")}
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -437,28 +439,28 @@ export default function LandingView() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Bento Card 1: Fast-Track Direct Apply (Large) */}
-          <div className="md:col-span-2 p-8 rounded-3xl border-2 border-amber-300 dark:border-amber-800/80 bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-white dark:to-[#101E33] shadow-md space-y-4 flex flex-col justify-between">
+          <div className="md:col-span-2 p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs space-y-4 flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-2xl bg-[#F59E0B] text-[#0A2540] flex items-center justify-center font-black text-xl shadow-md">
-                  ⚡
+                <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-[#D97706] dark:text-[#F59E0B] border border-amber-200/70 dark:border-amber-800/60 flex items-center justify-center">
+                  <Zap className="w-5 h-5" />
                 </div>
-                <span className="px-3 py-1 rounded-full bg-[#F59E0B] text-[#0A2540] font-black text-xs">
+                <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[11px]">
                   {t(lang, "verifiedOnly")}
                 </span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+              <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                 {t(lang, "directScreeningTitle")}
               </h3>
-              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-normal max-w-xl">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
                 {t(lang, "directScreeningDesc")}
               </p>
             </div>
 
-            <div className="pt-4 border-t border-amber-200 dark:border-amber-900/60 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-amber-900 dark:text-amber-200">
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 <span>{t(lang, "zeroAgencyFee")}</span>
               </div>
@@ -467,21 +469,21 @@ export default function LandingView() {
                   setActiveJobTab("direct");
                   setTab("search");
                 }}
-                className="px-4 py-2 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="px-4 py-2 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
               >
                 <span>{t(lang, "viewFastTrack")}</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B] dark:text-[#0A2540]" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
 
           {/* Bento Card 2: 100% Salary Transparency */}
-          <div className="p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-md space-y-4 flex flex-col justify-between">
+          <div className="p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs space-y-4 flex flex-col justify-between">
             <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center font-bold">
-                <Award className="w-6 h-6" />
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/60 flex items-center justify-center">
+                <Award className="w-5 h-5" />
               </div>
-              <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                 {t(lang, "salaryTransparencyTitle")}
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -489,23 +491,23 @@ export default function LandingView() {
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60">
-              <span className="text-[11px] font-extrabold text-emerald-900 dark:text-emerald-300 block">
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">
                 {t(lang, "topCompRangeLabel")}
               </span>
-              <span className="text-base font-black text-emerald-700 dark:text-emerald-400">
+              <span className="text-sm font-bold text-slate-900 dark:text-white">
                 {t(lang, "compRangeVal")}
               </span>
             </div>
           </div>
 
           {/* Bento Card 3: Structured Job Circulars & Attachments */}
-          <div className="p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-md space-y-4 flex flex-col justify-between">
+          <div className="p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs space-y-4 flex flex-col justify-between">
             <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#0A2540]/5 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
-                <FileText className="w-6 h-6" />
+              <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
+                <FileText className="w-5 h-5" />
               </div>
-              <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                 {t(lang, "wordCircularTitle")}
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -513,24 +515,24 @@ export default function LandingView() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
               <FileCheck className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B]" />
               <span>{t(lang, "downloadToR")}</span>
             </div>
           </div>
 
           {/* Bento Card 4: Multi-Regional Footprint (Large) */}
-          <div className="md:col-span-2 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-md space-y-4 flex flex-col justify-between">
+          <div className="md:col-span-2 p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs space-y-4 flex flex-col justify-between">
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-2xl bg-[#0A2540]/5 dark:bg-[#F59E0B]/10 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
-                  <Globe2 className="w-6 h-6" />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
+                  <Globe2 className="w-5 h-5" />
                 </div>
-                <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Addis Ababa • Mekelle • Hawassa • Dire Dawa
+                <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">
+                  Addis Ababa · Mekelle · Hawassa · Dire Dawa
                 </span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+              <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                 {t(lang, "multiRegionalTitle")}
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
@@ -539,16 +541,16 @@ export default function LandingView() {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-center font-bold">
+              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-center font-semibold text-slate-700 dark:text-slate-200">
                 Addis Ababa (3,100+)
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-center font-bold">
+              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-center font-semibold text-slate-700 dark:text-slate-200">
                 Mekelle (140+)
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-center font-bold">
+              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-center font-semibold text-slate-700 dark:text-slate-200">
                 Hawassa (280+)
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-center font-bold">
+              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-center font-semibold text-slate-700 dark:text-slate-200">
                 Dire Dawa (210+)
               </div>
             </div>
@@ -571,17 +573,17 @@ export default function LandingView() {
 
             {/* Filter Tabs */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-              {[
+              {([
                 { id: "all", label: t(lang, "allHandpickedTab") },
                 { id: "direct", label: t(lang, "fastTrackTab") },
                 { id: "hospitality", label: t(lang, "hospitalityTab") },
                 { id: "ngo", label: t(lang, "ngoTab") },
                 { id: "tech", label: t(lang, "techTab") },
                 { id: "banking", label: t(lang, "bankingTab") },
-              ].map((tab) => (
+              ] as const).map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveJobTab(tab.id as any)}
+                  onClick={() => setActiveJobTab(tab.id)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${activeJobTab === tab.id
                     ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] shadow-sm"
                     : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#F59E0B]"
@@ -600,11 +602,7 @@ export default function LandingView() {
               return (
                 <div
                   key={job.id}
-                  className={`rounded-3xl bg-white dark:bg-[#101E33] hover:shadow-xl hover:border-[#F59E0B] transition-all p-5 sm:p-6 flex flex-col justify-between group ${
-                    job.featured
-                      ? "border-2 border-amber-400/90 dark:border-amber-500/80 ring-1 ring-amber-400/20"
-                      : "border border-slate-200 dark:border-slate-700/80"
-                  }`}
+                  className="rounded-2xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-600 transition-colors p-5 flex flex-col justify-between group"
                 >
                   <div>
                     {/* Top Row: Company & Bookmark */}
@@ -613,19 +611,19 @@ export default function LandingView() {
                         <img
                           src={job.companyLogo}
                           alt={job.companyName}
-                          className="w-12 h-12 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 bg-white shrink-0 shadow-2xs"
+                          className="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-700 bg-white shrink-0"
                         />
                         <div className="truncate">
-                          <div className="flex items-center gap-1 truncate">
-                            <span className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+                          <div className="flex items-center gap-1.5 truncate">
+                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
                               {job.companyName}
                             </span>
                             {job.verified && (
-                              <ShieldCheck className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#38BDF8] shrink-0" />
+                              <ShieldCheck className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B] shrink-0" />
                             )}
                           </div>
                           <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5 truncate">
-                            <MapPin className="w-3 h-3 text-[#0A2540] dark:text-[#F59E0B] shrink-0" />
+                            <MapPin className="w-3 h-3 shrink-0" />
                             {job.location}
                           </span>
                         </div>
@@ -633,74 +631,69 @@ export default function LandingView() {
 
                       <button
                         onClick={() => toggleSaveJob(job.id)}
-                        className={`p-2 rounded-xl border transition-colors cursor-pointer shrink-0 ${saved
+                        className={`p-2 rounded-lg border transition-colors cursor-pointer shrink-0 ${saved
                           ? "bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-[#D97706]"
                           : "border-slate-200 dark:border-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                           }`}
                         title={saved ? "Saved" : "Save job"}
+                        aria-label={saved ? "Saved" : "Save job"}
                       >
                         <Bookmark
-                          className={`w-4 h-4 ${saved ? "fill-[#F59E0B] text-[#F59E0B]" : ""}`}
+                          className={`w-4 h-4 ${saved ? "fill-[#D97706] text-[#D97706]" : ""}`}
                         />
                       </button>
                     </div>
 
                     {/* Job Title */}
-                    <h3
+                    <button
+                      type="button"
                       onClick={() => selectJob(job.id)}
-                      className="font-extrabold text-base text-slate-900 dark:text-white group-hover:text-[#F59E0B] transition-colors cursor-pointer line-clamp-1"
+                      className="text-left font-bold text-base text-slate-900 dark:text-white group-hover:text-[#0A2540] dark:group-hover:text-[#F59E0B] transition-colors cursor-pointer line-clamp-1"
                     >
                       {job.title}
-                    </h3>
+                    </button>
 
                     {/* Description Excerpt */}
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">
                       {stripRichFormatting(job.description)}
                     </p>
 
-                    {/* Tags: Featured, Openings, Direct Apply & Type */}
-                    <div className="flex flex-wrap gap-1.5 mt-3.5">
+                    {/* Clean restrained tags (max 1-2 highlights) + inline metadata */}
+                    <div className="flex flex-wrap items-center gap-2 mt-3.5">
                       {job.featured && (
-                        <span className="px-2.5 py-1 rounded-lg text-[11px] font-black bg-gradient-to-r from-amber-500 to-amber-600 text-white flex items-center gap-1 shadow-2xs">
-                          🔥 {t(lang, "featuredGoldBadge")}
+                        <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/50">
+                          {t(lang, "featuredGoldBadge")}
                         </span>
                       )}
-                      {job.directAgentApply && (
-                        <span className="px-2.5 py-1 rounded-lg text-[11px] font-black bg-[#F59E0B] text-[#0A2540] flex items-center gap-1 shadow-2xs">
-                          ⚡ {t(lang, "directApplyBadge")}
+                      {job.directAgentApply && !job.featured && (
+                        <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                          {t(lang, "directApplyBadge")}
                         </span>
                       )}
-                      {job.openingsCount && (
-                        <span className="px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60 flex items-center gap-1">
-                          🔥 {job.openingsCount} {t(lang, "vacanciesWord")}
-                        </span>
-                      )}
-                      <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                        {tJobType(lang, job.type)}
-                      </span>
-                      <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#EEF4FA] dark:bg-slate-800 text-[#0A2540] dark:text-slate-200 border border-slate-200 dark:border-slate-700">
-                        {tWorkplaceType(lang, job.workplaceType)}
+                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        {tJobType(lang, job.type)} · {tWorkplaceType(lang, job.workplaceType)}
+                        {job.openingsCount ? ` · ${job.openingsCount} ${t(lang, "vacanciesWord")}` : ""}
                       </span>
                     </div>
                   </div>
 
                   {/* Bottom: Salary and Apply */}
-                  <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
                     <div>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-semibold uppercase tracking-wider">
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium uppercase tracking-wider">
                         {t(lang, "salary")}
                       </span>
-                      <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-[#FBBF24]">
+                      <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                         {formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency || "ETB")}
                       </span>
                     </div>
 
                     <button
                       onClick={() => selectJob(job.id)}
-                      className="px-4 py-2 rounded-xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold transition-all shadow-xs hover:shadow-md flex items-center gap-1.5 cursor-pointer hover:scale-[1.02]"
+                      className="px-3.5 py-2 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       <span>{t(lang, "viewDetails")}</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B] dark:text-[#0A2540]" />
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
@@ -711,10 +704,10 @@ export default function LandingView() {
           <div className="mt-8 text-center">
             <button
               onClick={() => setTab("search")}
-              className="px-6 py-3 rounded-2xl bg-white dark:bg-[#101E33] border-2 border-slate-200 dark:border-slate-700 hover:border-[#F59E0B] text-xs font-extrabold text-slate-900 dark:text-white inline-flex items-center gap-2 cursor-pointer transition-all hover:scale-105"
+              className="px-5 py-2.5 rounded-xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-500 text-xs font-semibold text-slate-900 dark:text-white inline-flex items-center gap-2 cursor-pointer transition-colors"
             >
               <span>{t(lang, "exploreAllJobsBtn")} ({jobs.length})</span>
-              <ChevronRight className="w-4 h-4 text-[#F59E0B]" />
+              <ChevronRight className="w-4 h-4 text-slate-400" />
             </button>
           </div>
         </div>
@@ -1136,20 +1129,20 @@ export default function LandingView() {
             </div>
 
             {/* Featured Post (Most Popular) */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#101E33] border-2 border-amber-400 shadow-xl shadow-amber-500/10 flex flex-col justify-between space-y-4 relative ring-2 ring-amber-400/20">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-[#F59E0B] text-[#0A2540] text-[10px] font-black rounded-full uppercase shadow-md">
+            <div className="p-6 rounded-2xl bg-white dark:bg-[#131D2D] border-2 border-[#0A2540] dark:border-[#F59E0B] shadow-sm flex flex-col justify-between space-y-4 relative">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0B111B] text-[10px] font-bold rounded-md uppercase">
                 {t(lang, "mostPopular")}
               </div>
               <div className="space-y-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#D97706] dark:text-[#F59E0B]">
                   {t(lang, "featuredPlan")}
                 </span>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                   {t(lang, "featuredVacancyTitle")}
                 </h3>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-black text-amber-600 dark:text-amber-400">1,500</span>
-                  <span className="text-xs font-bold text-slate-500">{t(lang, "per30Days")}</span>
+                  <span className="text-3xl font-bold text-slate-900 dark:text-white">1,500</span>
+                  <span className="text-xs font-semibold text-slate-500">{t(lang, "per30Days")}</span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   {t(lang, "featuredPlanDesc")}
@@ -1180,7 +1173,7 @@ export default function LandingView() {
                     title: "Featured Post Payment",
                   })
                 }
-                className="w-full py-3 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-[#0A2540] text-xs font-black shadow-md shadow-[#F59E0B]/20 transition-all cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] text-xs font-semibold transition-colors cursor-pointer"
               >
                 {t(lang, "pay1500Etb")}
               </button>
@@ -1235,17 +1228,17 @@ export default function LandingView() {
             </div>
 
             {/* Monthly Hotel & Corporate Retainer */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#101E33] border border-emerald-300/80 dark:border-emerald-800/70 shadow-xs flex flex-col justify-between space-y-4">
+            <div className="p-6 rounded-2xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4">
               <div className="space-y-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                   {t(lang, "retainerPlanTag")}
                 </span>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                   {t(lang, "retainerPlanTitle")}
                 </h3>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-black text-slate-900 dark:text-white">5,000</span>
-                  <span className="text-xs font-bold text-slate-500">{t(lang, "perMonthLabel")}</span>
+                  <span className="text-3xl font-bold text-slate-900 dark:text-white">5,000</span>
+                  <span className="text-xs font-semibold text-slate-500">{t(lang, "perMonthLabel")}</span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   {t(lang, "retainerPlanDesc")}
@@ -1276,7 +1269,7 @@ export default function LandingView() {
                     title: "Corporate Retainer Subscription",
                   })
                 }
-                className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-[#0A2540] hover:text-white dark:bg-slate-800 dark:hover:bg-[#F59E0B] dark:hover:text-[#0B111B] text-slate-900 dark:text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 {t(lang, "pay5000Etb")}
               </button>
@@ -1286,25 +1279,24 @@ export default function LandingView() {
       </section>
 
       {/* ── 8. TELEGRAM COMMUNITY & ENTERPRISE CTA BANNER ── */}
-      <section className="bg-gradient-to-r from-[#0A2540] via-[#0D2947] to-[#0A2540] border-y border-[#F59E0B]/30 py-16 sm:py-20 text-white relative overflow-hidden">
-        <div className="max-w-5xl mx-auto px-4 text-center space-y-6 relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-[#F59E0B] text-xs font-extrabold border border-[#F59E0B]/30">
-            <Sparkles className="w-4 h-4" />
-            <span>{t(lang, "connectWithAzmera")}</span>
-          </div>
+      <section className="bg-[#0A2540] dark:bg-[#131D2D] border-y border-slate-200 dark:border-slate-800 py-14 sm:py-16 text-white">
+        <div className="max-w-4xl mx-auto px-4 text-center space-y-5">
+          <span className="inline-block px-3 py-1 rounded-md bg-white/10 text-amber-300 text-xs font-semibold">
+            {t(lang, "connectWithAzmera")}
+          </span>
 
-          <h2 className="text-2xl sm:text-5xl font-black tracking-tight">
+          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">
             {t(lang, "telegramBannerTitle")}
           </h2>
 
-          <p className="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
             {t(lang, "telegramBannerDesc")}
           </p>
 
           <div className="pt-2 flex flex-wrap justify-center items-center gap-3">
             <button
               onClick={() => setTab("role-selection")}
-              className="px-8 py-4 bg-[#F59E0B] hover:bg-[#D97706] text-[#0A2540] font-black text-sm rounded-2xl shadow-xl transition-all cursor-pointer hover:scale-105"
+              className="px-6 py-3 bg-[#F59E0B] hover:bg-[#D97706] text-[#0B111B] font-semibold text-sm rounded-xl transition-colors cursor-pointer"
             >
               {t(lang, "getStarted")}
             </button>
@@ -1313,7 +1305,7 @@ export default function LandingView() {
               href={AZMERA_TELEGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-8 py-4 bg-[#0088cc] hover:bg-[#0077b5] text-white font-bold text-sm rounded-2xl transition-all shadow-md flex items-center gap-2 cursor-pointer hover:scale-105"
+              className="px-6 py-3 bg-white/10 hover:bg-white/15 text-white font-semibold text-sm rounded-xl border border-white/20 transition-colors flex items-center gap-2 cursor-pointer"
             >
               <Send className="w-4 h-4" />
               <span>{t(lang, "joinTelegramBtn")}</span>
@@ -1321,7 +1313,7 @@ export default function LandingView() {
 
             <button
               onClick={() => goEmployerTab("post-job", "Sign in as an Employer to post a job.")}
-              className="px-8 py-4 bg-white/10 hover:bg-white/20 text-white font-bold text-sm rounded-2xl transition-all border border-white/30 cursor-pointer"
+              className="px-6 py-3 bg-transparent hover:bg-white/10 text-slate-200 font-semibold text-sm rounded-xl transition-colors border border-white/20 cursor-pointer"
             >
               {t(lang, "postJobNavy")}
             </button>
