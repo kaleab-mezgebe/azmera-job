@@ -237,10 +237,43 @@ export default function ManageJobsView() {
                     <span>Stats</span>
                   </button>
                   <button
+                    onClick={() => handleDuplicate(job)}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Duplicate</span>
+                  </button>
+                  <button
+                    onClick={() => setExtendJob(job)}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-amber-700 dark:text-amber-300 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>Extend</span>
+                  </button>
+                  <button
+                    onClick={() => handleTogglePause(job.id, effectiveStatus)}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    {effectiveStatus === "Paused" ? <Play className="w-3.5 h-3.5 text-emerald-500" /> : <Pause className="w-3.5 h-3.5 text-amber-500" />}
+                    <span>{effectiveStatus === "Paused" ? "Resume" : "Pause"}</span>
+                  </button>
+                  <button
                     onClick={() => closeJob(job.id)}
                     className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
                   >
                     {job.status === "Active" ? "Close" : "Reopen"}
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (window.confirm(`Delete vacancy "${job.title}" permanently?`)) {
+                        deleteJob(job.id);
+                      }
+                    }}
+                    aria-label={`Delete ${job.title}`}
+                    className="px-2.5 py-1.5 rounded-lg border border-red-200 dark:border-red-900 text-xs font-semibold text-red-600 dark:text-red-400 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete</span>
                   </button>
                 </div>
               </div>

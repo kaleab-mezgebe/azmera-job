@@ -168,6 +168,8 @@ interface AppContextType {
   setSelectedLocation: (loc: string) => void;
   selectedCategory: string;
   setSelectedCategory: (cat: string) => void;
+  fastTrackOnly: boolean;
+  setFastTrackOnly: (val: boolean) => void;
   // ── Toast ──
   toastMessage: string | null;
   toastType: "success" | "error" | "info";
@@ -248,6 +250,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("All Locations (Ethiopia)");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
+  const [fastTrackOnly, setFastTrackOnly] = useState(false);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastType, setToastType] = useState<"success" | "error" | "info">("success");
@@ -274,6 +277,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         } catch {
           // ignore
         }
+        return;
+      }
+      const employerOnlyPurposes = new Set([
+        "job_post_standard",
+        "job_post_featured",
+        "social_broadcast",
+        "talent_unlock",
+        "employer_subscription",
+      ]);
+      if (role === "seeker" && employerOnlyPurposes.has(options.purpose)) {
+        const msg = "Employer account required to purchase job posting or corporate packages.";
+        setToastMessage(msg);
+        setToastType("info");
+        setTimeout(() => setToastMessage((curr) => (curr === msg ? null : curr)), 3500);
         return;
       }
       setPaymentModalOptions(options);
@@ -1430,6 +1447,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setSelectedLocation,
         selectedCategory,
         setSelectedCategory,
+        fastTrackOnly,
+        setFastTrackOnly,
         toastMessage,
         toastType,
         showToast,

@@ -52,6 +52,7 @@ export default function LandingView() {
     candidates,
     setTab,
     selectJob,
+    selectCandidate,
     toggleSaveJob,
     isJobSaved,
     searchQuery,
@@ -60,6 +61,7 @@ export default function LandingView() {
     setSelectedLocation,
     selectedCategory,
     setSelectedCategory,
+    setFastTrackOnly,
     showToast,
     openPaymentModal,
     lang,
@@ -90,6 +92,7 @@ export default function LandingView() {
 
   const handleHeroSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    setFastTrackOnly(false);
     setSearchQuery(localSearch);
     if (localLocation) setSelectedLocation(localLocation);
     if (localCategory && localCategory !== "All Categories") {
@@ -293,9 +296,10 @@ export default function LandingView() {
                 key={term}
                 onClick={() => {
                   if (term.includes("Fast-Track")) {
-                    setActiveJobTab("direct");
+                    setFastTrackOnly(true);
                     setTab("search");
                   } else {
+                    setFastTrackOnly(false);
                     setSearchQuery(term);
                     setTab("search");
                   }
@@ -477,7 +481,7 @@ export default function LandingView() {
               </div>
               <button
                 onClick={() => {
-                  setActiveJobTab("direct");
+                  setFastTrackOnly(true);
                   setTab("search");
                 }}
                 className="px-4 py-2 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
@@ -741,7 +745,7 @@ export default function LandingView() {
           </div>
 
           <button
-            onClick={() => goEmployerTab("applicants", "Sign in with an Employer account to view candidates.")}
+            onClick={() => goEmployerTab("talent-sourcing", "Sign in with an Employer account to browse candidates.")}
             className="text-xs sm:text-sm font-bold text-[#0A2540] dark:text-[#F59E0B] hover:underline flex items-center gap-1 self-start sm:self-auto cursor-pointer"
           >
             <span>{t(lang, "viewFullTalentPipeline")}</span>
@@ -799,7 +803,12 @@ export default function LandingView() {
 
               <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800">
                 <button
-                  onClick={() => goEmployerTab("applicants", `Sign in as an Employer to view ${cand.name}'s profile.`)}
+                  onClick={() => {
+                    if (role === "employer") {
+                      selectCandidate(cand.id);
+                    }
+                    goEmployerTab("talent-sourcing", `Sign in as an Employer to view ${cand.name}'s profile.`);
+                  }}
                   className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-[#0A2540] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#0A2540] text-xs font-bold text-slate-800 dark:text-white transition-colors cursor-pointer"
                 >
                   {t(lang, "requestCandidateProfile")}
@@ -1434,7 +1443,7 @@ export default function LandingView() {
               <li>
                 <button
                   onClick={() => {
-                    setActiveJobTab("direct");
+                    setFastTrackOnly(true);
                     setTab("search");
                   }}
                   className="hover:text-[#F59E0B] transition-colors cursor-pointer"

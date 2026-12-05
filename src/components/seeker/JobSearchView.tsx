@@ -33,6 +33,8 @@ export default function JobSearchView() {
     setSelectedLocation,
     selectedCategory,
     setSelectedCategory,
+    fastTrackOnly,
+    setFastTrackOnly,
     jobAlertPrefs,
     setJobAlertPrefs,
     showToast,
@@ -84,13 +86,17 @@ export default function JobSearchView() {
       // Salary filter
       const matchesSalary = job.salaryMax >= minSalary;
 
+      // Fast-track filter
+      const matchesFastTrack = !fastTrackOnly || Boolean(job.directAgentApply);
+
       return (
         matchesQuery &&
         matchesLocation &&
         matchesCategory &&
         matchesType &&
         matchesExp &&
-        matchesSalary
+        matchesSalary &&
+        matchesFastTrack
       );
     });
   }, [
@@ -101,6 +107,7 @@ export default function JobSearchView() {
     selectedJobType,
     selectedExperience,
     minSalary,
+    fastTrackOnly,
   ]);
 
   const sortedJobs = useMemo(() => {
@@ -120,6 +127,7 @@ export default function JobSearchView() {
     setSelectedJobType("All Types");
     setSelectedExperience("All Experience");
     setMinSalary(0);
+    setFastTrackOnly(false);
   };
 
   const hasActiveFilters =
@@ -128,7 +136,8 @@ export default function JobSearchView() {
     selectedCategory !== "All Categories" ||
     selectedJobType !== "All Types" ||
     selectedExperience !== "All Experience" ||
-    minSalary > 0;
+    minSalary > 0 ||
+    fastTrackOnly;
 
   return (
     <div className="space-y-6 pb-20">
@@ -213,6 +222,18 @@ export default function JobSearchView() {
               {tCategory(lang, cat.name)}
             </button>
           ))}
+          <button
+            type="button"
+            aria-pressed={fastTrackOnly}
+            onClick={() => setFastTrackOnly(!fastTrackOnly)}
+            className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              fastTrackOnly
+                ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] shadow-xs"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            {t(lang, "fastTrackTab")}
+          </button>
         </div>
       </div>
 

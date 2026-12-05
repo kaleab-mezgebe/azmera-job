@@ -395,17 +395,24 @@ export default function AdminDashboardView() {
         method: "POST",
         body: JSON.stringify({ text, lang }),
       });
-      const data = (await res.json()) as { ok?: boolean; delivered?: boolean; channelId?: string; error?: string };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        sent?: boolean;
+        delivered?: boolean;
+        channelId?: string;
+        error?: string;
+      };
       if (!res.ok || !data?.ok) {
         showToast(data?.error || "Broadcast request failed.", "error");
         return;
       }
+      const published = Boolean(data.sent ?? data.delivered);
       setLastTelegramBroadcast("Just now");
       showToast(
-        data.delivered
+        published
           ? `Broadcast published live to ${data.channelId || AZMERA_TELEGRAM_HANDLE}!`
-          : `Broadcast recorded & queued (set TELEGRAM_BOT_TOKEN in .env for auto-posting).`,
-        data.delivered ? "success" : "info"
+          : data.error || `Broadcast logged & queued (set TELEGRAM_BOT_TOKEN in backend env for live posting).`,
+        published ? "success" : "info"
       );
     } catch {
       showToast("Network error publishing broadcast.", "error");

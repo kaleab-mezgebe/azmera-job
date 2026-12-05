@@ -44,6 +44,8 @@ export default function ApplicantsManagementView() {
   const {
     applications,
     candidates,
+    selectedCandidate: contextSelectedCandidate,
+    selectCandidate,
     jobs,
     updateApplicationStatus,
     showToast,
@@ -69,6 +71,13 @@ export default function ApplicantsManagementView() {
   const [statusFilter, setStatusFilter] = useState<string>("All");
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
   const [selectedApplication, setSelectedApplication] = useState<Application | undefined>(undefined);
+  const [handledContextCandId, setHandledContextCandId] = useState<string | null>(null);
+
+  if (contextSelectedCandidate && contextSelectedCandidate.id !== handledContextCandId) {
+    setHandledContextCandId(contextSelectedCandidate.id);
+    setSelectedCandidate(contextSelectedCandidate);
+    setSelectedApplication(applications.find((a) => a.candidateId === contextSelectedCandidate.id));
+  }
   const [interviewModalCandidate, setInterviewModalCandidate] = useState<Candidate | null>(null);
   const [cvPreviewUrl, setCvPreviewUrl] = useState<string | null>(null);
 
@@ -661,6 +670,7 @@ export default function ApplicantsManagementView() {
           onClose={() => {
             setSelectedCandidate(null);
             setSelectedApplication(undefined);
+            selectCandidate(null);
           }}
           onScheduleInterview={handleScheduleFromModal}
         />

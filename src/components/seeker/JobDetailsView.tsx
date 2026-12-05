@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useApp } from "@/context/AppContext";
+import { apiFetchRaw } from "@/lib/api";
 import { t, tCategory, tExperienceLevel, tJobType, tWorkplaceType } from "@/lib/i18n";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
 import { formatSalaryRange } from "@/lib/validation";
@@ -29,6 +30,7 @@ import {
   Download,
   Paperclip,
   Zap,
+  Flag,
 } from "lucide-react";
 import ApplyJobModal from "./ApplyJobModal";
 import RichDocumentRenderer from "@/components/common/RichDocumentRenderer";
@@ -50,6 +52,9 @@ export default function JobDetailsView() {
 
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("");
+  const [reportSubmitting, setReportSubmitting] = useState(false);
   const [nowMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
@@ -116,6 +121,38 @@ export default function JobDetailsView() {
       showToast("Job link ready to share!");
     }
     setShareMenuOpen(false);
+  };
+
+  const handleSubmitReport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reportReason.trim() || reportReason.trim().length < 5) {
+      showToast("Please describe the issue (at least 5 characters).", "error");
+      return;
+    }
+    setReportSubmitting(true);
+    try {
+      const res = await apiFetchRaw("/api/disputes", {
+        method: "POST",
+        body: JSON.stringify({
+          reportedItem: `${selectedJob.title} (${selectedJob.companyName})`,
+          category: "Vacancy Authenticity / Fee Report",
+          reason: reportReason.trim(),
+          severity: "High",
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      if (!res.ok || !data?.ok) {
+        showToast(data?.error || "Could not submit report.", "error");
+        return;
+      }
+      setReportReason("");
+      setReportOpen(false);
+      showToast("Report submitted securely to Azmera Trust & Safety.", "success");
+    } catch {
+      showToast("Network error submitting report.", "error");
+    } finally {
+      setReportSubmitting(false);
+    }
   };
 
   const shareText = `${selectedJob.title} at ${selectedJob.companyName} (${selectedJob.location}) — ${selectedJob.salaryMin.toLocaleString()}–${selectedJob.salaryMax.toLocaleString()} ETB on Azmera Jobs`;
@@ -674,6 +711,56 @@ export default function JobDetailsView() {
                   <ShieldCheck className="w-3.5 h-3.5" /> {t(lang, "verifiedBadgeText")}
                 </span>
               </div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
+              {!reportOpen ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (role === "guest") {
+                      showToast("Please sign in to report a listing issue.", "info");
+                      setTab("signin");
+                      return;
+                    }
+                    setReportOpen(true);
+                  }}
+                  className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Flag className="w-3.5 h-3.5" />
+                  <span>Report suspicious vacancy or fee demand</span>
+                </button>
+              ) : (
+                <form onSubmit={handleSubmitReport} className="space-y-2 text-xs">
+                  <label htmlFor="report-vacancy-reason" className="font-bold text-slate-800 dark:text-slate-200 block">
+                    Report Issue to Azmera Admin
+                  </label>
+                  <textarea
+                    id="report-vacancy-reason"
+                    rows={3}
+                    value={reportReason}
+                    onChange={(e) => setReportReason(e.target.value)}
+                    placeholder="Describe any fee demand, misleading salary, or scam concern..."
+                    className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none"
+                  />
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setReportOpen(false)}
+                      className="px-2.5 py-1 text-slate-500 font-semibold cursor-pointer"
+                    >
+                      {t(lang, "cancel")}
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={reportSubmitting}
+                      className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer disabled:opacity-60"
+                    >
+                      {reportSubmitting ? "Sending..." : "Submit Report"}
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           </div>
 

@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
+import { isValidUrl } from "@/lib/validation";
 import {
   User,
   Mail,
@@ -66,13 +67,13 @@ export default function SeekerProfileView() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  const [langList, setLangList] = useState([
-    { lang: "Amharic", level: "Native / Mother Tongue", badge: "Native" },
-    { lang: "English", level: "Professional Working Proficiency", badge: "Fluent" },
-    { lang: "Tigrigna", level: "Conversational Proficiency", badge: "Conversational" },
-    { lang: "Afaan Oromo", level: "Basic Working Knowledge", badge: "Basic" },
-  ]);
+  const languages = seeker.languages && seeker.languages.length > 0
+    ? seeker.languages
+    : ["Amharic (Native)", "English (Fluent)"];
   const [newLang, setNewLang] = useState("");
+  const portfolioLinks = seeker.portfolioLinks || [];
+  const [newLinkPlatform, setNewLinkPlatform] = useState("");
+  const [newLinkUrl, setNewLinkUrl] = useState("");
 
   const handleSaveBio = () => {
     setSeeker({ ...seeker, bio: bioText });
@@ -169,10 +170,49 @@ export default function SeekerProfileView() {
 
   const handleAddLanguage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newLang.trim()) return;
-    setLangList((prev) => [...prev, { lang: newLang.trim(), level: "Working Proficiency", badge: "Added" }]);
+    const cleaned = newLang.trim();
+    if (!cleaned) return;
+    if (languages.some((l) => l.toLowerCase() === cleaned.toLowerCase())) {
+      setNewLang("");
+      return;
+    }
+    setSeeker({ ...seeker, languages: [...languages, cleaned] });
     setNewLang("");
-    showToast("Language added to profile!");
+    showToast("Language saved to your profile!", "success");
+  };
+
+  const handleRemoveLanguage = (langItem: string) => {
+    setSeeker({
+      ...seeker,
+      languages: languages.filter((l) => l !== langItem),
+    });
+    showToast("Language removed", "info");
+  };
+
+  const handleAddPortfolioLink = (e: React.FormEvent) => {
+    e.preventDefault();
+    const platform = newLinkPlatform.trim();
+    const rawUrl = newLinkUrl.trim();
+    const url = rawUrl && !/^https?:\/\//i.test(rawUrl) ? `https://${rawUrl}` : rawUrl;
+    if (!platform || !isValidUrl(url)) {
+      showToast("Please enter a platform name and valid URL (https://...).", "error");
+      return;
+    }
+    setSeeker({
+      ...seeker,
+      portfolioLinks: [...portfolioLinks, { platform, url }],
+    });
+    setNewLinkPlatform("");
+    setNewLinkUrl("");
+    showToast("Portfolio link saved to your profile!", "success");
+  };
+
+  const handleRemovePortfolioLink = (urlToRemove: string) => {
+    setSeeker({
+      ...seeker,
+      portfolioLinks: portfolioLinks.filter((link) => link.url !== urlToRemove),
+    });
+    showToast("Link removed", "info");
   };
 
   const handleSavePreferences = () => {
@@ -505,20 +545,22 @@ export default function SeekerProfileView() {
                 <Plus className="w-3.5 h-3.5 text-[#F59E0B] dark:text-[#0A2540]" />
               </button>
             </form>
-            <div className="space-y-2">
-              {langList.map((l, idx) => (
-                <div
-                  key={idx}
-                  className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs"
+            <div className="flex flex-wrap gap-2">
+              {languages.map((langItem) => (
+                <span
+                  key={langItem}
+                  className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2"
                 >
-                  <div>
-                    <span className="font-bold text-slate-900 dark:text-white">{l.lang}</span>
-                    <p className="text-[11px] text-slate-400">{l.level}</p>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#0A2540]/10 dark:bg-[#F59E0B]/20 text-[#0A2540] dark:text-[#F59E0B]">
-                    {l.badge}
-                  </span>
-                </div>
+                  <span>{langItem}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveLanguage(langItem)}
+                    aria-label={`Remove ${langItem}`}
+                    className="text-slate-400 hover:text-red-500 cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
               ))}
             </div>
           </div>
@@ -560,28 +602,61 @@ export default function SeekerProfileView() {
             <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
               Portfolio &amp; External Links
             </h2>
+            <form onSubmit={handleAddPortfolioLink} className="space-y-2 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  placeholder="Platform (e.g. GitHub, LinkedIn)"
+                  value={newLinkPlatform}
+                  onChange={(e) => setNewLinkPlatform(e.target.value)}
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none"
+                />
+                <input
+                  type="text"
+                  placeholder="https://..."
+                  value={newLinkUrl}
+                  onChange={(e) => setNewLinkUrl(e.target.value)}
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-[#0A2540] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#0A2540] text-slate-800 dark:text-slate-200 font-bold cursor-pointer transition-colors"
+              >
+                + Add Portfolio Link
+              </button>
+            </form>
             <div className="space-y-2 text-xs">
-              {[
-                { name: "GitHub Portfolio", url: "https://github.com/dawit-bekele", label: "github.com/dawit-bekele" },
-                { name: "LinkedIn Profile", url: "https://linkedin.com/in/dawit-bekele", label: "linkedin.com/in/dawit-bekele" },
-                { name: "Personal Website", url: "https://dawitbekele.dev", label: "dawitbekele.dev" },
-              ].map((link, idx) => (
-                <a
-                  key={idx}
-                  href={link.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700 flex items-center justify-between hover:border-[#F59E0B] transition-colors group cursor-pointer"
-                >
-                  <div>
-                    <span className="font-bold text-slate-900 dark:text-white group-hover:text-[#F59E0B] transition-colors">
-                      {link.name}
-                    </span>
-                    <p className="text-[11px] text-slate-400 font-mono">{link.label}</p>
+              {portfolioLinks.length === 0 ? (
+                <p className="text-[11px] text-slate-400">No external portfolio links added yet.</p>
+              ) : (
+                portfolioLinks.map((link) => (
+                  <div
+                    key={link.url}
+                    className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2"
+                  >
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-w-0 flex-1 hover:text-[#F59E0B] transition-colors"
+                    >
+                      <span className="font-bold text-slate-900 dark:text-white block truncate">
+                        {link.platform}
+                      </span>
+                      <p className="text-[11px] text-slate-400 font-mono truncate">{link.url}</p>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePortfolioLink(link.url)}
+                      aria-label={`Remove ${link.platform}`}
+                      className="text-slate-400 hover:text-red-500 p-1 cursor-pointer shrink-0"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                  <span className="text-slate-400 group-hover:text-[#F59E0B]">↗</span>
-                </a>
-              ))}
+                ))
+              )}
             </div>
           </div>
 
@@ -735,7 +810,7 @@ export default function SeekerProfileView() {
               <div>
                 <h4 className="font-extrabold text-[#0A2540] dark:text-[#F59E0B] uppercase tracking-wider mb-1">Skills &amp; Languages</h4>
                 <p>{seeker.skills.join(" • ")}</p>
-                <p className="mt-1">{langList.map((l) => `${l.lang} (${l.badge})`).join(" • ")}</p>
+                <p className="mt-1">{languages.join(" • ")}</p>
               </div>
             </div>
           </div>

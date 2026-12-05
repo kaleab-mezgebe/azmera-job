@@ -33,6 +33,8 @@ import CandidateProfileModal from "./CandidateProfileModal";
 export default function TalentSourcingView() {
   const {
     candidates,
+    selectedCandidate: contextSelectedCandidate,
+    selectCandidate,
     jobs,
     company,
     setTab,
@@ -46,6 +48,12 @@ export default function TalentSourcingView() {
   const [selectedExp, setSelectedExp] = useState("All");
   const [activePoolId, setActivePoolId] = useState<string>("all");
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
+  const [handledContextCandId, setHandledContextCandId] = useState<string | null>(null);
+
+  if (contextSelectedCandidate && contextSelectedCandidate.id !== handledContextCandId) {
+    setHandledContextCandId(contextSelectedCandidate.id);
+    setSelectedCandidate(contextSelectedCandidate);
+  }
 
   // Invite modal state
   const [inviteCandidate, setInviteCandidate] = useState<Candidate | null>(null);
@@ -672,7 +680,10 @@ export default function TalentSourcingView() {
       {selectedCandidate && (
         <CandidateProfileModal
           candidate={selectedCandidate}
-          onClose={() => setSelectedCandidate(null)}
+          onClose={() => {
+            setSelectedCandidate(null);
+            selectCandidate(null);
+          }}
         />
       )}
     </div>

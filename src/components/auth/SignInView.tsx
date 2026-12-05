@@ -151,8 +151,10 @@ export default function SignInView() {
           </div>
 
           <div className="flex items-center justify-between text-xs" style={{ color: "var(--text-muted)" }}>
-            <label className="flex items-center gap-2 cursor-pointer">
+            <label htmlFor="signin-remember" className="flex items-center gap-2 cursor-pointer">
               <input
+                id="signin-remember"
+                name="remember"
                 type="checkbox"
                 defaultChecked
                 className="rounded border-[#E2E8F0] text-[#0A2540] focus:ring-[#F59E0B]"
