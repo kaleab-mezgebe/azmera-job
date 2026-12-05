@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 
 export default function SeekerApplicationsView() {
-  const { applications, interviews, selectJob, setTab, showToast, withdrawApplication, respondToInterview, lang } = useApp();
+  const { applications, interviews, jobs, selectJob, setTab, openConversationWith, withdrawApplication, respondToInterview, lang } = useApp();
   const [filterStatus, setFilterStatus] = useState<string>("All");
   const [activeMeetingState, setActiveMeetingState] = useState<{
     interview: Interview | null;
@@ -180,13 +180,14 @@ export default function SeekerApplicationsView() {
                           • {t(lang, "appliedOn")} {app.appliedDate}
                         </span>
                       </div>
-                      <h3
+                      <button
+                        type="button"
                         onClick={() => selectJob(app.jobId)}
-                        className="font-extrabold text-base transition-colors cursor-pointer hover:text-[#F59E0B]"
+                        className="text-left font-extrabold text-base transition-colors cursor-pointer hover:text-[#B45309] dark:hover:text-[#F59E0B]"
                         style={{ color: "var(--text)" }}
                       >
                         {app.jobTitle}
-                      </h3>
+                      </button>
                       <p className="text-xs flex items-center gap-1 mt-0.5" style={{ color: "var(--text-muted)" }}>
                         <MapPin className="w-3.5 h-3.5 text-[#F59E0B]" />
                         {app.location}
@@ -227,7 +228,7 @@ export default function SeekerApplicationsView() {
                             <span
                               className={`text-[10px] font-bold block truncate ${
                                 isCurrent
-                                  ? "text-[#F59E0B]"
+                                  ? "text-[#B45309] dark:text-[#F59E0B]"
                                   : isDone
                                   ? "text-[#0A2540] dark:text-slate-200"
                                   : "text-[#64748B]"
@@ -275,9 +276,15 @@ export default function SeekerApplicationsView() {
 
                   <div className="flex flex-wrap items-center gap-2">
                     <button
+                      type="button"
                       onClick={() => {
-                        setTab("messages");
-                        showToast(`Opened direct message thread for ${app.jobTitle}`);
+                        const targetJob = jobs.find((j) => j.id === app.jobId);
+                        openConversationWith({
+                          companyId: targetJob?.companyId || "comp-1",
+                          participantName: app.companyName,
+                          participantAvatar: app.companyLogo,
+                          jobTitle: app.jobTitle,
+                        });
                       }}
                       className="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold transition-colors cursor-pointer"
                     >

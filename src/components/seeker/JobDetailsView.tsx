@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useApp } from "@/context/AppContext";
 import { t, tCategory, tExperienceLevel, tJobType, tWorkplaceType } from "@/lib/i18n";
@@ -51,6 +51,15 @@ export default function JobDetailsView() {
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [nowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    if (!shareMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShareMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [shareMenuOpen]);
 
   const handleOpenApplyModal = () => {
     setShareMenuOpen(false);
@@ -200,9 +209,12 @@ export default function JobDetailsView() {
           <div className="flex items-center gap-2.5 self-start shrink-0 relative">
             <div className="relative">
               <button
+                type="button"
                 onClick={handleShare}
                 className="p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
                 title="Share job"
+                aria-label="Share job"
+                aria-expanded={shareMenuOpen}
               >
                 <Share2 className="w-4 h-4" />
               </button>
@@ -269,18 +281,23 @@ export default function JobDetailsView() {
 
                 return (
                   <>
-                    <div className="hidden sm:block sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-56 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] p-2 z-[70] space-y-1">
+                    <div className="hidden sm:block sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-56 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] p-2 z-[70] space-y-1">
                       {renderShareMenuBody(false)}
                     </div>
                     {typeof document !== "undefined" &&
                       createPortal(
-                        <div className="sm:hidden fixed inset-0 z-[80] flex items-end justify-center p-4 pb-24 bg-black/45">
+                        <div
+                          className="sm:hidden fixed inset-0 z-[80] flex items-end justify-center p-4 pb-24 bg-black/45"
+                          role="dialog"
+                          aria-modal="true"
+                          aria-label="Share opportunity"
+                        >
                           <div
                             className="fixed inset-0"
                             onClick={() => setShareMenuOpen(false)}
                             aria-hidden="true"
                           />
-                          <div className="relative w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] p-3 space-y-1">
+                          <div className="relative w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] p-3 space-y-1">
                             {renderShareMenuBody(true)}
                           </div>
                         </div>,
@@ -292,6 +309,7 @@ export default function JobDetailsView() {
             </div>
 
             <button
+              type="button"
               onClick={() => toggleSaveJob(selectedJob.id)}
               className={`p-3 rounded-2xl border transition-colors cursor-pointer ${
                 saved
@@ -299,6 +317,7 @@ export default function JobDetailsView() {
                   : "border-slate-200 dark:border-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
               }`}
               title={saved ? "Saved" : "Save Job"}
+              aria-label={saved ? "Remove saved job" : "Save job"}
             >
               <Bookmark className={`w-4 h-4 ${saved ? "fill-[#F59E0B] text-[#F59E0B]" : ""}`} />
             </button>
@@ -463,7 +482,7 @@ export default function JobDetailsView() {
           )}
 
           {/* About the Role */}
-          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-[#E2E8F0] dark:border-slate-800 space-y-4">
+          <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-[#E2E8F0] dark:border-slate-800 space-y-4">
             <h2 className="text-lg font-extrabold text-[#0A1C2E] dark:text-white">{t(lang, "roleOverview")}</h2>
             <RichDocumentRenderer content={selectedJob.description} />
 
@@ -519,7 +538,7 @@ export default function JobDetailsView() {
 
           {/* Official Attached Circulars & Downloadable Documents Shelf */}
           {selectedJob.attachments && selectedJob.attachments.length > 0 && (
-            <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-[#E2E8F0] dark:border-slate-800 shadow-xs space-y-4">
+            <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-[#E2E8F0] dark:border-slate-800 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-[#EEF4FA] dark:bg-slate-800 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center font-bold">
@@ -618,7 +637,7 @@ export default function JobDetailsView() {
         {/* Right 1 Col: Company Profile & Similar Jobs */}
         <div className="space-y-6">
           {/* Company Card */}
-          <div className="bg-white dark:bg-[#101E33] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
+          <div className="bg-white dark:bg-[#131D2D] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div className="flex items-center gap-3">
               <img
                 src={selectedJob.companyLogo}
@@ -651,7 +670,7 @@ export default function JobDetailsView() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">{t(lang, "verificationStandards")}:</span>
-                <span className="text-[#0A2540] dark:text-[#38BDF8] font-bold flex items-center gap-1">
+                <span className="text-[#0A2540] dark:text-sky-300 font-bold flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5" /> {t(lang, "verifiedBadgeText")}
                 </span>
               </div>
@@ -660,16 +679,17 @@ export default function JobDetailsView() {
 
           {/* Similar Openings */}
           {similarJobs.length > 0 && (
-            <div className="bg-white dark:bg-[#101E33] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-3">
+            <div className="bg-white dark:bg-[#131D2D] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-3">
               <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
                 {t(lang, "similarJobs")}
               </h3>
               <div className="space-y-3">
                 {similarJobs.map((sim) => (
-                  <div
+                  <button
+                    type="button"
                     key={sim.id}
                     onClick={() => selectJob(sim.id)}
-                    className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
+                    className="w-full text-left p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
                   >
                     <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
                       {sim.title}
@@ -678,7 +698,7 @@ export default function JobDetailsView() {
                     <span className="text-[11px] font-extrabold text-[#0A2540] dark:text-[#F59E0B] mt-1 block">
                       {formatSalaryRange(sim.salaryMin, sim.salaryMax, sim.salaryCurrency || "ETB")}
                     </span>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>

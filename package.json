@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import ./src/__tests__/ts-loader.mjs --experimental-strip-types --test src/__tests__/*.test.ts"
   },
   "dependencies": {
     "lucide-react": "^1.78.0",

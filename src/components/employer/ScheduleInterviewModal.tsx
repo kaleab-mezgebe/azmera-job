@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import { isTodayOrFutureDate, isValidEthiopianPhone, normalizeMeetingUrl } from "@/lib/validation";
@@ -49,6 +49,14 @@ export default function ScheduleInterviewModal({
   const [notes, setNotes] = useState(
     "Discussion regarding technical architecture, experience with high-load platforms, and team culture."
   );
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   const handleTypeChange = (newType: "Google Meet" | "In-person" | "Phone") => {
     setType(newType);
@@ -106,20 +114,27 @@ export default function ScheduleInterviewModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-[#101E33] z-10">
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="schedule-interview-modal-title"
+    >
+      <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-[#131D2D] z-10">
           <div>
             <span className="text-[10px] font-bold text-[#0A2540] dark:text-[#FBBF24] bg-[#0A2540]/10 dark:bg-[#F59E0B]/20 border border-[#0A2540]/15 dark:border-[#F59E0B]/30 px-2 py-0.5 rounded-md">
               Recruitment Coordination
             </span>
-            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white mt-1">
+            <h2 id="schedule-interview-modal-title" className="text-lg font-extrabold text-slate-900 dark:text-white mt-1">
               Schedule Interview with {candidate.name}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">{candidate.title}</p>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label={t(lang, "closeModal")}
             className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <X className="w-5 h-5" />

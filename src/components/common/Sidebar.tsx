@@ -64,7 +64,7 @@ export default function Sidebar() {
               <h3 className="font-extrabold text-sm truncate text-slate-900 dark:text-white">
                 Azmera Admin
               </h3>
-              <p className="text-[11px] truncate text-[#F59E0B] font-bold">
+              <p className="text-[11px] truncate text-[#B45309] dark:text-[#F59E0B] font-bold">
                 {t(lang, "administrator")}
               </p>
               <span className="inline-block mt-1 text-[9px] font-black uppercase rounded-md px-1.5 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
@@ -82,7 +82,7 @@ export default function Sidebar() {
                 <div className="w-16 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--border)" }}>
                   <div className="h-full rounded-full bg-[#0A2540] dark:bg-[#F59E0B]" style={{ width: `${seeker.profileCompletion}%` }} />
                 </div>
-                <span className="text-[10px] font-bold text-[#F59E0B]">{seeker.profileCompletion}%</span>
+                <span className="text-[10px] font-bold text-[#B45309] dark:text-[#F59E0B]">{seeker.profileCompletion}%</span>
               </div>
             </div>
           </div>

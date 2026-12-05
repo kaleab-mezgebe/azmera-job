@@ -135,7 +135,7 @@ export default function JobSearchView() {
       {/* Top Search & Filter Bar */}
       <div className="p-4 sm:p-5 rounded-3xl border shadow-xs space-y-3" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
         <div className="flex flex-col md:flex-row gap-2.5">
-          <div className="flex-1 flex items-center gap-2.5 px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33]">
+          <div className="flex-1 flex items-center gap-2.5 px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#131D2D]">
             <Search className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B] shrink-0" />
             <input
               type="text"
@@ -146,7 +146,9 @@ export default function JobSearchView() {
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
                 className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
@@ -161,12 +163,12 @@ export default function JobSearchView() {
               onChange={(e) => setSelectedLocation(e.target.value)}
               className="w-full text-xs text-slate-900 dark:text-white bg-transparent outline-none cursor-pointer"
             >
-              <option value="All Locations (Ethiopia)" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">
+              <option value="All Locations (Ethiopia)" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">
                 {t(lang, "allLocations")}
               </option>
               {ETHIOPIAN_LOCATIONS.filter((l) => !l.includes("All Locations")).map(
                 (loc) => (
-                  <option key={loc} value={loc} className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">
+                  <option key={loc} value={loc} className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">
                     {loc}
                   </option>
                 )
@@ -343,8 +345,8 @@ export default function JobSearchView() {
                 onChange={(e) => setSortBy(e.target.value as "latest" | "salary-high")}
                 className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1 text-xs font-semibold text-slate-900 dark:text-white outline-none cursor-pointer"
               >
-                <option value="latest" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">{t(lang, "newestFirst")}</option>
-                <option value="salary-high" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">{t(lang, "highestSalary")}</option>
+                <option value="latest" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">{t(lang, "newestFirst")}</option>
+                <option value="salary-high" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">{t(lang, "highestSalary")}</option>
               </select>
             </div>
 
@@ -504,6 +506,7 @@ export default function JobSearchView() {
 
                         <div className="flex items-center gap-2">
                           <button
+                            type="button"
                             onClick={() => toggleSaveJob(job.id)}
                             className={`p-2 rounded-xl border transition-colors cursor-pointer ${
                               saved
@@ -511,6 +514,7 @@ export default function JobSearchView() {
                                 : "border-slate-200 dark:border-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                             }`}
                             title={saved ? "Job saved" : "Bookmark job"}
+                            aria-label={saved ? "Remove saved job" : "Bookmark job"}
                           >
                             <Bookmark
                               className={`w-4 h-4 ${saved ? "fill-[#F59E0B] text-[#F59E0B]" : ""}`}

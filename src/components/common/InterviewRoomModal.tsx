@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import { normalizeMeetingUrl } from "@/lib/validation";
@@ -48,6 +48,14 @@ export default function InterviewRoomModal({
   const [draftLink, setDraftLink] = useState(normalizedLink || rawLink);
   const [isSavingLink, setIsSavingLink] = useState(false);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   const embedUrl = isJitsi
     ? `${normalizedLink}${normalizedLink.includes("#") ? "&" : "#"}config.prejoinPageEnabled=true&config.startWithAudioMuted=false`
     : normalizedLink;
@@ -78,10 +86,15 @@ export default function InterviewRoomModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto overflow-x-hidden">
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-150"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="interview-room-modal-title"
+    >
+      <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto overflow-x-hidden">
         {/* Sticky Header */}
-        <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3 sticky top-0 bg-white dark:bg-[#101E33] z-10">
+        <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3 sticky top-0 bg-white dark:bg-[#131D2D] z-10">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540]">
@@ -94,7 +107,7 @@ export default function InterviewRoomModal({
                 </span>
               )}
             </div>
-            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1.5 break-words">
+            <h2 id="interview-room-modal-title" className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1.5 break-words">
               {activeInterview?.jobTitle || fallbackTitle || "Scheduled Interview"}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -105,7 +118,7 @@ export default function InterviewRoomModal({
             type="button"
             onClick={onClose}
             className="shrink-0 p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label="Close interview room"
+            aria-label={t(lang, "closeModal")}
           >
             <X className="w-5 h-5" />
           </button>

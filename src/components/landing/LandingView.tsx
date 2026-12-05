@@ -41,6 +41,7 @@ import {
   FileCheck,
   Calendar,
   CreditCard,
+  X,
 } from "lucide-react";
 
 export default function LandingView() {
@@ -196,9 +197,10 @@ export default function LandingView() {
                 <button
                   type="button"
                   onClick={() => setLocalSearch("")}
-                  className="text-xs text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                  aria-label="Clear search"
+                  className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
                 >
-                  ✕
+                  <X className="w-4 h-4" />
                 </button>
               )}
             </div>
@@ -214,7 +216,7 @@ export default function LandingView() {
                 onChange={(e) => setLocalLocation(e.target.value)}
                 className="w-full bg-transparent text-sm sm:text-base text-slate-800 dark:text-slate-200 outline-none cursor-pointer font-medium"
               >
-                <option value="" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">
+                <option value="" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">
                   {t(lang, "heroLocationPlaceholder")}
                 </option>
                 {ETHIOPIAN_LOCATIONS.filter((l) => !l.includes("All Locations")).map(
@@ -222,7 +224,7 @@ export default function LandingView() {
                     <option
                       key={loc}
                       value={loc}
-                      className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white"
+                      className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white"
                     >
                       {loc}
                     </option>
@@ -242,14 +244,14 @@ export default function LandingView() {
                 onChange={(e) => setLocalCategory(e.target.value)}
                 className="w-full bg-transparent text-sm sm:text-base text-slate-800 dark:text-slate-200 outline-none cursor-pointer font-medium"
               >
-                <option value="All Categories" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">
+                <option value="All Categories" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">
                   {t(lang, "allCategories")}
                 </option>
                 {MOCK_CATEGORIES.map((cat) => (
                   <option
                     key={cat.id}
                     value={cat.name}
-                    className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white"
+                    className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white"
                   >
                     {tCategory(lang, cat.name)}
                   </option>
@@ -742,7 +744,7 @@ export default function LandingView() {
           {candidates.slice(0, 4).map((cand) => (
             <div
               key={cand.id}
-              className="p-5 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-sm hover:shadow-lg hover:border-[#F59E0B] transition-all flex flex-col justify-between group"
+              className="p-5 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-sm hover:shadow-lg hover:border-[#F59E0B] transition-all flex flex-col justify-between group"
             >
               <div>
                 <div className="flex items-start justify-between gap-3 mb-3">
@@ -800,10 +802,10 @@ export default function LandingView() {
       </section>
 
       {/* ── 6. TWO AUDIENCES: HOW AZMERA WORKS (DUAL FLOW) ── */}
-      <section id="how-it-works" className="py-16 md:py-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070F1A]">
+      <section id="how-it-works" className="py-16 md:py-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B111B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-            <span className="text-xs font-extrabold text-[#F59E0B] uppercase tracking-wider">
+            <span className="text-xs font-extrabold text-[#B45309] dark:text-[#F59E0B] uppercase tracking-wider">
               {t(lang, "streamlinedPlatform")}
             </span>
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white">
@@ -863,7 +865,7 @@ export default function LandingView() {
               ].map((item, i) => (
                 <div
                   key={i}
-                  className="p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#101E33] space-y-4 relative"
+                  className="p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#131D2D] space-y-4 relative"
                 >
                   <span className="text-3xl font-black text-[#0A2540] dark:text-[#F59E0B]">
                     {item.step}
@@ -905,9 +907,9 @@ export default function LandingView() {
               ].map((item, i) => (
                 <div
                   key={i}
-                  className="p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#101E33] space-y-4 relative"
+                  className="p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#131D2D] space-y-4 relative"
                 >
-                  <span className="text-3xl font-black text-[#F59E0B]">
+                  <span className="text-3xl font-black text-[#D97706] dark:text-[#F59E0B]">
                     {item.step}
                   </span>
                   <span className="block text-[11px] font-bold text-slate-500 uppercase">
@@ -966,7 +968,7 @@ export default function LandingView() {
           ].map((testi, i) => (
             <div
               key={i}
-              className="p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-sm flex flex-col justify-between space-y-4"
+              className="p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-sm flex flex-col justify-between space-y-4"
             >
               <div className="flex items-center gap-1 text-amber-400">
                 {[...Array(5)].map((_, idx) => (
@@ -997,7 +999,7 @@ export default function LandingView() {
       </section>
 
       {/* ── PRICING & PAYMENT GATEWAYS (TELEBIRR, CBE, M-PESA) ── */}
-      <section id="pricing" className="py-16 md:py-20 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#070F1A]">
+      <section id="pricing" className="py-16 md:py-20 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B111B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Header */}
           <div className="text-center max-w-2xl mx-auto space-y-2">
@@ -1015,7 +1017,7 @@ export default function LandingView() {
           {/* 3 Payment Methods Visual Banner */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Telebirr Card */}
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#101E33] border border-emerald-500/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-emerald-500/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3.5">
                 <div className="w-12 h-12 rounded-2xl bg-[#00843D] text-white flex items-center justify-center font-black text-sm shadow-md shadow-[#00843D]/20">
                   tb
@@ -1036,7 +1038,7 @@ export default function LandingView() {
             </div>
 
             {/* CBE Bank Card */}
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#101E33] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3.5">
                 <div className="w-12 h-12 rounded-2xl bg-[#0A2540] text-[#F59E0B] flex items-center justify-center font-black text-sm shadow-md">
                   CBE
@@ -1057,7 +1059,7 @@ export default function LandingView() {
             </div>
 
             {/* M-Pesa Card */}
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#101E33] border border-green-500/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-green-500/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3.5">
                 <div className="w-12 h-12 rounded-2xl bg-[#00B04F] text-white flex items-center justify-center font-black text-sm shadow-md shadow-[#00B04F]/20">
                   MP
@@ -1081,7 +1083,7 @@ export default function LandingView() {
           {/* Pricing Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {/* Standard Post */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#101E33] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4">
               <div className="space-y-3">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   {t(lang, "standardPlan")}
@@ -1180,7 +1182,7 @@ export default function LandingView() {
             </div>
 
             {/* Omnichannel VIP Broadcast */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#101E33] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4">
               <div className="space-y-3">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#0A2540] dark:text-[#F59E0B]">
                   {t(lang, "vipPlan")}
@@ -1335,9 +1337,9 @@ export default function LandingView() {
               </div>
               <div>
                 <span className="font-black text-base text-slate-900 dark:text-white">
-                  Azmera<span className="text-[#F59E0B]">Jobs</span>
+                  Azmera<span className="text-[#D97706] dark:text-[#F59E0B]">Jobs</span>
                 </span>
-                <p className="text-[10px] text-[#F59E0B] font-bold">
+                <p className="text-[10px] text-[#B45309] dark:text-[#F59E0B] font-bold">
                   {t(lang, "tagline")}
                 </p>
               </div>
@@ -1485,7 +1487,7 @@ export default function LandingView() {
               <li>Mekelle (Tigray Regional Center)</li>
               <li>Hawassa (Industrial &amp; Tourism)</li>
               <li>Dire Dawa (Commercial &amp; Trade)</li>
-              <li className="pt-2 text-[11px] text-[#F59E0B] font-bold">
+              <li className="pt-2 text-[11px] text-[#B45309] dark:text-[#F59E0B] font-bold">
                 {t(lang, "languageLabel")}: English • አማርኛ • Afaan Oromo • ትግርኛ
               </li>
             </ul>

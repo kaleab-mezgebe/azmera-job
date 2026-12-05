@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { Job } from "@/types";
 import { t, tStatus, tCategory, tJobType, tWorkplaceType } from "@/lib/i18n";
@@ -41,6 +41,17 @@ export default function ManageJobsView() {
   // Extend deadline modal state
   const [extendJob, setExtendJob] = useState<Job | null>(null);
   const [extendDays, setExtendDays] = useState<number>(14);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setAnalyticsJob(null);
+        setExtendJob(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const companyJobs = jobs.filter((j) => j.companyId === company.id);
 
@@ -111,7 +122,7 @@ export default function ManageJobsView() {
   return (
     <div className="space-y-6 pb-20">
       {/* Header */}
-      <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-black uppercase tracking-wider">
@@ -153,7 +164,7 @@ export default function ManageJobsView() {
               className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                 filter === st
                   ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] font-bold shadow-xs"
-                  : "bg-white dark:bg-[#101E33] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  : "bg-white dark:bg-[#131D2D] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
               }`}
             >
               {tStatus(lang, st)} ({count})
@@ -453,8 +464,13 @@ export default function ManageJobsView() {
 
       {/* ── JOB ANALYTICS MODAL ── */}
       {analyticsJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="analytics-modal-title"
+        >
+          <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <div className="flex items-center gap-2">
@@ -463,7 +479,7 @@ export default function ManageJobsView() {
                   </span>
                   <span className="text-xs text-slate-400 font-bold">• Real-time Metrics</span>
                 </div>
-                <h2 className="text-lg font-black text-slate-900 dark:text-white mt-1">
+                <h2 id="analytics-modal-title" className="text-lg font-black text-slate-900 dark:text-white mt-1">
                   {analyticsJob.title}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -472,7 +488,9 @@ export default function ManageJobsView() {
               </div>
 
               <button
+                type="button"
                 onClick={() => setAnalyticsJob(null)}
+                aria-label={t(lang, "closeModal")}
                 className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -551,22 +569,29 @@ export default function ManageJobsView() {
 
       {/* ── EXTEND DEADLINE MODAL ── */}
       {extendJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md p-6 sm:p-7 space-y-5">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="extend-deadline-modal-title"
+        >
+          <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md p-6 sm:p-7 space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-[#F59E0B] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-[#B45309] dark:text-[#F59E0B] flex items-center justify-center">
                   <Calendar className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
+                  <h3 id="extend-deadline-modal-title" className="font-extrabold text-sm text-slate-900 dark:text-white">
                     Extend Application Deadline
                   </h3>
                   <p className="text-[11px] text-slate-500">{extendJob.title}</p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setExtendJob(null)}
+                aria-label={t(lang, "closeModal")}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />

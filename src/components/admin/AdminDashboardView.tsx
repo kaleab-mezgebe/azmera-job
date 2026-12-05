@@ -44,6 +44,7 @@ import {
   FileText,
   ChevronDown,
   Layers,
+  Clock,
 } from "lucide-react";
 import { MOCK_COMPANIES, MOCK_JOBS } from "@/data/mockData";
 
@@ -455,7 +456,7 @@ export default function AdminDashboardView() {
       {/* ── 4 KPI CARDS ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Settled Revenue */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#101E33] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{t(lang, "totalSettledRevenue")}</span>
             <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -473,7 +474,7 @@ export default function AdminDashboardView() {
         </div>
 
         {/* Active Job Postings */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#101E33] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{t(lang, "activeJobPostings")}</span>
             <div className="w-8 h-8 rounded-xl bg-[#0A2540]/5 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
@@ -490,7 +491,7 @@ export default function AdminDashboardView() {
         </div>
 
         {/* Registered Enterprises */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#101E33] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{t(lang, "employersEnterprises")}</span>
             <div className="w-8 h-8 rounded-xl bg-[#0A2540]/5 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
@@ -506,7 +507,7 @@ export default function AdminDashboardView() {
         </div>
 
         {/* Active Candidates & Employees */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#101E33] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
+        <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{t(lang, "talentPoolLabel")}</span>
             <div className="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center">
@@ -523,7 +524,7 @@ export default function AdminDashboardView() {
       </div>
 
       {/* ── CATEGORIZED ADMIN NAVIGATION & DROPDOWN ── */}
-      <div className="bg-white dark:bg-[#101E33] p-4 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
+      <div className="bg-white dark:bg-[#131D2D] p-4 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Level 1: Clean Category Pills */}
           <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl overflow-x-auto no-scrollbar">
@@ -553,7 +554,7 @@ export default function AdminDashboardView() {
           <div className="relative shrink-0" ref={dropdownRef}>
             <button
               onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="w-full sm:w-auto flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] hover:border-[#F59E0B] text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer shadow-2xs"
+              className="w-full sm:w-auto flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] hover:border-[#F59E0B] text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer shadow-2xs"
             >
               <div className="flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
@@ -566,7 +567,7 @@ export default function AdminDashboardView() {
             </button>
 
             {dropdownOpen && (
-              <div className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-full sm:w-80 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-full sm:w-80 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 text-slate-400">
                   Categorized Admin Directory
                 </div>
@@ -627,7 +628,7 @@ export default function AdminDashboardView() {
 
       {/* ── TAB 1: JOB APPROVALS ── */}
       {adminTab === "approvals" && (
-        <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
+        <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
@@ -649,7 +650,84 @@ export default function AdminDashboardView() {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Cards View (Job Approvals) */}
+          <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+            {jobs
+              .filter(
+                (j) =>
+                  j.title.toLowerCase().includes(searchFilter.toLowerCase()) ||
+                  j.companyName.toLowerCase().includes(searchFilter.toLowerCase())
+              )
+              .sort((a, b) => {
+                const aScore = (a.packageType === "vip_broadcast" ? 2 : 0) + (a.featured ? 1 : 0);
+                const bScore = (b.packageType === "vip_broadcast" ? 2 : 0) + (b.featured ? 1 : 0);
+                return bScore - aScore;
+              })
+              .map((job) => {
+                const isApproved = job.approved !== false;
+                return (
+                  <div key={job.id} className="py-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img
+                          src={job.companyLogo}
+                          alt={job.companyName}
+                          className="w-9 h-9 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <div className="font-bold text-xs text-slate-900 dark:text-white truncate">
+                            {job.title}
+                          </div>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate block">
+                            {job.companyName} • {job.location}
+                          </span>
+                        </div>
+                      </div>
+                      {isApproved ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 shrink-0">
+                          <CheckCircle2 className="w-3 h-3" />
+                          {t(lang, "approvedLive")}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 shrink-0">
+                          <AlertCircle className="w-3 h-3" />
+                          {t(lang, "pendingVerification")}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
+                        {formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency || "ETB")}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => toggleApproveJob(job.id)}
+                          className={`px-3 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
+                            isApproved
+                              ? "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200"
+                              : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                          }`}
+                        >
+                          {isApproved ? t(lang, "revokeApproval") : t(lang, "approveListing")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => selectJob(job.id)}
+                          className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          title="Inspect Job View"
+                          aria-label={`Inspect ${job.title}`}
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider">
@@ -715,10 +793,11 @@ export default function AdminDashboardView() {
                                         : "pending";
                                     updateJob(job.id, { preScreeningStatus: next });
                                   }}
-                                  className="ml-2 text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 cursor-pointer"
+                                  className="ml-2 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 cursor-pointer"
                                   title="Click to advance 48h pre-screening SLA state"
                                 >
-                                  ⏱ 48h Screen: {job.preScreeningStatus}
+                                  <Clock className="w-3 h-3" />
+                                  <span>48h Screen: {job.preScreeningStatus}</span>
                                 </button>
                               )}
                             </div>
@@ -799,7 +878,7 @@ export default function AdminDashboardView() {
 
       {/* ── TAB 2: TELEBIRR / CBE / M-PESA AUDIT ── */}
       {adminTab === "payments" && (
-        <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
+        <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
@@ -821,7 +900,57 @@ export default function AdminDashboardView() {
             </button>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Cards View (Payment Audit) */}
+          <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+            {transactions.map((tx) => (
+              <div key={tx.id} className="py-4 space-y-2.5 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="font-mono font-bold text-slate-900 dark:text-white block">
+                      {tx.referenceNumber}
+                    </span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {tx.companyName || "Azmera Recruiter"}
+                    </span>
+                  </div>
+                  <span className="font-black text-slate-900 dark:text-white shrink-0">
+                    {tx.amount.toLocaleString()} ETB
+                  </span>
+                </div>
+                <p className="text-slate-600 dark:text-slate-300">{tx.purposeLabel}</p>
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <span
+                    className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
+                      tx.method === "telebirr"
+                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                        : tx.method === "cbe"
+                        ? "bg-[#EEF4FA] text-[#0A2540] dark:bg-slate-800 dark:text-slate-200"
+                        : "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300"
+                    }`}
+                  >
+                    {tx.method === "telebirr" ? "Telebirr" : tx.method === "cbe" ? "CBE Bank" : "M-Pesa"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const opened = openPrintableVatInvoice(tx);
+                      showToast(
+                        opened
+                          ? `VAT E-Receipt opened for Ref ${tx.referenceNumber}`
+                          : `VAT E-Receipt downloaded for Ref ${tx.referenceNumber}`,
+                        "success"
+                      );
+                    }}
+                    className="text-xs font-bold text-[#0A2540] hover:text-[#F59E0B] dark:text-[#F59E0B] underline cursor-pointer"
+                  >
+                    {t(lang, "viewReceipt")}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider">
@@ -895,7 +1024,7 @@ export default function AdminDashboardView() {
 
       {/* ── TAB 3: ENTERPRISE KYC ── */}
       {adminTab === "companies" && (
-        <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
+        <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
             <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
               Enterprise Verified Recruiter Directory
@@ -960,7 +1089,7 @@ export default function AdminDashboardView() {
 
       {/* ── TAB 4: TALENT DIRECTORY & PLACEMENTS ── */}
       {adminTab === "talent" && (
-        <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
+        <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
             <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
               Talent Matching &amp; Placement Fee Tracking
@@ -995,7 +1124,7 @@ export default function AdminDashboardView() {
                     {cand.bio}
                   </p>
                   <div className="pt-2 flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#F59E0B]">Commission: 2,000 ETB / Hire</span>
+                    <span className="font-bold text-[#B45309] dark:text-[#F59E0B]">Commission: 2,000 ETB / Hire</span>
                     <button
                       onClick={() => setSelectedTalentCandidate(cand)}
                       className="text-[#0A2540] dark:text-[#F59E0B] font-bold hover:underline cursor-pointer"
@@ -1012,7 +1141,7 @@ export default function AdminDashboardView() {
 
       {/* ── TAB 5: USER GOVERNANCE & SUSPENSION ── */}
       {adminTab === "users" && (
-        <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
+        <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
@@ -1027,7 +1156,57 @@ export default function AdminDashboardView() {
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Cards View (User Governance) */}
+          <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+            {usersList.map((usr) => (
+              <div key={usr.id} className="py-4 space-y-2.5 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
+                      <span className="truncate">{usr.name}</span>
+                      {usr.verified && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />}
+                    </div>
+                    <span className="text-[11px] text-slate-400 font-mono truncate block">{usr.email}</span>
+                  </div>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                      usr.status === "Active"
+                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                        : "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
+                    }`}
+                  >
+                    {usr.status}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">{usr.role}</span>
+                  <span>{usr.joined}</span>
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleUserStatus(usr.id)}
+                    className={`flex-1 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      usr.status === "Active"
+                        ? "bg-red-50 text-red-700 hover:bg-red-600 hover:text-white dark:bg-red-950/60 dark:text-red-300 border border-red-200 dark:border-red-900"
+                        : "bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs"
+                    }`}
+                  >
+                    {usr.status === "Active" ? t(lang, "suspendAccount") : t(lang, "reinstateUser")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAdminResetPassword(usr.id, usr.email)}
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs hover:bg-slate-100 cursor-pointer"
+                  >
+                    Reset Pass
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider">
@@ -1093,7 +1272,7 @@ export default function AdminDashboardView() {
 
       {/* ── TAB 6: DISPUTES & FRAUD REPORTS ── */}
       {adminTab === "disputes" && (
-        <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
+        <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
             <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
               Candidate Fraud Reports &amp; Recruitment Complaints
@@ -1143,8 +1322,9 @@ export default function AdminDashboardView() {
                       </button>
                     </>
                   ) : (
-                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
-                      ✓ {disp.status}
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{disp.status}</span>
                     </span>
                   )}
                 </div>
@@ -1156,7 +1336,7 @@ export default function AdminDashboardView() {
 
       {/* ── TAB 7: TELEGRAM BOT SYNDICATION ── */}
       {adminTab === "telegram" && (
-        <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-6">
+        <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-6">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between flex-wrap gap-3">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
@@ -1246,7 +1426,7 @@ export default function AdminDashboardView() {
 
       {/* ── TAB 8: AUDIT LOGS ── */}
       {adminTab === "audit" && (
-        <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
+        <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 space-y-4">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
             <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
               Platform Activity &amp; Security Audit Log

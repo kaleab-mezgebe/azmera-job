@@ -6,6 +6,7 @@ import Navbar from "@/components/common/Navbar";
 import Sidebar from "@/components/common/Sidebar";
 import MobileBottomNav from "@/components/common/MobileBottomNav";
 import Toast from "@/components/common/Toast";
+import { t } from "@/lib/i18n";
 
 // Landing & Auth
 import LandingView from "@/components/landing/LandingView";
@@ -39,7 +40,7 @@ import MessagesView from "@/components/common/MessagesView";
 import AdminDashboardView from "@/components/admin/AdminDashboardView";
 
 function MainContent() {
-  const { role, tab } = useApp();
+  const { role, tab, lang } = useApp();
 
   const renderView = () => {
     // Auth and Guest routes
@@ -89,6 +90,12 @@ function MainContent() {
 
   return (
     <div className="min-h-screen flex flex-col theme-bg theme-text overflow-x-clip">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#0A2540] focus:text-white dark:focus:bg-[#F59E0B] dark:focus:text-[#0B111B] focus:text-xs focus:font-bold focus:shadow-lg"
+      >
+        {t(lang, "skipToContent")}
+      </a>
       <Navbar />
 
       <div className="flex-1 flex w-full min-w-0">
@@ -96,7 +103,9 @@ function MainContent() {
         {role !== "guest" && <Sidebar />}
 
         <main
-          className={`flex-1 min-w-0 w-full pb-24 lg:pb-8 ${
+          id="main-content"
+          tabIndex={-1}
+          className={`flex-1 min-w-0 w-full pb-24 lg:pb-8 focus:outline-none ${
             isPublicLanding ? "" : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8"
           }`}
         >

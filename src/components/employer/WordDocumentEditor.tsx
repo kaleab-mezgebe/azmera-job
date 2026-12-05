@@ -174,7 +174,7 @@ export default function WordDocumentEditor({
             onClick={() => setViewMode("edit")}
             className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               viewMode === "edit"
-                ? "bg-white dark:bg-[#101E33] text-[#0A2540] dark:text-[#F59E0B] shadow-2xs"
+                ? "bg-white dark:bg-[#131D2D] text-[#0A2540] dark:text-[#F59E0B] shadow-2xs"
                 : "text-slate-600 dark:text-slate-400"
             }`}
           >
@@ -186,7 +186,7 @@ export default function WordDocumentEditor({
             onClick={() => setViewMode("preview")}
             className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               viewMode === "preview"
-                ? "bg-white dark:bg-[#101E33] text-[#0A2540] dark:text-[#F59E0B] shadow-2xs"
+                ? "bg-white dark:bg-[#131D2D] text-[#0A2540] dark:text-[#F59E0B] shadow-2xs"
                 : "text-slate-600 dark:text-slate-400"
             }`}
           >
@@ -242,6 +242,7 @@ export default function WordDocumentEditor({
                 onClick={() => onChangeFlyerImage(undefined)}
                 className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-black/80 cursor-pointer"
                 title="Remove banner"
+                aria-label="Remove banner"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -282,6 +283,7 @@ export default function WordDocumentEditor({
                       }
                       className="p-1 text-slate-400 hover:text-red-500 cursor-pointer shrink-0"
                       title="Remove attachment"
+                      aria-label={`Remove ${att.name}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

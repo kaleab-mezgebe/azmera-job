@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { apiFetchRaw } from "@/lib/api";
 import { Job } from "@/types";
@@ -39,6 +39,14 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
     `Dear ${job.companyName} Hiring Team,\n\nI am writing to express my strong interest in the ${job.title} position at your organization. With my practical background in ${job.skills.slice(0, 3).join(", ")}, I am confident I can contribute to your team's goals.\n\nThank you for considering my application.\n\nSincerely,\n${seeker.name}`
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -122,10 +130,15 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="apply-job-modal-title"
+    >
+      <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
         {/* Header */}
-        <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start sm:items-center justify-between gap-3 sticky top-0 bg-white dark:bg-[#101E33] z-10">
+        <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start sm:items-center justify-between gap-3 sticky top-0 bg-white dark:bg-[#131D2D] z-10">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[11px] font-bold text-[#0A2540] dark:text-[#FBBF24] bg-[#0A2540]/10 dark:bg-[#F59E0B]/20 border border-[#0A2540]/15 dark:border-[#F59E0B]/30 px-2 py-0.5 rounded-md">
@@ -135,13 +148,15 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                 {step === 1 ? "Application Details" : "Review & Submit"}
               </span>
             </div>
-            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1 break-words">
+            <h2 id="apply-job-modal-title" className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1 break-words">
               {t(lang, "applyForPosition")}: {job.title}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{job.companyName} • {job.location}</p>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label={t(lang, "closeModal")}
             className="shrink-0 p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -206,10 +221,12 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                   ? seeker.cvList
                   : [{ id: "cv-default", name: seeker.cvFileName, size: seeker.cvFileSize, updatedAt: "Verified" }]
                 ).map((cv) => (
-                  <div
+                  <button
+                    type="button"
                     key={cv.id}
+                    aria-pressed={selectedCv === cv.name}
                     onClick={() => setSelectedCv(cv.name)}
-                    className={`p-3.5 rounded-2xl border-2 flex items-center justify-between cursor-pointer transition-all ${
+                    className={`w-full text-left p-3.5 rounded-2xl border-2 flex items-center justify-between cursor-pointer transition-all ${
                       selectedCv === cv.name
                         ? "border-[#F59E0B] bg-amber-50/60 dark:bg-amber-950/30"
                         : "border-slate-200 dark:border-slate-700 hover:border-[#F59E0B]/40"
@@ -220,12 +237,12 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                         <FileText className="w-5 h-5" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        <span className="block text-xs font-bold text-slate-900 dark:text-white truncate">
                           {cv.name}
-                        </h4>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        </span>
+                        <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">
                           {cv.updatedAt} • {cv.size}
-                        </p>
+                        </span>
                       </div>
                     </div>
                     <div
@@ -239,14 +256,16 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                         <div className="w-1.5 h-1.5 rounded-full bg-[#0A2540]" />
                       )}
                     </div>
-                  </div>
+                  </button>
                 ))}
 
                 {/* Custom Uploaded CV if present */}
                 {customCvName && (
-                  <div
+                  <button
+                    type="button"
+                    aria-pressed={selectedCv === customCvName}
                     onClick={() => setSelectedCv(customCvName)}
-                    className={`p-3.5 rounded-2xl border-2 flex items-center justify-between cursor-pointer transition-all ${
+                    className={`w-full text-left p-3.5 rounded-2xl border-2 flex items-center justify-between cursor-pointer transition-all ${
                       selectedCv === customCvName
                         ? "border-[#F59E0B] bg-amber-50/60 dark:bg-amber-950/30"
                         : "border-slate-200 dark:border-slate-700"
@@ -257,12 +276,12 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                         <FileText className="w-5 h-5" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        <span className="block text-xs font-bold text-slate-900 dark:text-white truncate">
                           {customCvName}
-                        </h4>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        </span>
+                        <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">
                           Newly uploaded PDF document
-                        </p>
+                        </span>
                       </div>
                     </div>
                     <div
@@ -276,7 +295,7 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                         <div className="w-1.5 h-1.5 rounded-full bg-[#0A2540]" />
                       )}
                     </div>
-                  </div>
+                  </button>
                 )}
 
                 {/* Upload New CV Box */}
@@ -312,7 +331,7 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                 rows={5}
                 value={coverLetter}
                 onChange={(e) => setCoverLetter(e.target.value)}
-                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs text-slate-900 dark:text-white outline-none leading-relaxed"
+                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#131D2D] text-xs text-slate-900 dark:text-white outline-none leading-relaxed"
                 placeholder="Explain why you are the best candidate for this opening..."
               />
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { t, tStatus } from "@/lib/i18n";
 import { Candidate, Application } from "@/types";
@@ -38,11 +38,24 @@ export default function CandidateProfileModal({
   const { updateApplicationStatus, showToast, openPaymentModal, lang } = useApp();
   const [isHiredOrUnlocked, setIsHiredOrUnlocked] = useState(false);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="candidate-profile-modal-title"
+    >
+      <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between sticky top-0 bg-white dark:bg-[#101E33] z-10">
+        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between sticky top-0 bg-white dark:bg-[#131D2D] z-10">
           <div className="flex items-center gap-4">
             <img
               src={candidate.avatar}
@@ -51,7 +64,7 @@ export default function CandidateProfileModal({
             />
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                <h2 id="candidate-profile-modal-title" className="text-lg font-extrabold text-slate-900 dark:text-white">
                   {candidate.name}
                 </h2>
                 {application && (
@@ -77,7 +90,9 @@ export default function CandidateProfileModal({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label={t(lang, "closeModal")}
             className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -229,7 +244,7 @@ export default function CandidateProfileModal({
                 >
                   <div className="flex items-center justify-between">
                     <h4 className="font-bold text-xs text-slate-900 dark:text-white">{work.role}</h4>
-                    <span className="text-[10px] font-bold text-[#0A2540] dark:text-[#38BDF8]">
+                    <span className="text-[10px] font-bold text-[#0A2540] dark:text-sky-300">
                       {work.duration}
                     </span>
                   </div>
@@ -252,7 +267,7 @@ export default function CandidateProfileModal({
                 className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700"
               >
                 <h4 className="font-bold text-xs text-slate-900 dark:text-white">{edu.degree}</h4>
-                <p className="text-xs text-[#0A2540] dark:text-[#38BDF8] font-medium">{edu.institution}</p>
+                <p className="text-xs text-[#0A2540] dark:text-sky-300 font-medium">{edu.institution}</p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {edu.field} • Class of {edu.graduationYear}
                 </p>

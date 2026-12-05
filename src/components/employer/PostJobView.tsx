@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import { isTodayOrFutureDate } from "@/lib/validation";
@@ -26,6 +26,10 @@ import {
   FileText,
   Check,
   Clock,
+  Star,
+  Landmark,
+  Building2,
+  Code,
 } from "lucide-react";
 
 const WORKING_HOUR_PRESETS = [
@@ -112,6 +116,15 @@ export default function PostJobView() {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isAiGenerating, setIsAiGenerating] = useState(false);
 
+  useEffect(() => {
+    if (!isPreviewOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsPreviewOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isPreviewOpen]);
+
   const handleAiGenerateDescription = () => {
     const jobTitle = title.trim() || "Senior Full Stack Software Engineer";
     if (!title.trim()) setTitle(jobTitle);
@@ -161,7 +174,7 @@ We are seeking an exceptionally talented and motivated **${jobTitle}** to join o
         "Amharic & English Communication",
       ]);
 
-      showToast(`✨ AI drafted full description & requirements for "${jobTitle}"!`, "success");
+      showToast(`AI drafted full description & requirements for "${jobTitle}"!`, "success");
     }, 700);
   };
 
@@ -575,7 +588,7 @@ We are building high-resilience payment infrastructure powering digital commerce
   return (
     <div className="space-y-6 pb-20 max-w-4xl mx-auto">
       {/* Header */}
-      <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-[11px] font-bold text-[#0A2540] dark:text-[#FBBF24] uppercase tracking-wider">
             Talent Acquisition Form
@@ -601,7 +614,7 @@ We are building high-resilience payment infrastructure powering digital commerce
       </div>
 
       {/* 2-Step Stepper: 1 Job details -> 2 Review & submit */}
-      <div className="bg-white dark:bg-[#101E33] p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#131D2D] p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3 sm:gap-5">
           <button
             type="button"
@@ -687,7 +700,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                 }`}
             >
               <FileText className="w-4 h-4" />
-              <span>📄 {t(lang, "advancedWordModeLabel")}</span>
+              <span>{t(lang, "advancedWordModeLabel")}</span>
             </button>
           </div>
         </>
@@ -696,7 +709,7 @@ We are building high-resilience payment infrastructure powering digital commerce
       {/* ── EXPRESS 60-SECOND FORM (STEP 1) ── */}
       {step === 1 && postMode === "express" ? (
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
+          <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
             {/* 1-Click Popular Job Presets */}
             <div>
               <span className="text-xs font-extrabold text-slate-900 dark:text-white block mb-2">
@@ -1020,7 +1033,7 @@ We are building high-resilience payment infrastructure powering digital commerce
         /* ── ADVANCED WORD CIRCULAR FORM (STEP 1) ── */
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Section 1: Basic Information */}
-          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+          <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] flex items-center justify-center text-xs font-black">
                 1
@@ -1040,7 +1053,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                   placeholder="e.g. Senior Full Stack Engineer (Next.js & Python)"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs text-slate-900 dark:text-white outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#131D2D] text-xs text-slate-900 dark:text-white outline-none"
                 />
                 <div className="text-right mt-1 text-[11px] font-mono text-slate-500 dark:text-slate-400">
                   {title.length}/100 characters
@@ -1067,10 +1080,10 @@ We are building high-resilience payment infrastructure powering digital commerce
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#131D2D] text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
                 >
                   {MOCK_CATEGORIES.map((c) => (
-                    <option key={c.id} value={c.name} className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">
+                    <option key={c.id} value={c.name} className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">
                       {c.name}
                     </option>
                   ))}
@@ -1085,12 +1098,12 @@ We are building high-resilience payment infrastructure powering digital commerce
                   required
                   value={type}
                   onChange={(e) => setType(e.target.value as JobType)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#131D2D] text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
                 >
-                  <option value="Full-time" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Full-time</option>
-                  <option value="Contract" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Contract</option>
-                  <option value="Part-time" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Part-time</option>
-                  <option value="Internship" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Internship</option>
+                  <option value="Full-time" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">Full-time</option>
+                  <option value="Contract" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">Contract</option>
+                  <option value="Part-time" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">Part-time</option>
+                  <option value="Internship" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">Internship</option>
                 </select>
               </div>
 
@@ -1102,12 +1115,12 @@ We are building high-resilience payment infrastructure powering digital commerce
                   required
                   value={experienceLevel}
                   onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#131D2D] text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
                 >
-                  <option value="Entry Level (0-1 yrs)" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Entry Level (0-1 yrs)</option>
-                  <option value="Mid Level (2-4 yrs)" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Mid Level (2-4 yrs)</option>
-                  <option value="Senior Level (5+ yrs)" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Senior Level (5+ yrs)</option>
-                  <option value="Lead / Director" className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">Lead / Director</option>
+                  <option value="Entry Level (0-1 yrs)" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">Entry Level (0-1 yrs)</option>
+                  <option value="Mid Level (2-4 yrs)" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">Mid Level (2-4 yrs)</option>
+                  <option value="Senior Level (5+ yrs)" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">Senior Level (5+ yrs)</option>
+                  <option value="Lead / Director" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">Lead / Director</option>
                 </select>
               </div>
 
@@ -1155,7 +1168,7 @@ We are building high-resilience payment infrastructure powering digital commerce
           </div>
 
           {/* Section 2: Location & Compensation */}
-          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+          <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] flex items-center justify-center text-xs font-black">
                 2
@@ -1171,11 +1184,11 @@ We are building high-resilience payment infrastructure powering digital commerce
                 <select
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#131D2D] text-xs text-slate-900 dark:text-white outline-none cursor-pointer"
                 >
                   {ETHIOPIAN_LOCATIONS.filter((l) => !l.includes("All Locations")).map(
                     (loc) => (
-                      <option key={loc} value={loc} className="text-slate-900 bg-white dark:bg-[#101E33] dark:text-white">
+                      <option key={loc} value={loc} className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">
                         {loc}
                       </option>
                     )
@@ -1192,7 +1205,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                   step={1000}
                   value={salaryMin}
                   onChange={(e) => setSalaryMin(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs text-slate-900 dark:text-white outline-none font-semibold"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#131D2D] text-xs text-slate-900 dark:text-white outline-none font-semibold"
                 />
               </div>
 
@@ -1205,14 +1218,14 @@ We are building high-resilience payment infrastructure powering digital commerce
                   step={1000}
                   value={salaryMax}
                   onChange={(e) => setSalaryMax(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs text-slate-900 dark:text-white outline-none font-semibold"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#131D2D] text-xs text-slate-900 dark:text-white outline-none font-semibold"
                 />
               </div>
             </div>
           </div>
 
           {/* Section 3: Job Description & Vacancy Editor */}
-          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
+          <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h2 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
@@ -1234,23 +1247,26 @@ We are building high-resilience payment infrastructure powering digital commerce
                 <button
                   type="button"
                   onClick={() => handleApplyTemplate("tdrf")}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0A2540] dark:bg-slate-800 dark:text-slate-200 text-[11px] font-bold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0A2540] dark:bg-slate-800 dark:text-slate-200 text-[11px] font-bold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
                 >
-                  🏛️ TDRF NGO
+                  <Landmark className="w-3.5 h-3.5" />
+                  <span>TDRF NGO</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleApplyTemplate("skylight")}
-                  className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200 text-[11px] font-bold border border-amber-200 dark:border-amber-800 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200 text-[11px] font-bold border border-amber-200 dark:border-amber-800 transition-colors cursor-pointer"
                 >
-                  🏨 Hospitality
+                  <Building2 className="w-3.5 h-3.5" />
+                  <span>Hospitality</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleApplyTemplate("fintech")}
-                  className="px-2.5 py-1 rounded-lg bg-[#EEF4FA] hover:bg-slate-200 text-[#0A2540] dark:bg-slate-800 dark:text-[#F59E0B] text-[11px] font-bold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EEF4FA] hover:bg-slate-200 text-[#0A2540] dark:bg-slate-800 dark:text-[#F59E0B] text-[11px] font-bold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
                 >
-                  💻 FinTech
+                  <Code className="w-3.5 h-3.5" />
+                  <span>FinTech</span>
                 </button>
               </div>
             </div>
@@ -1304,9 +1320,10 @@ We are building high-resilience payment infrastructure powering digital commerce
                       onClick={() =>
                         setResponsibilities(responsibilities.filter((_, idx) => idx !== i))
                       }
+                      aria-label="Remove responsibility"
                       className="text-slate-400 hover:text-red-500 pl-2 cursor-pointer"
                     >
-                      ×
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ))}
@@ -1346,15 +1363,19 @@ We are building high-resilience payment infrastructure powering digital commerce
                     key={i}
                     className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white border border-slate-100 dark:border-slate-700/60"
                   >
-                    <span className="flex-1">✓ {q}</span>
+                    <span className="flex-1 flex items-center gap-1.5">
+                      <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span>{q}</span>
+                    </span>
                     <button
                       type="button"
                       onClick={() =>
                         setQualifications(qualifications.filter((_, idx) => idx !== i))
                       }
+                      aria-label="Remove qualification"
                       className="text-slate-400 hover:text-red-500 pl-2 cursor-pointer"
                     >
-                      ×
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ))}
@@ -1398,9 +1419,10 @@ We are building high-resilience payment infrastructure powering digital commerce
                     <button
                       type="button"
                       onClick={() => setSkills(skills.filter((sk) => sk !== s))}
+                      aria-label={`Remove skill ${s}`}
                       className="text-slate-400 hover:text-red-600 cursor-pointer"
                     >
-                      ×
+                      <X className="w-3 h-3" />
                     </button>
                   </span>
                 ))}
@@ -1436,7 +1458,7 @@ We are building high-resilience payment infrastructure powering digital commerce
       ) : (
         /* ── STEP 2: REVIEW & SUBMIT ── */
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
+          <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
@@ -1507,12 +1529,13 @@ We are building high-resilience payment infrastructure powering digital commerce
           </div>
 
           {/* Publication Package & Settlement Tier */}
-          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+          <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
             {retainerSubscription?.active && (
               <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div>
-                  <strong className="text-emerald-800 dark:text-emerald-300 block">
-                    ✓ Active Monthly Corporate Retainer ({retainerSubscription.remainingDays} days remaining)
+                  <strong className="text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5 shrink-0" />
+                    <span>Active Monthly Corporate Retainer ({retainerSubscription.remainingDays} days remaining)</span>
                   </strong>
                   <span className="text-emerald-700 dark:text-emerald-400">
                     Unlimited Standard &amp; Featured postings included at <strong>0 ETB</strong> (Priority Telegram + Web Pinning unlocked).
@@ -1554,7 +1577,7 @@ We are building high-resilience payment infrastructure powering digital commerce
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
               <h2 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
                 <span className="w-6 h-6 rounded-lg bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] flex items-center justify-center text-xs font-black">
-                  ★
+                  <Star className="w-3.5 h-3.5" />
                 </span>
                 Choose Publication Package &amp; Settlement
               </h2>
@@ -1567,9 +1590,11 @@ We are building high-resilience payment infrastructure powering digital commerce
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-              <div
+              <button
+                type="button"
+                aria-pressed={selectedPackage === "standard"}
                 onClick={() => setSelectedPackage("standard")}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "standard"
+                className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "standard"
                   ? "border-[#0A2540] dark:border-[#F59E0B] bg-slate-50/80 dark:bg-slate-800/80 ring-2 ring-[#0A2540]/20 dark:ring-[#F59E0B]/20"
                   : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
                   }`}
@@ -1582,11 +1607,13 @@ We are building high-resilience payment infrastructure powering digital commerce
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                   Live for 30 days on portal with applicant resume tracking.
                 </p>
-              </div>
+              </button>
 
-              <div
+              <button
+                type="button"
+                aria-pressed={selectedPackage === "featured"}
                 onClick={() => setSelectedPackage("featured")}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "featured"
+                className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "featured"
                   ? "border-amber-500 bg-amber-50/40 dark:bg-amber-950/30 ring-2 ring-amber-500/30"
                   : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
                   }`}
@@ -1602,11 +1629,13 @@ We are building high-resilience payment infrastructure powering digital commerce
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                   Pinned gold badge + Telegram alert + fast 48h screening.
                 </p>
-              </div>
+              </button>
 
-              <div
+              <button
+                type="button"
+                aria-pressed={selectedPackage === "vip_broadcast"}
                 onClick={() => setSelectedPackage("vip_broadcast")}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "vip_broadcast"
+                className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer relative ${selectedPackage === "vip_broadcast"
                   ? "border-[#0A2540] dark:border-[#F59E0B] bg-[#0A2540]/5 dark:bg-[#F59E0B]/10 ring-2 ring-[#0A2540]/20 dark:ring-[#F59E0B]/30"
                   : "border-slate-200 dark:border-slate-800 hover:border-slate-300"
                   }`}
@@ -1619,7 +1648,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                   Telegram {AZMERA_TELEGRAM_HANDLE} broadcast + FB syndication + priority screening.
                 </p>
-              </div>
+              </button>
             </div>
           </div>
 
@@ -1656,20 +1685,31 @@ We are building high-resilience payment infrastructure powering digital commerce
 
       {/* Preview Modal */}
       {isPreviewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto p-6 space-y-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          onClick={() => setIsPreviewOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="preview-job-title"
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto p-6 space-y-4"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
               <div>
                 <span className="text-[10px] font-bold text-[#0A2540] dark:text-[#FBBF24] uppercase tracking-wider">
                   Live Preview
                 </span>
-                <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
+                <h3 id="preview-job-title" className="font-extrabold text-base text-slate-900 dark:text-white">
                   {title || "Job Title Preview"}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">{company.name} • {location}</p>
               </div>
               <button
+                type="button"
                 onClick={() => setIsPreviewOpen(false)}
+                aria-label={t(lang, "closeModal")}
                 className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -1681,7 +1721,7 @@ We are building high-resilience payment infrastructure powering digital commerce
                 Salary: {Number(salaryMin).toLocaleString()} -{" "}
                 {Number(salaryMax).toLocaleString()} ETB / {salaryPeriod}
               </span>
-              <span className="text-[#0A2540] dark:text-[#38BDF8] font-semibold">
+              <span className="text-[#0A2540] dark:text-sky-300 font-semibold">
                 {type} • {experienceLevel} • {workingHours} • Deadline: {formattedDeadline}
               </span>
             </div>

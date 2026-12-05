@@ -35,7 +35,7 @@ export default function EmployerDashboardView() {
   return (
     <div className="space-y-8 pb-20">
       {/* Welcome Banner */}
-      <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-4 min-w-0">
           <img
             src={company.logo}
@@ -82,9 +82,10 @@ export default function EmployerDashboardView() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div
+        <button
+          type="button"
           onClick={() => setTab("manage-jobs")}
-          className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer"
+          className="text-left w-full p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t(lang, "totalActiveJobs")}</span>
@@ -98,11 +99,12 @@ export default function EmployerDashboardView() {
           <span className="text-[11px] font-medium flex items-center gap-1 mt-1 text-slate-500 dark:text-slate-400">
             {companyJobs.length} total vacancies <ChevronRight className="w-3 h-3" />
           </span>
-        </div>
+        </button>
 
-        <div
+        <button
+          type="button"
           onClick={() => setTab("applicants")}
-          className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer"
+          className="text-left w-full p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t(lang, "totalApplicants")}</span>
@@ -116,11 +118,12 @@ export default function EmployerDashboardView() {
           <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium mt-1 block">
             Across {companyJobs.length} {companyJobs.length === 1 ? "vacancy" : "vacancies"}
           </span>
-        </div>
+        </button>
 
-        <div
+        <button
+          type="button"
           onClick={() => setTab("applicants")}
-          className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer"
+          className="text-left w-full p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t(lang, "shortlisted")}</span>
@@ -134,11 +137,12 @@ export default function EmployerDashboardView() {
           <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1 block">
             Ready for interviews
           </span>
-        </div>
+        </button>
 
-        <div
+        <button
+          type="button"
           onClick={() => setTab("interviews")}
-          className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer"
+          className="text-left w-full p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t(lang, "interviewsScheduled")}</span>
@@ -154,11 +158,11 @@ export default function EmployerDashboardView() {
               ? `Next: ${scheduledInterviews[0].date} at ${scheduledInterviews[0].time}`
               : "No upcoming interviews"}
           </span>
-        </div>
+        </button>
       </div>
 
       {/* Recent Applications Table */}
-      <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
         <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div>
             <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
@@ -178,7 +182,71 @@ export default function EmployerDashboardView() {
           </button>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Cards View */}
+        <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+          {applications.slice(0, 5).map((app) => (
+            <div key={app.id} className="p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <img
+                    src={app.candidateAvatar}
+                    alt={app.candidateName}
+                    className="w-10 h-10 rounded-full object-cover border border-[#F59E0B] shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <h4 className="font-extrabold text-xs text-slate-900 dark:text-white truncate">
+                      {app.candidateName}
+                    </h4>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {app.candidateTitle}
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
+                    app.status === "Interview"
+                      ? "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300 dark:border-amber-800"
+                      : app.status === "Shortlisted"
+                      ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                      : app.status === "Rejected"
+                      ? "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-red-300 border border-red-200 dark:border-red-800"
+                      : "bg-[#EEF4FA] text-[#0A2540] dark:bg-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+                  }`}
+                >
+                  {tStatus(lang, app.status)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">{app.jobTitle}</span>
+                <span className="shrink-0 ml-2">{app.appliedDate}</span>
+              </div>
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    selectCandidate(app.candidateId);
+                    setTab("applicants");
+                  }}
+                  className="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-900 dark:text-white cursor-pointer"
+                >
+                  {t(lang, "viewProfile")}
+                </button>
+                {app.status !== "Shortlisted" && app.status !== "Interview" && (
+                  <button
+                    type="button"
+                    onClick={() => updateApplicationStatus(app.id, "Shortlisted")}
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-[11px] font-bold cursor-pointer"
+                  >
+                    {t(lang, "shortlist")}
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-900 dark:text-white">
             <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-slate-100 dark:border-slate-800">
               <tr>

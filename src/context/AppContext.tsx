@@ -14,6 +14,7 @@ import {
   PaymentModalOptions,
   RetainerSubscription,
   UserSession,
+  Conversation,
 } from "@/types";
 import {
   MOCK_JOBS,
@@ -177,6 +178,16 @@ interface AppContextType {
   addTransaction: (tx: PaymentTransaction, options?: { alreadyPersisted?: boolean }) => void;
   openPaymentModal: (options: PaymentModalOptions) => void;
   closePaymentModal: () => void;
+  // ── Messaging Thread Launcher ──
+  pendingConversation: Conversation | null;
+  clearPendingConversation: () => void;
+  openConversationWith: (opts: {
+    seekerId?: string;
+    companyId?: string;
+    participantName: string;
+    participantAvatar?: string;
+    jobTitle?: string;
+  }) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -245,6 +256,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
   const [retainerState, setRetainerState] = useState<RetainerSubscription | null>(null);
   const [paymentModalOptions, setPaymentModalOptions] = useState<PaymentModalOptions | null>(null);
+  const [pendingConversation, setPendingConversation] = useState<Conversation | null>(null);
+
+  const clearPendingConversation = useCallback(() => {
+    setPendingConversation(null);
+  }, []);
 
   const openPaymentModal = useCallback(
     (options: PaymentModalOptions) => {
@@ -1225,6 +1241,110 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const selectedJob = jobs.find((j) => j.id === selectedJobId) || jobs[0];
   const selectedCandidate = candidates.find((c) => c.id === selectedCandidateId) || candidates[0];
 
+  const openConversationWith = useCallback(
+    async (opts: {
+      seekerId?: string;
+      companyId?: string;
+      participantName: string;
+      participantAvatar?: string;
+      jobTitle?: string;
+    }) => {
+      if (role === "guest") {
+        showToast("Please sign in to send direct messages.", "info");
+        setTabState("signin");
+        return;
+      }
+      const res = await apiFetch<{ ok?: boolean; conversation?: Conversation; error?: string }>(
+        "/api/messages/conversations",
+        {
+          method: "POST",
+          body: JSON.stringify(opts),
+        }
+      );
+      if (res?.ok && res.conversation) {
+        setPendingConversation(res.conversation);
+      } else {
+        setPendingConversation({
+          id: `conv-${opts.seekerId || opts.companyId || Date.now()}`,
+          participantId: role === "seeker" ? opts.companyId || "employer" : opts.seekerId || "seeker",
+          participantName: opts.participantName,
+          participantAvatar:
+            opts.participantAvatar ||
+            "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=160&auto=format&fit=crop&q=80",
+          participantRole: role === "seeker" ? "employer" : "seeker",
+          jobTitle: opts.jobTitle,
+          lastMessage: "Started conversation",
+          lastMessageTime: "Just now",
+          unreadCount: 0,
+          messages: [],
+        });
+      }
+      setTabState("messages");
+      try {
+        localStorage.setItem("azm_tab", "messages");
+      } catch {
+        // ignore
+      }
+    },
+    [role, showToast]
+  );
+
+  // ── Background Synchronization (visibility-aware) ──
+  useEffect(() => {
+    if (role === "guest") return;
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void refreshBootstrap();
+      }
+    }, 25000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void refreshBootstrap();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [role, refreshBootstrap]);
+
+  // ── Dynamic Page Title for Accessibility & Browser Tabs ──
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const baseTitle = "Azmera Jobs";
+    const labels: Record<string, string> = {
+      landing: "Your Trusted Partner in Jobs Across Ethiopia",
+      search: "Browse Verified Jobs",
+      "job-details": selectedJob ? `${selectedJob.title} at ${selectedJob.companyName}` : "Vacancy Details",
+      dashboard: "Seeker Dashboard",
+      applications: "My Applications",
+      saved: "Saved Jobs",
+      profile: "My Profile & CV",
+      "employer-dashboard": "Employer Console",
+      "manage-jobs": "Manage Vacancies",
+      "post-job": "Post a Job",
+      applicants: "Applicants Pipeline",
+      "talent-sourcing": "Talent Sourcing",
+      interviews: "Interviews",
+      "company-profile": "Company Profile",
+      billing: "Billing & Payments",
+      pricing: "Pricing & ETB Packages",
+      messages: "Messages",
+      signin: "Sign In",
+      register: "Create Account",
+      "role-selection": "Choose Role",
+      "forgot-password": "Reset Password",
+      "admin-dashboard": "Admin Governance Console",
+      "admin-approvals": "Job Moderation Queue",
+      "admin-payments": "Payment Audit Ledger",
+      "admin-companies": "Enterprise KYC Verification",
+      "admin-talent": "Talent Directory & Placements",
+    };
+    const subtitle = labels[tab];
+    document.title = subtitle ? `${subtitle} — ${baseTitle}` : `${baseTitle} – Your Trusted Partner in Jobs`;
+  }, [tab, selectedJob]);
+
   const [nowMs] = useState<number>(() => Date.now());
 
   const computedRetainer: RetainerSubscription | null = React.useMemo(() => {
@@ -1318,6 +1438,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         addTransaction,
         openPaymentModal,
         closePaymentModal,
+        pendingConversation,
+        clearPendingConversation,
+        openConversationWith,
       }}
     >
       {children}

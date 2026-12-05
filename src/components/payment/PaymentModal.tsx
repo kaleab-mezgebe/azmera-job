@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { apiFetchRaw } from "@/lib/api";
 import { BASE_PATH } from "@/lib/constants";
 import { PaymentMethodType, PaymentTransaction, PaymentModalOptions } from "@/types";
-import { openPrintableVatInvoice } from "@/lib/invoice";
+import { calculateVatBreakdown, openPrintableVatInvoice } from "@/lib/invoice";
 import { getApiErrorMessage, isValidEthiopianPhone } from "@/lib/validation";
 import { MOCK_PAYMENT_GATEWAYS } from "@/data/mockData";
 import {
@@ -270,14 +270,26 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
     };
   }, [step, pendingTxRef, handleVerifyChapaNow]);
 
-  const vatAmount = Math.round(options.amount * 0.15);
-  const netAmount = options.amount - vatAmount;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const { netAmount, vatAmount } = calculateVatBreakdown(options.amount);
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto overflow-x-hidden relative flex flex-col">
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="payment-modal-title"
+    >
+      <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto overflow-x-hidden relative flex flex-col">
         {/* Header */}
-        <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-[#101E33] z-10">
+        <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-[#131D2D] z-10">
           <div>
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -285,13 +297,15 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
                 Azmera Verified Payment Gateway
               </span>
             </div>
-            <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-0.5">
+            <h2 id="payment-modal-title" className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-0.5">
               {step === "success" ? t(lang, "paymentVerifiedTitle") : options.title || t(lang, "completePaymentVia")}
             </h2>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label={t(lang, "closeModal")}
             className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -814,7 +828,7 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
               </div>
 
               {/* Official Ethiopian VAT E-Receipt Card */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-[#070F1A] border-2 border-dashed border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#0B111B] border-2 border-dashed border-slate-200 dark:border-slate-800 space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                   <div className="flex items-center gap-2">
                     <Receipt className="w-4 h-4 text-[#F59E0B]" />
@@ -858,11 +872,21 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-xs text-slate-500 font-semibold">Total Paid (VAT Inclusive):</span>
-                  <span className="text-lg font-black text-slate-900 dark:text-white">
-                    {completedTx.amount.toLocaleString()} ETB
-                  </span>
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>Net Subtotal:</span>
+                    <span>{netAmount.toLocaleString()} ETB</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>15% VAT Included:</span>
+                    <span>{vatAmount.toLocaleString()} ETB</span>
+                  </div>
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-xs text-slate-500 font-semibold">Total Paid (VAT Inclusive):</span>
+                    <span className="text-lg font-black text-slate-900 dark:text-white">
+                      {completedTx.amount.toLocaleString()} ETB
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -870,7 +894,7 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
         </div>
 
         {/* Modal Footer Actions */}
-        <div className="p-5 sm:p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-[#070F1A] flex items-center justify-between gap-3">
+        <div className="p-5 sm:p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-[#0B111B] flex items-center justify-between gap-3">
           {step === "details" && (
             <>
               <button

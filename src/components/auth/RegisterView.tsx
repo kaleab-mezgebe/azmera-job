@@ -177,13 +177,16 @@ export default function RegisterView() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {roleType === "seeker" ? (
             <div>
-              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+              <label htmlFor="register-fullname" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
                 {t(lang, "fullNameLabel")}
               </label>
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
+              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#131D2D] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
                 <User className="w-4 h-4 text-slate-400 shrink-0" />
                 <input
+                  id="register-fullname"
+                  name="name"
                   type="text"
+                  autoComplete="name"
                   required
                   placeholder="e.g. Dawit Bekele"
                   value={fullName}
@@ -194,13 +197,16 @@ export default function RegisterView() {
             </div>
           ) : (
             <div>
-              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+              <label htmlFor="register-companyname" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
                 {t(lang, "companyNameLabel")}
               </label>
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
+              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#131D2D] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
                 <Building2 className="w-4 h-4 text-slate-400 shrink-0" />
                 <input
+                  id="register-companyname"
+                  name="organization"
                   type="text"
+                  autoComplete="organization"
                   required
                   placeholder="e.g. Chapa Technologies / Dashen Bank"
                   value={companyName}
@@ -213,13 +219,16 @@ export default function RegisterView() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+              <label htmlFor="register-email" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
                 {t(lang, "emailAddressLabel")}
               </label>
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
+              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#131D2D] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
                 <Mail className="w-4 h-4 text-slate-400 shrink-0" />
                 <input
+                  id="register-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   required
                   placeholder="name@domain.com"
                   value={email}
@@ -230,13 +239,16 @@ export default function RegisterView() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+              <label htmlFor="register-phone" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
                 {t(lang, "ethiopianPhoneLabel")}
               </label>
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
+              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#131D2D] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
                 <Phone className="w-4 h-4 text-slate-400 shrink-0" />
                 <input
+                  id="register-phone"
+                  name="tel"
                   type="tel"
+                  autoComplete="tel"
                   required
                   placeholder="+251 91 123 4567"
                   value={phone}
@@ -248,19 +260,21 @@ export default function RegisterView() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+            <label htmlFor="register-location" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
               {t(lang, "primaryCityLabel")}
             </label>
-            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#131D2D] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
               <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
               <select
+                id="register-location"
+                name="location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 className="w-full text-xs text-slate-900 dark:text-white bg-transparent outline-none cursor-pointer border-none ring-0 focus:outline-none focus:ring-0"
               >
                 {ETHIOPIAN_LOCATIONS.filter((l) => !l.includes("All Locations")).map(
                   (loc) => (
-                    <option key={loc} value={loc} className="bg-white dark:bg-[#101E33] text-slate-900 dark:text-white">
+                    <option key={loc} value={loc} className="bg-white dark:bg-[#131D2D] text-slate-900 dark:text-white">
                       {loc}
                     </option>
                   )
@@ -270,13 +284,16 @@ export default function RegisterView() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+            <label htmlFor="register-password" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
               {t(lang, "passwordMin8Label")}
             </label>
-            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#131D2D] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
               <Lock className="w-4 h-4 text-slate-400 shrink-0" />
               <input
+                id="register-password"
+                name="new-password"
                 type="password"
+                autoComplete="new-password"
                 required
                 placeholder={t(lang, "createStrongPassword")}
                 value={password}
@@ -304,15 +321,19 @@ export default function RegisterView() {
 
           {otpStep && (
             <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-[#F59E0B]/40 space-y-2">
-              <label className="block text-xs font-extrabold text-[#0A2540] dark:text-[#F59E0B]">
+              <label htmlFor="register-otp" className="block text-xs font-extrabold text-[#0A2540] dark:text-[#F59E0B]">
                 {t(lang, "verifyOtp")} ({phone || email})
               </label>
               <input
+                id="register-otp"
+                name="one-time-code"
                 type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
                 maxLength={6}
                 value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#101E33] text-sm font-mono font-black tracking-widest text-center text-slate-900 dark:text-white outline-none focus:border-[#F59E0B]"
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#131D2D] text-sm font-mono font-black tracking-widest text-center text-slate-900 dark:text-white outline-none focus:border-[#F59E0B]"
               />
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 {devOtpHint
@@ -342,8 +363,9 @@ export default function RegisterView() {
         <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 text-center">
           <span className="text-xs text-slate-500 dark:text-slate-400">{t(lang, "alreadyHaveAccount")} </span>
           <button
+            type="button"
             onClick={() => setTab("signin")}
-            className="text-xs font-bold text-[#F59E0B] hover:underline cursor-pointer"
+            className="text-xs font-bold text-[#B45309] dark:text-[#F59E0B] hover:underline cursor-pointer"
           >
             {t(lang, "signIn")}
           </button>

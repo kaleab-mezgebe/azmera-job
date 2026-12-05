@@ -35,7 +35,7 @@ export default function InterviewManagementView() {
   return (
     <div className="space-y-6 pb-20">
       {/* Header */}
-      <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
             {t(lang, "interviewManagementTitle")}
@@ -64,7 +64,7 @@ export default function InterviewManagementView() {
             className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
               filter === st
                 ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] font-bold shadow-xs"
-                : "bg-white dark:bg-[#101E33] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                : "bg-white dark:bg-[#131D2D] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
             }`}
           >
             {st === "All" ? tStatus(lang, "All") : st} (
@@ -76,7 +76,7 @@ export default function InterviewManagementView() {
       {/* Interviews Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filtered.length === 0 ? (
-          <div className="col-span-2 bg-white dark:bg-[#101E33] p-12 rounded-3xl border border-slate-200 dark:border-slate-800 text-center space-y-2">
+          <div className="col-span-2 bg-white dark:bg-[#131D2D] p-12 rounded-3xl border border-slate-200 dark:border-slate-800 text-center space-y-2">
             <CalendarCheck className="w-8 h-8 text-slate-400 mx-auto" />
             <h3 className="font-bold text-sm text-slate-900 dark:text-white">
               {t(lang, "noInterviewsView")}
@@ -89,7 +89,7 @@ export default function InterviewManagementView() {
           filtered.map((item) => (
             <div
               key={item.id}
-              className="bg-white dark:bg-[#101E33] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 hover:border-[#F59E0B]/50 transition-colors"
+              className="bg-white dark:bg-[#131D2D] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 hover:border-[#F59E0B]/50 transition-colors"
             >
               {/* Header: Candidate & Status */}
               <div className="flex items-start justify-between gap-3">
@@ -103,7 +103,7 @@ export default function InterviewManagementView() {
                     <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
                       {item.candidateName}
                     </h3>
-                    <p className="text-xs text-[#0A2540] dark:text-[#38BDF8] font-medium">{item.jobTitle}</p>
+                    <p className="text-xs text-[#0A2540] dark:text-sky-300 font-medium">{item.jobTitle}</p>
                   </div>
                 </div>
 

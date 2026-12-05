@@ -109,7 +109,10 @@ export default function GoogleSignInButton({
   const btnContainerRef = useRef<HTMLDivElement>(null);
 
   const latestPropsRef = useRef({ selectedRole, companyName, location });
-  latestPropsRef.current = { selectedRole, companyName, location };
+
+  useEffect(() => {
+    latestPropsRef.current = { selectedRole, companyName, location };
+  }, [selectedRole, companyName, location]);
 
   useEffect(() => {
     let active = true;

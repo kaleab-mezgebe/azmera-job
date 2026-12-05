@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import { downloadDocumentOrSummary } from "@/lib/invoice";
 import { isValidEmail, isValidEthiopianPhone, isValidUrl } from "@/lib/validation";
 import {
   Building2,
@@ -142,6 +143,14 @@ export default function CompanyProfileView() {
 
   // Invite modal state
   const [isInviteOpen, setIsInviteOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsInviteOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [inviteName, setInviteName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteTitle, setInviteTitle] = useState("");
@@ -228,7 +237,7 @@ export default function CompanyProfileView() {
             <img
               src={company.logo}
               alt={company.name}
-              className="w-24 h-24 rounded-2xl object-cover border-4 border-white dark:border-[#101E33] shadow-md bg-white dark:bg-[#101E33]"
+              className="w-24 h-24 rounded-2xl object-cover border-4 border-white dark:border-[#131D2D] shadow-md bg-white dark:bg-[#131D2D]"
             />
             <div className="mb-1">
               <div className="flex items-center gap-2">
@@ -286,7 +295,7 @@ export default function CompanyProfileView() {
         /* Edit Form */
         <form
           onSubmit={handleSave}
-          className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-5"
+          className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-5"
         >
           <h2 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider">
             Edit Organization Details
@@ -410,7 +419,7 @@ export default function CompanyProfileView() {
       ) : activeTab === "overview" ? (
         /* Tab 1: Organization Overview */
         <div className="space-y-6">
-          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+          <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
             <h2 className="text-base font-extrabold text-slate-900 dark:text-white">About {company.name}</h2>
             <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               {company.description}
@@ -445,7 +454,7 @@ export default function CompanyProfileView() {
           </div>
 
           {/* Contact Details Card */}
-          <div className="bg-white dark:bg-[#101E33] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+          <div className="bg-white dark:bg-[#131D2D] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
             <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
               Contact &amp; Public Inquiries
             </h3>
@@ -494,7 +503,7 @@ export default function CompanyProfileView() {
       ) : activeTab === "kyc" ? (
         /* Tab 2: Business KYC & TIN Verification */
         <div className="space-y-6">
-          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
+          <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
@@ -553,7 +562,7 @@ export default function CompanyProfileView() {
                 Uploaded Legal Documents:
               </h4>
 
-              <div className="flex items-center justify-between p-3.5 bg-white dark:bg-[#101E33] rounded-xl border border-slate-200 dark:border-slate-700">
+              <div className="flex items-center justify-between p-3.5 bg-white dark:bg-[#131D2D] rounded-xl border border-slate-200 dark:border-slate-700">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-[#EEF4FA] dark:bg-slate-800 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center font-bold text-xs shrink-0">
                     {(company.kycDocumentName || ".pdf").split(".").pop()?.toUpperCase().slice(0, 4) || "PDF"}
@@ -571,16 +580,21 @@ export default function CompanyProfileView() {
                 </div>
 
                 {company.kycDocumentUrl ? (
-                  <a
-                    href={company.kycDocumentUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    download={company.kycDocumentName || "kyc-document"}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      downloadDocumentOrSummary(
+                        company.kycDocumentName || "kyc-document.pdf",
+                        `Verified KYC Document for ${company.name}`,
+                        company.kycDocumentUrl
+                      );
+                      showToast("Downloading KYC document...", "success");
+                    }}
                     className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer shrink-0 inline-flex items-center gap-1.5"
                   >
                     Download
                     <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+                  </button>
                 ) : (
                   <button
                     type="button"
@@ -619,7 +633,7 @@ export default function CompanyProfileView() {
       ) : (
         /* Tab 3: HR Team & Recruiter Permissions */
         <div className="space-y-6">
-          <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
+          <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <div className="flex items-center gap-2">
@@ -675,7 +689,7 @@ export default function CompanyProfileView() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-bold text-[#F59E0B] bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800">
+                    <span className="text-[11px] font-bold text-[#B45309] dark:text-[#F59E0B] bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800">
                       {member.status}
                     </span>
                     {member.role !== "Company Admin" && (
@@ -718,22 +732,29 @@ export default function CompanyProfileView() {
 
       {/* ── INVITE TEAM MEMBER MODAL ── */}
       {isInviteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md p-6 sm:p-7 space-y-5">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="invite-team-modal-title"
+        >
+          <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md p-6 sm:p-7 space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center">
                   <UserPlus className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
+                  <h3 id="invite-team-modal-title" className="font-extrabold text-sm text-slate-900 dark:text-white">
                     Invite HR Team Member
                   </h3>
                   <p className="text-[11px] text-slate-500">{company.name} Workspace</p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setIsInviteOpen(false)}
+                aria-label={t(lang, "closeModal")}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />

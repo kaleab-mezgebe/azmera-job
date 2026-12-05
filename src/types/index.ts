@@ -350,7 +350,7 @@ export interface PaymentModalOptions {
   purposeLabel: string;
   title?: string;
   description?: string;
-  metadata?: Record<string, any>;
+  metadata?: PaymentTransaction["metadata"] & Record<string, string | number | boolean | undefined>;
   pendingJobData?: Omit<Job, "id" | "postedDate" | "applicantCount">;
   onSuccess?: (transaction: PaymentTransaction) => void;
 }

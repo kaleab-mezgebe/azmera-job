@@ -1,6 +1,23 @@
-import { Company, PaymentTransaction } from "@/types";
+import type { Company, PaymentTransaction } from "@/types";
 import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
-import { resolveApiAssetUrl } from "@/lib/api";
+import { apiFetchRaw, resolveApiAssetUrl } from "@/lib/api";
+
+export interface VatBreakdown {
+  total: number;
+  netAmount: number;
+  vatAmount: number;
+}
+
+/**
+ * Ethiopian prices on Azmera Jobs are VAT-inclusive (15%).
+ * Back-computes net subtotal (`total / 1.15`) and VAT component (`total - net`).
+ */
+export function calculateVatBreakdown(totalInclusive: number): VatBreakdown {
+  const total = Number.isFinite(totalInclusive) ? Math.max(0, Math.round(totalInclusive)) : 0;
+  const netAmount = Math.round(total / 1.15);
+  const vatAmount = total - netAmount;
+  return { total, netAmount, vatAmount };
+}
 
 function escapeHtml(raw: unknown): string {
   return String(raw ?? "")
@@ -12,8 +29,7 @@ function escapeHtml(raw: unknown): string {
 }
 
 export function buildVatInvoiceHtml(tx: PaymentTransaction): string {
-  const vatAmount = Math.round(tx.amount * 0.15);
-  const netAmount = tx.amount - vatAmount;
+  const { netAmount, vatAmount } = calculateVatBreakdown(tx.amount);
   const methodLabel =
     tx.method === "telebirr"
       ? "telebirr (Ethio Telecom)"
@@ -148,8 +164,7 @@ export function openConsolidatedMonthlyInvoice(
 ): boolean {
   const completed = transactions.filter((t) => t.status === "Completed");
   const totalAmount = completed.reduce((acc, t) => acc + t.amount, 0);
-  const vatAmount = Math.round(totalAmount * 0.15);
-  const netAmount = totalAmount - vatAmount;
+  const { netAmount, vatAmount } = calculateVatBreakdown(totalAmount);
   const statementMonth = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const rowsHtml =
     completed.length === 0
@@ -296,19 +311,7 @@ export function exportTransactionsCsv(transactions: PaymentTransaction[]): void 
   URL.revokeObjectURL(url);
 }
 
-export function downloadDocumentOrSummary(filename: string, fallbackContent: string, url?: string): void {
-  const resolved = resolveApiAssetUrl(url);
-  if (resolved && (/^https?:\/\//i.test(resolved) || resolved.startsWith("/api/"))) {
-    const a = document.createElement("a");
-    a.href = resolved;
-    a.download = filename;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    return;
-  }
+function triggerTextFallbackDownload(filename: string, fallbackContent: string): void {
   const safeName = filename.includes(".") ? filename.replace(/\.(pdf|docx)$/i, ".txt") : `${filename}.txt`;
   const blob = new Blob([fallbackContent], { type: "text/plain;charset=utf-8" });
   const blobUrl = URL.createObjectURL(blob);
@@ -319,4 +322,43 @@ export function downloadDocumentOrSummary(filename: string, fallbackContent: str
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(blobUrl);
+}
+
+export function downloadDocumentOrSummary(filename: string, fallbackContent: string, url?: string): void {
+  const resolved = resolveApiAssetUrl(url);
+  if (resolved && (/\/api\/uploads\//i.test(resolved) || resolved.startsWith("/api/"))) {
+    void (async () => {
+      try {
+        const res = await apiFetchRaw(resolved);
+        if (!res.ok) {
+          triggerTextFallbackDownload(filename, fallbackContent);
+          return;
+        }
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+      } catch {
+        triggerTextFallbackDownload(filename, fallbackContent);
+      }
+    })();
+    return;
+  }
+  if (resolved && /^https?:\/\//i.test(resolved)) {
+    const a = document.createElement("a");
+    a.href = resolved;
+    a.download = filename;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return;
+  }
+  triggerTextFallbackDownload(filename, fallbackContent);
 }

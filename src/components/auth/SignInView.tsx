@@ -104,13 +104,16 @@ export default function SignInView() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+            <label htmlFor="signin-identifier" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
               {t(lang, "emailOrPhoneLabel")}
             </label>
-            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#131D2D] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
               <Mail className="w-4 h-4 text-slate-400 shrink-0" />
               <input
+                id="signin-identifier"
+                name="username"
                 type="text"
+                autoComplete="username"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -122,19 +125,22 @@ export default function SignInView() {
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold text-slate-900 dark:text-white">{t(lang, "passwordLabel")}</label>
+              <label htmlFor="signin-password" className="text-xs font-bold text-slate-900 dark:text-white">{t(lang, "passwordLabel")}</label>
               <button
                 type="button"
                 onClick={() => setTab("forgot-password")}
-                className="text-[11px] font-bold text-[#F59E0B] hover:underline cursor-pointer"
+                className="text-[11px] font-bold text-[#B45309] dark:text-[#F59E0B] hover:underline cursor-pointer"
               >
                 {t(lang, "forgotPasswordQuestion")}
               </button>
             </div>
-            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#131D2D] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
               <Lock className="w-4 h-4 text-slate-400 shrink-0" />
               <input
+                id="signin-password"
+                name="password"
                 type="password"
+                autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -168,7 +174,7 @@ export default function SignInView() {
         <GoogleSignInButton mode="signin" selectedRole={userRole} />
 
         {/* Demo Persona Quick Access (moved here inside Sign-In page) */}
-        <div className="mt-5 p-3.5 rounded-2xl border border-[#F59E0B]/40 bg-[#0A2540] dark:bg-[#071424] text-white space-y-2.5">
+        <div className="mt-5 p-3.5 rounded-2xl border border-[#F59E0B]/40 bg-[#0A2540] dark:bg-[#0B111B] text-white space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#F59E0B]">
               <Zap className="w-3.5 h-3.5" />
@@ -212,8 +218,9 @@ export default function SignInView() {
         <div className="mt-6 pt-4 border-t border-[#E2E8F0] dark:border-[#1E334D] text-center">
           <span className="text-xs" style={{ color: "var(--text-muted)" }}>{t(lang, "noAccountYet")} </span>
           <button
+            type="button"
             onClick={() => setTab("role-selection")}
-            className="text-xs font-bold text-[#F59E0B] hover:underline cursor-pointer"
+            className="text-xs font-bold text-[#B45309] dark:text-[#F59E0B] hover:underline cursor-pointer"
           >
             {t(lang, "registerNow")}
           </button>

@@ -81,8 +81,25 @@ export default function Navbar() {
         setAccountMenuOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMoreMenuOpen(false);
+        setSeekerMenuOpen(false);
+        setEmployerMenuOpen(false);
+        setAdminMenuOpen(false);
+        setLangOpen(false);
+        setNotifOpen(false);
+        setAccountMenuOpen(false);
+        setMobileMenuOpen(false);
+        setHowItWorksModalOpen(false);
+      }
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const handleGuestNavClick = (id: string) => {
@@ -116,7 +133,7 @@ export default function Navbar() {
     <>
       <header
         ref={navRef}
-        className="sticky top-0 z-40 w-full backdrop-blur-md border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#070F1A]/95 shadow-2xs"
+        className="sticky top-0 z-40 w-full backdrop-blur-md border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0B111B]/95 shadow-2xs"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-2 sm:gap-3 xl:gap-4">
@@ -141,10 +158,10 @@ export default function Navbar() {
               <div className="shrink-0">
                 <div className="flex items-center gap-1.5">
                   <span className="font-black text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-                    Azmera<span className="text-[#F59E0B]">Jobs</span>
+                    Azmera<span className="text-[#D97706] dark:text-[#F59E0B]">Jobs</span>
                   </span>
                 </div>
-                <p className="text-[9px] sm:text-[10px] font-semibold text-[#F59E0B] -mt-0.5 hidden sm:block tracking-wide whitespace-nowrap max-w-[165px] xl:max-w-[195px] truncate">
+                <p className="text-[9px] sm:text-[10px] font-semibold text-[#B45309] dark:text-[#F59E0B] -mt-0.5 hidden sm:block tracking-wide whitespace-nowrap max-w-[165px] xl:max-w-[195px] truncate">
                   {t(lang, "tagline")}
                 </p>
               </div>
@@ -261,6 +278,9 @@ export default function Navbar() {
                 {/* Seeker Career Hub Dropdown */}
                 <div className="relative shrink-0">
                   <button
+                    type="button"
+                    aria-expanded={seekerMenuOpen}
+                    aria-haspopup="true"
                     onClick={() => {
                       setSeekerMenuOpen(!seekerMenuOpen);
                       setEmployerMenuOpen(false);
@@ -284,7 +304,7 @@ export default function Navbar() {
                   </button>
 
                   {seekerMenuOpen && (
-                    <div className="absolute left-0 mt-2 w-64 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="absolute left-0 mt-2 w-64 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
                       <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 text-slate-400">
                         {t(lang, "careerHub")}
                       </div>
@@ -405,6 +425,9 @@ export default function Navbar() {
                 {/* Employer Secondary Tools Dropdown */}
                 <div className="relative shrink-0">
                   <button
+                    type="button"
+                    aria-expanded={employerMenuOpen}
+                    aria-haspopup="true"
                     onClick={() => {
                       setEmployerMenuOpen(!employerMenuOpen);
                       setSeekerMenuOpen(false);
@@ -425,7 +448,7 @@ export default function Navbar() {
                   </button>
 
                   {employerMenuOpen && (
-                    <div className="absolute left-0 mt-2 w-64 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="absolute left-0 mt-2 w-64 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
                       <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 text-slate-400">
                         {t(lang, "moreTools")}
                       </div>
@@ -539,6 +562,9 @@ export default function Navbar() {
                 {/* Admin Operations Dropdown */}
                 <div className="relative shrink-0">
                   <button
+                    type="button"
+                    aria-expanded={adminMenuOpen}
+                    aria-haspopup="true"
                     onClick={() => {
                       setAdminMenuOpen(!adminMenuOpen);
                       setSeekerMenuOpen(false);
@@ -559,7 +585,7 @@ export default function Navbar() {
                   </button>
 
                   {adminMenuOpen && (
-                    <div className="absolute left-0 mt-2 w-64 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="absolute left-0 mt-2 w-64 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
                       <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 text-slate-400">
                         {t(lang, "operations")}
                       </div>
@@ -628,8 +654,10 @@ export default function Navbar() {
 
               {/* Theme Toggle (Light / Dark) */}
               <button
+                type="button"
                 onClick={toggleTheme}
-                className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] text-slate-700 dark:text-slate-200 hover:border-[#F59E0B] transition-colors cursor-pointer shrink-0"
+                aria-label={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
+                className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] text-slate-700 dark:text-slate-200 hover:border-[#F59E0B] transition-colors cursor-pointer shrink-0"
                 title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
               >
                 {theme === "light" ? (
@@ -642,13 +670,17 @@ export default function Navbar() {
               {/* Language Switcher */}
               <div className="relative shrink-0">
                 <button
+                  type="button"
+                  aria-expanded={langOpen}
+                  aria-haspopup="true"
+                  aria-label="Switch Language"
                   onClick={() => {
                     setLangOpen(!langOpen);
                     setNotifOpen(false);
                     setMoreMenuOpen(false);
                     setAccountMenuOpen(false);
                   }}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-[#F59E0B] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-[#F59E0B] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   title="Switch Language"
                 >
                   <Globe2 className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B] shrink-0" />
@@ -658,7 +690,7 @@ export default function Navbar() {
                 </button>
 
                 {langOpen && (
-                  <div className="fixed left-4 right-4 top-[4.25rem] sm:left-auto sm:right-0 sm:top-auto sm:absolute sm:mt-2 sm:w-44 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-1.5 z-50 overflow-hidden">
+                  <div className="fixed left-4 right-4 top-[4.25rem] sm:left-auto sm:right-0 sm:top-auto sm:absolute sm:mt-2 sm:w-44 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] py-1.5 z-50 overflow-hidden">
                     <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 text-slate-400">
                       {t(lang, "languageLabel")}
                     </div>
@@ -688,13 +720,17 @@ export default function Navbar() {
               {/* Notification Bell (Visible for all visitors and authenticated users) */}
               <div className="relative shrink-0">
                 <button
+                  type="button"
+                  aria-expanded={notifOpen}
+                  aria-haspopup="true"
+                  aria-label="Notifications"
                   onClick={() => {
                     setNotifOpen(!notifOpen);
                     setLangOpen(false);
                     setMoreMenuOpen(false);
                     setAccountMenuOpen(false);
                   }}
-                  className="relative p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] text-slate-700 dark:text-slate-200 hover:border-[#F59E0B] transition-colors cursor-pointer shrink-0"
+                  className="relative p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] text-slate-700 dark:text-slate-200 hover:border-[#F59E0B] transition-colors cursor-pointer shrink-0"
                   title="Notifications"
                 >
                   <Bell className="w-4 h-4 text-slate-700 dark:text-slate-200" />
@@ -706,7 +742,7 @@ export default function Navbar() {
                 </button>
 
                 {notifOpen && (
-                  <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-[4.25rem] sm:top-auto sm:mt-2 w-auto sm:w-96 max-h-[80vh] overflow-y-auto rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] py-2 z-50">
+                  <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-[4.25rem] sm:top-auto sm:mt-2 w-auto sm:w-96 max-h-[80vh] overflow-y-auto rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] py-2 z-50">
                     <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                       <div>
                         <h4 className="text-sm font-bold text-slate-900 dark:text-white">{t(lang, "notifications")}</h4>
@@ -714,6 +750,7 @@ export default function Navbar() {
                       </div>
                       {unreadCount > 0 && (
                         <button
+                          type="button"
                           onClick={markAllNotificationsRead}
                           className="text-xs font-semibold text-[#0A2540] dark:text-[#F59E0B] hover:underline cursor-pointer"
                         >
@@ -726,10 +763,11 @@ export default function Navbar() {
                         <div className="p-6 text-center text-xs text-slate-500">{t(lang, "noNotifications")}</div>
                       ) : (
                         notifications.slice(0, 5).map((n) => (
-                          <div
+                          <button
+                            type="button"
                             key={n.id}
                             onClick={() => markNotificationRead(n.id)}
-                            className={`p-3.5 cursor-pointer transition-colors ${
+                            className={`w-full text-left p-3.5 cursor-pointer transition-colors block ${
                               !n.read
                                 ? "bg-amber-50/50 dark:bg-amber-950/20"
                                 : "hover:bg-slate-50 dark:hover:bg-slate-800/50"
@@ -746,7 +784,7 @@ export default function Navbar() {
                             <p className="text-xs mt-1 text-slate-600 dark:text-slate-400 line-clamp-2">
                               {n.message}
                             </p>
-                          </div>
+                          </button>
                         ))
                       )}
                     </div>
@@ -798,8 +836,11 @@ export default function Navbar() {
 
                   {/* Active Session Identity Button - Unified Brand Style */}
                   <button
+                    type="button"
+                    aria-expanded={accountMenuOpen}
+                    aria-haspopup="true"
                     onClick={() => setAccountMenuOpen(!accountMenuOpen)}
-                    className="flex items-center gap-2 p-1.5 pr-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#101E33] hover:border-[#F59E0B] transition-all cursor-pointer shrink-0"
+                    className="flex items-center gap-2 p-1.5 pr-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#131D2D] hover:border-[#F59E0B] transition-all cursor-pointer shrink-0"
                   >
                     {role === "admin" ? (
                       <div className="w-7 h-7 rounded-xl bg-[#0A2540] dark:bg-[#F59E0B] text-[#F59E0B] dark:text-[#0A2540] flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
@@ -821,7 +862,7 @@ export default function Navbar() {
 
                     <div className="text-left shrink-0">
                       <div className="flex items-center gap-1">
-                        <span className="text-[9px] font-black uppercase tracking-wider text-[#F59E0B]">
+                        <span className="text-[9px] font-black uppercase tracking-wider text-[#B45309] dark:text-[#F59E0B]">
                           {role === "admin" ? t(lang, "administrator") : role === "employer" ? t(lang, "employer") : t(lang, "jobSeeker")}
                         </span>
                         <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-pulse" />
@@ -840,7 +881,7 @@ export default function Navbar() {
 
                   {/* Active Session Dropdown Menu */}
                   {accountMenuOpen && (
-                    <div className="fixed left-4 right-4 top-[4.25rem] sm:left-auto sm:right-0 sm:absolute sm:top-12 sm:w-72 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] shadow-2xl py-3 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="fixed left-4 right-4 top-[4.25rem] sm:left-auto sm:right-0 sm:absolute sm:top-12 sm:w-72 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] shadow-2xl py-3 z-50 animate-in fade-in zoom-in-95 duration-150">
                       <div className="px-4 pb-3 border-b border-slate-100 dark:border-slate-800">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                           {t(lang, "activeAuthSession")}
@@ -873,8 +914,11 @@ export default function Navbar() {
 
               {/* Mobile & tablet menu toggle */}
               <button
+                type="button"
+                aria-expanded={mobileMenuOpen}
+                aria-label={mobileMenuOpen ? t(lang, "closeModal") : "Open navigation menu"}
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101E33] text-slate-700 dark:text-slate-200 cursor-pointer"
+                className="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] text-slate-700 dark:text-slate-200 cursor-pointer"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -884,7 +928,7 @@ export default function Navbar() {
 
         {/* ── MOBILE & TABLET DRAWER ── */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070F1A] px-4 pt-3 pb-6 space-y-4 max-h-[calc(100vh-4.25rem)] overflow-y-auto shadow-2xl">
+          <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B111B] px-4 pt-3 pb-6 space-y-4 max-h-[calc(100vh-4.25rem)] overflow-y-auto shadow-2xl">
             {/* Nav links per role */}
             {role === "guest" && (
               <div className="grid grid-cols-2 gap-2">
@@ -1038,15 +1082,20 @@ export default function Navbar() {
 
       {/* ── HOW IT WORKS INTERACTIVE GUIDE MODAL ── */}
       {howItWorksModalOpen && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="how-it-works-title"
+          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+        >
+          <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center shrink-0">
                   <Lightbulb className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">
+                  <h3 id="how-it-works-title" className="font-extrabold text-lg text-slate-900 dark:text-white">
                     {t(lang, "howAzmeraOperates")}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1055,10 +1104,12 @@ export default function Navbar() {
                 </div>
               </div>
               <button
+                type="button"
+                aria-label={t(lang, "closeModal")}
                 onClick={() => setHowItWorksModalOpen(false)}
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="p-2 rounded-xl text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
 

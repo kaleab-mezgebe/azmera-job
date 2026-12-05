@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import { MOCK_PRICING_PACKAGES, MOCK_PAYMENT_GATEWAYS } from "@/data/mockData";
@@ -24,6 +24,7 @@ import {
   ChevronRight,
   TrendingUp,
   Clock,
+  X,
 } from "lucide-react";
 
 export default function BillingPaymentsView() {
@@ -31,6 +32,15 @@ export default function BillingPaymentsView() {
 
   const [selectedTab, setSelectedTab] = useState<"packages" | "transactions" | "gateways">("packages");
   const [selectedReceipt, setSelectedReceipt] = useState<PaymentTransaction | null>(null);
+
+  useEffect(() => {
+    if (!selectedReceipt) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedReceipt(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedReceipt]);
 
   const totalSpent = transactions.reduce((acc, t) => acc + t.amount, 0);
   const featuredJobsCount = jobs.filter((j) => j.companyId === company.id && j.featured && j.status === "Active").length;
@@ -71,7 +81,7 @@ export default function BillingPaymentsView() {
   return (
     <div className="space-y-8 pb-20">
       {/* Page Header */}
-      <div className="bg-white dark:bg-[#101E33] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white dark:bg-[#131D2D] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-black uppercase tracking-wider">
@@ -132,7 +142,7 @@ export default function BillingPaymentsView() {
       {/* KPI Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Investment */}
-        <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-xs">
+        <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{t(lang, "totalSpentLabel")}</span>
             <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold text-xs">
@@ -149,7 +159,7 @@ export default function BillingPaymentsView() {
         </div>
 
         {/* Active Promoted Posts */}
-        <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-xs">
+        <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Active Featured Jobs</span>
             <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-[#D97706] dark:text-[#F59E0B] flex items-center justify-center">
@@ -165,7 +175,7 @@ export default function BillingPaymentsView() {
         </div>
 
         {/* Settled Invoices */}
-        <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-xs">
+        <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{t(lang, "verifiedOnly")}</span>
             <div className="w-9 h-9 rounded-xl bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center font-bold text-xs">
@@ -181,7 +191,7 @@ export default function BillingPaymentsView() {
         </div>
 
         {/* Supported Channels */}
-        <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101E33] shadow-xs">
+        <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Payment Channels</span>
             <div className="w-9 h-9 rounded-xl bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B] flex items-center justify-center font-bold text-xs">
@@ -332,7 +342,7 @@ export default function BillingPaymentsView() {
             {MOCK_PAYMENT_GATEWAYS.map((gateway) => (
               <div
                 key={gateway.id}
-                className="bg-white dark:bg-[#101E33] rounded-3xl p-6 border shadow-xs flex flex-col justify-between space-y-5"
+                className="bg-white dark:bg-[#131D2D] rounded-3xl p-6 border shadow-xs flex flex-col justify-between space-y-5"
                 style={{ borderColor: gateway.color + "40" }}
               >
                 <div className="space-y-4">
@@ -413,7 +423,7 @@ export default function BillingPaymentsView() {
 
       {/* SECTION 3: TRANSACTIONS & OFFICIAL VAT INVOICES */}
       {selectedTab === "transactions" && (
-        <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+        <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
           <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
@@ -452,7 +462,50 @@ export default function BillingPaymentsView() {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Cards View */}
+          <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+            {transactions.map((tx) => (
+              <div key={tx.id} className="p-4 space-y-2.5 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="font-mono font-bold text-slate-900 dark:text-white block">
+                      {tx.invoiceNumber}
+                    </span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">{tx.createdAt}</span>
+                  </div>
+                  <span className="font-black text-slate-900 dark:text-white text-sm shrink-0">
+                    {tx.amount.toLocaleString()} ETB
+                  </span>
+                </div>
+                <div>
+                  <strong className="text-slate-900 dark:text-white block">{tx.purposeLabel}</strong>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">{tx.companyName || company.name}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase text-white ${
+                      tx.method === "telebirr"
+                        ? "bg-[#00843D]"
+                        : tx.method === "cbe"
+                        ? "bg-[#8A1538]"
+                        : "bg-[#00B04F]"
+                    }`}
+                  >
+                    {tx.method === "telebirr" ? "telebirr" : tx.method === "cbe" ? "CBE Bank" : "M-Pesa"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedReceipt(tx)}
+                    className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-[#0A2540] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#0A2540] rounded-xl text-slate-700 dark:text-slate-300 font-bold transition-colors cursor-pointer"
+                  >
+                    View Receipt
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
@@ -519,15 +572,24 @@ export default function BillingPaymentsView() {
 
       {/* RECEIPT MODAL */}
       {selectedReceipt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#101E33] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg p-6 space-y-5 animate-in zoom-in-95">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          onClick={() => setSelectedReceipt(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="receipt-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg p-6 space-y-5 animate-in zoom-in-95"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-amber-500/10 text-[#F59E0B] flex items-center justify-center">
                   <Receipt className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
+                  <h3 id="receipt-modal-title" className="font-extrabold text-base text-slate-900 dark:text-white">
                     Azmera Verified Tax E-Receipt
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -536,10 +598,12 @@ export default function BillingPaymentsView() {
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedReceipt(null)}
+                aria-label={t(lang, "closeModal")}
                 className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-xl cursor-pointer"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
 

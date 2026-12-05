@@ -46,9 +46,11 @@ export default function RoleSelectionView() {
         {/* The Two Role Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
           {/* Option 1: Job Seeker */}
-          <div
+          <button
+            type="button"
+            aria-pressed={selected === "seeker"}
             onClick={() => setSelected("seeker")}
-            className={`p-6 rounded-3xl border-2 transition-all cursor-pointer flex flex-col justify-between relative bg-white dark:bg-[#101E33] ${
+            className={`text-left w-full p-6 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between relative bg-white dark:bg-[#131D2D] ${
               selected === "seeker"
                 ? "border-[#0A2540] dark:border-[#F59E0B] shadow-xl shadow-[#0A2540]/8 dark:shadow-black/50 ring-4 ring-[#0A2540]/5 dark:ring-[#F59E0B]/15"
                 : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 opacity-85 hover:opacity-100"
@@ -106,12 +108,14 @@ export default function RoleSelectionView() {
                 ))}
               </div>
             </div>
-          </div>
+          </button>
 
           {/* Option 2: Employer */}
-          <div
+          <button
+            type="button"
+            aria-pressed={selected === "employer"}
             onClick={() => setSelected("employer")}
-            className={`p-6 rounded-3xl border-2 transition-all cursor-pointer flex flex-col justify-between relative bg-white dark:bg-[#101E33] ${
+            className={`text-left w-full p-6 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between relative bg-white dark:bg-[#131D2D] ${
               selected === "employer"
                 ? "border-[#0A2540] dark:border-[#F59E0B] shadow-xl shadow-[#0A2540]/8 dark:shadow-black/50 ring-4 ring-[#0A2540]/5 dark:ring-[#F59E0B]/15"
                 : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 opacity-85 hover:opacity-100"
@@ -169,12 +173,13 @@ export default function RoleSelectionView() {
                 ))}
               </div>
             </div>
-          </div>
+          </button>
         </div>
 
         {/* Actions */}
         <div className="space-y-3">
           <button
+            type="button"
             onClick={handleContinue}
             className="w-full py-4 px-6 rounded-2xl font-black text-sm text-white bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] dark:text-[#0A2540] shadow-lg shadow-[#0A2540]/20 dark:shadow-[#F59E0B]/20 flex items-center justify-center gap-2 transition-all cursor-pointer hover:scale-[1.01]"
           >
@@ -185,8 +190,9 @@ export default function RoleSelectionView() {
           <div className="text-center">
             <span className="text-xs" style={{ color: "var(--text-muted)" }}>{t(lang, "alreadyHaveAccount")} </span>
             <button
+              type="button"
               onClick={() => setTab("signin")}
-              className="text-xs font-bold text-[#F59E0B] hover:underline cursor-pointer"
+              className="text-xs font-bold text-[#B45309] dark:text-[#F59E0B] hover:underline cursor-pointer"
             >
               {t(lang, "signIn")}
             </button>

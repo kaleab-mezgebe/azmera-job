@@ -174,17 +174,20 @@ export default function ForgotPasswordView() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+              <label htmlFor="forgot-identifier" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
                 {method === "phone" ? t(lang, "mobilePhoneLabel") : t(lang, "emailAddressLabel")}
               </label>
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#101E33] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
+              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#131D2D] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
                 {method === "phone" ? (
                   <Phone className="w-4 h-4 text-slate-400 shrink-0" />
                 ) : (
                   <Mail className="w-4 h-4 text-slate-400 shrink-0" />
                 )}
                 <input
+                  id="forgot-identifier"
+                  name="identifier"
                   type={method === "phone" ? "tel" : "email"}
+                  autoComplete={method === "phone" ? "tel" : "email"}
                   required
                   placeholder={method === "phone" ? "+251 91 ..." : "you@domain.com"}
                   value={identifier}
@@ -213,36 +216,53 @@ export default function ForgotPasswordView() {
                 {[0, 1, 2, 3, 4, 5].map((i) => (
                   <input
                     key={i}
+                    id={`forgot-otp-${i}`}
+                    aria-label={`Verification digit ${i + 1} of 6`}
                     type="text"
+                    inputMode="numeric"
+                    autoComplete={i === 0 ? "one-time-code" : "off"}
                     maxLength={1}
                     value={otp[i]}
                     onChange={(e) => {
                       const val = e.target.value.replace(/\D/g, "").slice(-1);
                       setOtp((prev) => prev.map((d, idx) => (idx === i ? val : d)));
+                      if (val && i < 5) {
+                        document.getElementById(`forgot-otp-${i + 1}`)?.focus();
+                      }
                     }}
-                    className="w-11 h-12 text-center font-bold text-base bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] rounded-xl outline-none"
+                    onPaste={(e) => {
+                      const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+                      if (pasted.length === 6) {
+                        e.preventDefault();
+                        setOtp(pasted.split(""));
+                      }
+                    }}
+                    className="w-11 h-12 text-center font-bold text-base bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#131D2D] rounded-xl outline-none"
                   />
                 ))}
               </div>
               {devOtpHint && (
-                <p className="text-[11px] text-amber-600 dark:text-amber-400 text-center mt-1.5">
+                <p className="text-[11px] text-amber-700 dark:text-amber-400 text-center mt-1.5">
                   OTP: <span className="font-mono font-bold">{devOtpHint}</span>
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+              <label htmlFor="forgot-new-password" className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
                 {t(lang, "newPasswordLabel")}
               </label>
               <input
+                id="forgot-new-password"
+                name="new-password"
                 type="password"
+                autoComplete="new-password"
                 required
                 minLength={8}
                 placeholder={t(lang, "min8CharsPlaceholder")}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#101E33] text-xs outline-none"
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#131D2D] text-xs outline-none"
               />
             </div>
 
