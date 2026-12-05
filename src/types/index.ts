@@ -235,6 +235,9 @@ export interface Company {
   bannerUrl: string;
   kycDocumentName?: string;
   kycDocumentUrl?: string;
+  tinNumber?: string;
+  commercialRegNumber?: string;
+  licenseType?: string;
   teamMembers?: {
     id: string;
     name: string;
@@ -244,6 +247,115 @@ export interface Company {
     avatar: string;
     status: "Active" | "Invited";
   }[];
+}
+
+export interface CmsTestimonial {
+  id: string;
+  quote: string;
+  name: string;
+  title: string;
+  company: string;
+  avatar: string;
+}
+
+export interface CmsPartner {
+  id: string;
+  name: string;
+  tag: string;
+  icon: "Building2" | "Landmark" | "CreditCard" | "Globe2" | "Users" | "Code";
+}
+
+export interface CmsRegionalHub {
+  id: string;
+  city: string;
+  label: string;
+  countLabel: string;
+}
+
+export interface CmsSocialLink {
+  id: string;
+  name: string;
+  label: string;
+  href: string;
+  enabled: boolean;
+}
+
+export interface CmsPricingPlan {
+  sku: "job_post_standard" | "job_post_featured" | "social_broadcast_vip" | "employer_subscription";
+  purpose: "job_post_standard" | "job_post_featured" | "social_broadcast" | "employer_subscription";
+  badge: string;
+  title: string;
+  priceEtb: number;
+  periodLabel: string;
+  description: string;
+  bullets: string[];
+  ctaLabel: string;
+  highlighted?: boolean;
+}
+
+export interface SiteCmsConfig {
+  brand: {
+    siteName: string;
+    tagline: string;
+    supportPhone: string;
+    supportEmail: string;
+    telegramHandle: string;
+    telegramUrl: string;
+  };
+  announcement: {
+    enabled: boolean;
+    badge: string;
+    text: string;
+    ctaLabel: string;
+    ctaTab: "search" | "pricing" | "role-selection" | "post-job";
+  };
+  hero: {
+    eyebrowOverride: string;
+    titlePart1Override: string;
+    titlePart2Override: string;
+    subtitleOverride: string;
+    popularTags: string[];
+    showStatsStrip: boolean;
+    verifiedRateLabel: string;
+    topCompRangeOverride: string;
+  };
+  matchmakingBanner: {
+    enabled: boolean;
+    title: string;
+    badge: string;
+    descriptionOverride: string;
+  };
+  sections: {
+    showTrustedBy: boolean;
+    showAdvantageBento: boolean;
+    showFeaturedJobs: boolean;
+    showTalentPool: boolean;
+    showHowItWorks: boolean;
+    showTestimonials: boolean;
+    showPricing: boolean;
+    showTelegramBanner: boolean;
+  };
+  trustedPartners: CmsPartner[];
+  regionalHubs: CmsRegionalHub[];
+  testimonials: CmsTestimonial[];
+  paymentChannels: {
+    telebirrMerchantId: string;
+    telebirrShortCode: string;
+    cbeAccountNumber: string;
+    cbeMerchantId: string;
+    mpesaShortcode: string;
+  };
+  pricingPlans: CmsPricingPlan[];
+  footer: {
+    descriptionOverride: string;
+    copyrightOverride: string;
+    privacyPolicyText: string;
+    termsOfServiceText: string;
+    verificationStandardsText: string;
+    socialLinks: CmsSocialLink[];
+  };
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 export interface DisputeItem {

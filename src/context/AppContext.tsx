@@ -15,7 +15,9 @@ import {
   RetainerSubscription,
   UserSession,
   Conversation,
+  SiteCmsConfig,
 } from "@/types";
+import { DEFAULT_SITE_CMS } from "@/lib/cms-defaults";
 import {
   MOCK_JOBS,
   MOCK_COMPANIES,
@@ -190,6 +192,10 @@ interface AppContextType {
     participantAvatar?: string;
     jobTitle?: string;
   }) => Promise<void>;
+  // ── Site CMS Configuration ──
+  siteCms: SiteCmsConfig;
+  updateSiteCms: (next: Partial<SiteCmsConfig> | SiteCmsConfig) => Promise<boolean>;
+  resetSiteCms: () => Promise<boolean>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -260,6 +266,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [retainerState, setRetainerState] = useState<RetainerSubscription | null>(null);
   const [paymentModalOptions, setPaymentModalOptions] = useState<PaymentModalOptions | null>(null);
   const [pendingConversation, setPendingConversation] = useState<Conversation | null>(null);
+  const [siteCms, setSiteCms] = useState<SiteCmsConfig>(DEFAULT_SITE_CMS);
 
   const clearPendingConversation = useCallback(() => {
     setPendingConversation(null);
@@ -417,9 +424,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       transactions: PaymentTransaction[];
       savedJobIds: string[];
       retainerSubscription?: RetainerSubscription | null;
+      siteCms?: SiteCmsConfig;
     }>("/api/bootstrap");
 
     if (!data) return null;
+    if (data.siteCms) setSiteCms(data.siteCms);
     if (Array.isArray(data.jobs)) setJobs(data.jobs);
     if (data.retainerSubscription !== undefined) {
       setRetainerState(data.retainerSubscription);
@@ -1306,6 +1315,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [role, showToast]
   );
 
+  const updateSiteCms = useCallback(
+    async (next: Partial<SiteCmsConfig> | SiteCmsConfig): Promise<boolean> => {
+      const res = await syncMutation<{ ok?: boolean; siteCms?: SiteCmsConfig }>(
+        "/api/admin/cms",
+        {
+          method: "PUT",
+          body: JSON.stringify(next),
+        },
+        "Only administrators can update live Site CMS settings."
+      );
+      if (res?.ok && res.siteCms) {
+        setSiteCms(res.siteCms);
+        showToast("Site CMS settings published live to PostgreSQL!", "success");
+        return true;
+      }
+      return false;
+    },
+    [syncMutation, showToast]
+  );
+
+  const resetSiteCms = useCallback(async (): Promise<boolean> => {
+    const res = await syncMutation<{ ok?: boolean; siteCms?: SiteCmsConfig }>(
+      "/api/admin/cms/reset",
+      { method: "POST" },
+      "Could not reset Site CMS defaults."
+    );
+    if (res?.ok && res.siteCms) {
+      setSiteCms(res.siteCms);
+      showToast("Site CMS restored to default configuration.", "info");
+      return true;
+    }
+    return false;
+  }, [syncMutation, showToast]);
+
   // ── Background Synchronization (visibility-aware) ──
   useEffect(() => {
     if (role === "guest") return;
@@ -1460,6 +1503,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         pendingConversation,
         clearPendingConversation,
         openConversationWith,
+        siteCms,
+        updateSiteCms,
+        resetSiteCms,
       }}
     >
       {children}
