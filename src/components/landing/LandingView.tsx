@@ -187,7 +187,10 @@ export default function LandingView() {
             <div className="flex-1 w-full flex items-center gap-3 px-4 py-2">
               <Search className="w-5 h-5 text-slate-400 shrink-0" />
               <input
+                id="hero-search-keyword"
+                name="keyword"
                 type="text"
+                aria-label={t(lang, "heroSearchPlaceholder")}
                 placeholder={t(lang, "heroSearchPlaceholder")}
                 value={localSearch}
                 onChange={(e) => setLocalSearch(e.target.value)}
@@ -212,6 +215,9 @@ export default function LandingView() {
             <div className="w-full md:w-52 flex items-center gap-2.5 px-4 py-2 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
               <MapPin className="w-5 h-5 text-[#F59E0B] shrink-0" />
               <select
+                id="hero-search-location"
+                name="location"
+                aria-label={t(lang, "heroLocationPlaceholder")}
                 value={localLocation}
                 onChange={(e) => setLocalLocation(e.target.value)}
                 className="w-full bg-transparent text-sm sm:text-base text-slate-800 dark:text-slate-200 outline-none cursor-pointer font-medium"
@@ -240,6 +246,9 @@ export default function LandingView() {
             <div className="w-full md:w-56 flex items-center gap-2.5 px-4 py-2 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
               <Layers className="w-5 h-5 text-slate-400 shrink-0" />
               <select
+                id="hero-search-category"
+                name="category"
+                aria-label={t(lang, "allCategories")}
                 value={localCategory}
                 onChange={(e) => setLocalCategory(e.target.value)}
                 className="w-full bg-transparent text-sm sm:text-base text-slate-800 dark:text-slate-200 outline-none cursor-pointer font-medium"

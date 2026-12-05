@@ -198,8 +198,8 @@ export default function BillingPaymentsView() {
               <Smartphone className="w-5 h-5" />
             </div>
           </div>
-          <div className="text-xl font-extrabold mt-2 text-slate-900 dark:text-white flex items-center gap-1.5">
-            <span className="text-[#00843D]">Telebirr</span> • <span className="text-[#8A1538]">CBE</span> • <span className="text-[#00B04F]">M-Pesa</span>
+          <div className="text-sm sm:text-xl font-extrabold mt-2 text-slate-900 dark:text-white flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug">
+            <span className="text-[#00843D] dark:text-emerald-400">Telebirr</span> • <span className="text-[#8A1538] dark:text-rose-400">CBE</span> • <span className="text-[#00B04F] dark:text-emerald-300">M-Pesa</span>
           </div>
           <span className="text-[11px] font-semibold text-emerald-600 mt-1 block">
             Instant automated confirmation
