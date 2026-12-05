@@ -1,3 +1,3 @@
-:HL["/azmera-job/_next/static/chunks/3pkfxllcdmm4w.css","style"]
+:HL["/azmera-job/_next/static/chunks/3637ulea5yjcj.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"tCscPz7huHrnKeBtoSQXN","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"-Wh6tRRk3b15zon6HgVEh","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
