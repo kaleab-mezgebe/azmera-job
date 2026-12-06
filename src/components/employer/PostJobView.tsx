@@ -59,6 +59,7 @@ export default function PostJobView() {
     showToast,
     openPaymentModal,
     retainerSubscription,
+    siteCms,
     lang,
   } = useApp();
 
@@ -537,19 +538,23 @@ We are building high-resilience payment infrastructure powering digital commerce
       return;
     }
 
+    const standardCms = siteCms.pricingPlans.find((p) => p.sku === "job_post_standard");
+    const featuredCms = siteCms.pricingPlans.find((p) => p.sku === "job_post_featured");
+    const vipCms = siteCms.pricingPlans.find((p) => p.sku === "social_broadcast_vip");
+
     const pkgPrice =
       selectedPackage === "standard"
-        ? 500
+        ? standardCms?.priceEtb ?? 500
         : selectedPackage === "featured"
-          ? 1500
-          : 2500;
+          ? featuredCms?.priceEtb ?? 1500
+          : vipCms?.priceEtb ?? 2500;
 
     const pkgTitle =
       selectedPackage === "standard"
-        ? "Standard Vacancy Post (500 ETB)"
+        ? `${standardCms?.title || "Standard Vacancy Post"} (${pkgPrice.toLocaleString()} ETB)`
         : selectedPackage === "featured"
-          ? "Featured + Fast-Track 48h Match (1,500 ETB)"
-          : "Omnichannel VIP Broadcast (2,500 ETB)";
+          ? `${featuredCms?.title || "Featured + Fast-Track Match"} (${pkgPrice.toLocaleString()} ETB)`
+          : `${vipCms?.title || "Omnichannel VIP Broadcast"} (${pkgPrice.toLocaleString()} ETB)`;
 
     openPaymentModal({
       sku:
@@ -1601,11 +1606,16 @@ We are building high-resilience payment infrastructure powering digital commerce
               >
                 <div className="flex justify-between items-start mb-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Basic</span>
-                  <span className="text-sm font-black text-slate-900 dark:text-white">500 ETB</span>
+                  <span className="text-sm font-black text-slate-900 dark:text-white">
+                    {(siteCms.pricingPlans.find((p) => p.sku === "job_post_standard")?.priceEtb ?? 500).toLocaleString()} ETB
+                  </span>
                 </div>
-                <h3 className="font-bold text-xs text-slate-900 dark:text-white">Standard Vacancy</h3>
+                <h3 className="font-bold text-xs text-slate-900 dark:text-white">
+                  {siteCms.pricingPlans.find((p) => p.sku === "job_post_standard")?.title || "Standard Vacancy"}
+                </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Live for 30 days on portal with applicant resume tracking.
+                  {siteCms.pricingPlans.find((p) => p.sku === "job_post_standard")?.description ||
+                    "Live for 30 days on portal with applicant resume tracking."}
                 </p>
               </button>
 
@@ -1623,11 +1633,16 @@ We are building high-resilience payment infrastructure powering digital commerce
                 </div>
                 <div className="flex justify-between items-start mb-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Recommended</span>
-                  <span className="text-sm font-black text-amber-600 dark:text-amber-400">1,500 ETB</span>
+                  <span className="text-sm font-black text-amber-600 dark:text-amber-400">
+                    {(siteCms.pricingPlans.find((p) => p.sku === "job_post_featured")?.priceEtb ?? 1500).toLocaleString()} ETB
+                  </span>
                 </div>
-                <h3 className="font-bold text-xs text-slate-900 dark:text-white">Featured + 48h Match</h3>
+                <h3 className="font-bold text-xs text-slate-900 dark:text-white">
+                  {siteCms.pricingPlans.find((p) => p.sku === "job_post_featured")?.title || "Featured + 48h Match"}
+                </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Pinned gold badge + Telegram alert + fast 48h screening.
+                  {siteCms.pricingPlans.find((p) => p.sku === "job_post_featured")?.description ||
+                    "Pinned gold badge + Telegram alert + fast 48h screening."}
                 </p>
               </button>
 
@@ -1642,11 +1657,16 @@ We are building high-resilience payment infrastructure powering digital commerce
               >
                 <div className="flex justify-between items-start mb-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#0A2540] dark:text-[#F59E0B]">Omnichannel VIP</span>
-                  <span className="text-sm font-black text-[#0A2540] dark:text-[#F59E0B]">2,500 ETB</span>
+                  <span className="text-sm font-black text-[#0A2540] dark:text-[#F59E0B]">
+                    {(siteCms.pricingPlans.find((p) => p.sku === "social_broadcast_vip")?.priceEtb ?? 2500).toLocaleString()} ETB
+                  </span>
                 </div>
-                <h3 className="font-bold text-xs text-slate-900 dark:text-white">VIP Mega Broadcast</h3>
+                <h3 className="font-bold text-xs text-slate-900 dark:text-white">
+                  {siteCms.pricingPlans.find((p) => p.sku === "social_broadcast_vip")?.title || "VIP Mega Broadcast"}
+                </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Telegram {AZMERA_TELEGRAM_HANDLE} broadcast + FB syndication + priority screening.
+                  {siteCms.pricingPlans.find((p) => p.sku === "social_broadcast_vip")?.description ||
+                    `Telegram ${AZMERA_TELEGRAM_HANDLE} broadcast + FB syndication + priority screening.`}
                 </p>
               </button>
             </div>

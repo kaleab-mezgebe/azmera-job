@@ -64,8 +64,26 @@ export default function LandingView() {
     setFastTrackOnly,
     showToast,
     openPaymentModal,
+    siteCms,
     lang,
   } = useApp();
+
+  const getPartnerIcon = (iconName: string) => {
+    switch (iconName) {
+      case "Landmark":
+        return Landmark;
+      case "CreditCard":
+        return CreditCard;
+      case "Globe2":
+        return Globe2;
+      case "Users":
+        return Users;
+      case "Code":
+        return Code;
+      default:
+        return Building2;
+    }
+  };
 
   const goEmployerTab = (targetTab: string, customMsg?: string) => {
     if (role === "employer") {
@@ -158,27 +176,59 @@ export default function LandingView() {
 
   return (
     <div className="flex flex-col min-h-screen theme-bg theme-text">
+      {/* ── OPTIONAL CMS ANNOUNCEMENT BANNER ── */}
+      {siteCms.announcement.enabled && siteCms.announcement.text && (
+        <div className="bg-[#0A2540] dark:bg-[#131D2D] border-b border-slate-200 dark:border-slate-800 text-white py-2 px-4">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs text-center">
+            {siteCms.announcement.badge && (
+              <span className="px-2 py-0.5 rounded-md bg-[#F59E0B] text-[#0B111B] text-[10px] font-black uppercase">
+                {siteCms.announcement.badge}
+              </span>
+            )}
+            <span className="font-medium text-slate-100">{siteCms.announcement.text}</span>
+            {siteCms.announcement.ctaLabel && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (siteCms.announcement.ctaTab === "post-job") {
+                    goEmployerTab("post-job");
+                  } else if (siteCms.announcement.ctaTab === "pricing") {
+                    document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
+                  } else {
+                    setTab(siteCms.announcement.ctaTab);
+                  }
+                }}
+                className="font-bold text-[#F59E0B] hover:underline cursor-pointer inline-flex items-center gap-1"
+              >
+                <span>{siteCms.announcement.ctaLabel}</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* ── 1. HERO SECTION ── */}
       <section className="relative pt-12 pb-16 md:pt-16 md:pb-20 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B111B]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
           {/* Eyebrow */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-6">
             <ShieldCheck className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
-            <span>{t(lang, "heroBadge")}</span>
+            <span>{siteCms.hero.eyebrowOverride || t(lang, "heroBadge")}</span>
           </div>
 
           {/* Centered Editorial Headline */}
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-[#0A2540] dark:text-white tracking-tight leading-[1.12] max-w-4xl mx-auto">
-            {t(lang, "heroTitlePart1")}
+            {siteCms.hero.titlePart1Override || t(lang, "heroTitlePart1")}
             <br />
             <span className="text-[#D97706] dark:text-[#F59E0B] inline-block mt-1 sm:mt-2">
-              {t(lang, "heroTitlePart2")}
+              {siteCms.hero.titlePart2Override || t(lang, "heroTitlePart2")}
             </span>
           </h1>
 
           {/* Centered Subtitle */}
           <p className="text-sm sm:text-base max-w-2xl mx-auto mt-5 text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
-            {t(lang, "heroSubtitle")}
+            {siteCms.hero.subtitleOverride || t(lang, "heroSubtitle")}
           </p>
 
           {/* Search Bar */}
@@ -284,14 +334,7 @@ export default function LandingView() {
           {/* Popular Search Suggestions */}
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600 dark:text-slate-400">
             <span className="font-semibold text-slate-700 dark:text-slate-300">{t(lang, "popular")}</span>
-            {[
-              "Software & Next.js",
-              "Ethiopian Skylight Hotel",
-              "TDRF Mekelle (NGO)",
-              "Commercial Bank",
-              "Bole, Addis Ababa",
-              "Fast-Track Direct Apply",
-            ].map((term) => (
+            {siteCms.hero.popularTags.map((term) => (
               <button
                 key={term}
                 onClick={() => {
@@ -312,6 +355,7 @@ export default function LandingView() {
           </div>
 
           {/* Live Platform Stats Strip */}
+          {siteCms.hero.showStatsStrip && (
           <div className="mt-12 max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 text-center">
             <div className="py-3 px-3">
               <div className="text-2xl sm:text-3xl font-bold text-[#0A2540] dark:text-white tracking-tight tabular-nums">
@@ -339,42 +383,44 @@ export default function LandingView() {
             </div>
             <div className="py-3 px-3">
               <div className="text-2xl sm:text-3xl font-bold text-[#0A2540] dark:text-white tracking-tight tabular-nums">
-                100%
+                {siteCms.hero.verifiedRateLabel || "100%"}
               </div>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">
                 {t(lang, "adminVerifiedLabel")}
               </div>
             </div>
           </div>
+          )}
 
           {/* Azmera Job Matchmaking Banner */}
+          {siteCms.matchmakingBanner.enabled && (
           <div className="mt-10 max-w-4xl mx-auto p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#131D2D] flex flex-col md:flex-row items-center justify-between gap-5 text-left">
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white shrink-0">
                 <img
                   src={`${BASE_PATH}/azmera-logo.png`}
-                  alt="Azmera Jobs Logo"
+                  alt={`${siteCms.brand.siteName} Logo`}
                   className="w-full h-full object-cover object-top"
                 />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                    Azmera Job Connect
+                    {siteCms.matchmakingBanner.title}
                   </span>
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                    {t(lang, "verifiedOnly")}
+                    {siteCms.matchmakingBanner.badge || t(lang, "verifiedOnly")}
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 max-w-md leading-relaxed">
-                  {t(lang, "jobMatchDesc")}
+                  {siteCms.matchmakingBanner.descriptionOverride || t(lang, "jobMatchDesc")}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2.5 w-full md:w-auto shrink-0">
               <a
-                href={AZMERA_TELEGRAM_URL}
+                href={siteCms.brand.telegramUrl || AZMERA_TELEGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 md:flex-initial px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-[#0A2540] dark:text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
@@ -391,10 +437,12 @@ export default function LandingView() {
               </button>
             </div>
           </div>
+          )}
         </div>
       </section>
 
       {/* ── 2. TRUSTED BY INDUSTRY LEADERS & ENTERPRISES ── */}
+      {siteCms.sections.showTrustedBy && (
       <section className="py-9 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B111B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="text-center text-[11px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-5">
@@ -402,21 +450,15 @@ export default function LandingView() {
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-center justify-center">
-            {[
-              { name: "Ethiopian Skylight", tag: "Hospitality & Hotels", Icon: Building2 },
-              { name: "Dashen Bank", tag: "Commercial Banking", Icon: Landmark },
-              { name: "Chapa Technologies", tag: "FinTech Switch", Icon: CreditCard },
-              { name: "UNICEF Ethiopia", tag: "Humanitarian Org", Icon: Globe2 },
-              { name: "TDRF Tigray", tag: "Relief Fund", Icon: Users },
-              { name: "Kuraz Technologies", tag: "Design & Software", Icon: Code },
-            ].map((co, i) => {
-              const Icon = co.Icon;
+            {siteCms.trustedPartners.map((co) => {
+              const Icon = getPartnerIcon(co.icon);
               return (
                 <button
                   type="button"
-                  key={i}
+                  key={co.id}
                   className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] hover:border-slate-300 dark:hover:border-slate-600 transition-colors flex items-center gap-2.5 text-left group cursor-pointer"
                   onClick={() => {
+                    setFastTrackOnly(false);
                     setSearchQuery(co.name);
                     setTab("search");
                   }}
@@ -438,8 +480,10 @@ export default function LandingView() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ── 3. THE AZMERA RECRUITMENT ADVANTAGE ── */}
+      {siteCms.sections.showAdvantageBento && (
       <section className="py-14 md:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
@@ -511,7 +555,7 @@ export default function LandingView() {
                 {t(lang, "topCompRangeLabel")}
               </span>
               <span className="text-sm font-bold text-slate-900 dark:text-white">
-                {t(lang, "compRangeVal")}
+                {siteCms.hero.topCompRangeOverride || t(lang, "compRangeVal")}
               </span>
             </div>
           </div>
@@ -544,7 +588,7 @@ export default function LandingView() {
                   <Globe2 className="w-5 h-5" />
                 </div>
                 <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">
-                  Addis Ababa · Mekelle · Hawassa · Dire Dawa
+                  {siteCms.regionalHubs.map((h) => h.city).join(" · ")}
                 </span>
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
@@ -556,24 +600,22 @@ export default function LandingView() {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
-              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-center font-semibold text-slate-700 dark:text-slate-200">
-                Addis Ababa (3,100+)
-              </div>
-              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-center font-semibold text-slate-700 dark:text-slate-200">
-                Mekelle (140+)
-              </div>
-              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-center font-semibold text-slate-700 dark:text-slate-200">
-                Hawassa (280+)
-              </div>
-              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-center font-semibold text-slate-700 dark:text-slate-200">
-                Dire Dawa (210+)
-              </div>
+              {siteCms.regionalHubs.map((hub) => (
+                <div
+                  key={hub.id}
+                  className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-center font-semibold text-slate-700 dark:text-slate-200"
+                >
+                  {hub.city} ({hub.countLabel})
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
+      )}
 
       {/* ── 4. FEATURED VACANCIES WITH INTERACTIVE SECTOR TABS ── */}
+      {siteCms.sections.showFeaturedJobs && (
       <section className="py-16 border-y border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#07111D]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
@@ -727,8 +769,10 @@ export default function LandingView() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ── 5. TOP PRE-SCREENED ETHIOPIAN TALENT SHOWCASE (TECH RECRUITER STYLE) ── */}
+      {siteCms.sections.showTalentPool && (
       <section className="py-16 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
           <div>
@@ -818,8 +862,10 @@ export default function LandingView() {
           ))}
         </div>
       </section>
+      )}
 
       {/* ── 6. TWO AUDIENCES: HOW AZMERA WORKS (DUAL FLOW) ── */}
+      {siteCms.sections.showHowItWorks && (
       <section id="how-it-works" className="py-16 md:py-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B111B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
@@ -945,8 +991,10 @@ export default function LandingView() {
           )}
         </div>
       </section>
+      )}
 
       {/* ── 7. CLIENT & CANDIDATE TESTIMONIALS ── */}
+      {siteCms.sections.showTestimonials && (
       <section className="py-16 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
           <span className="text-xs font-extrabold text-[#0A2540] dark:text-[#F59E0B] uppercase tracking-wider">
@@ -958,34 +1006,9 @@ export default function LandingView() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            {
-              quote:
-                "Azmera's fast-track recruitment allowed us to interview and place hospitality specialists quickly across Addis Ababa. Outstanding agency reliability.",
-              name: "Yohannes Tekle",
-              title: "Talent Acquisition Director",
-              company: "Ethiopian Skylight Hotel",
-              avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80",
-            },
-            {
-              quote:
-                "The reach of Azmera Job Connect across Mekelle and Tigray for our Executive Director search gave us immediate access to qualified, mission-driven diaspora and local leaders.",
-              name: "Mulugeta Gebre",
-              title: "Operations Board Member",
-              company: "Tigray Disaster Relief Fund (TDRF)",
-              avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&auto=format&fit=crop&q=80",
-            },
-            {
-              quote:
-                "Transparent ETB salary ranges from day one! I applied via Telegram directly to Azmera, had my screening interview the same week, and was placed at a top FinTech firm.",
-              name: "Selamawit Bekele",
-              title: "Software Engineer",
-              company: "Placed at Chapa Technologies",
-              avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80",
-            },
-          ].map((testi, i) => (
+          {siteCms.testimonials.map((testi) => (
             <div
-              key={i}
+              key={testi.id}
               className="p-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131D2D] shadow-sm flex flex-col justify-between space-y-4"
             >
               <div className="flex items-center gap-1 text-amber-400">
@@ -1015,8 +1038,10 @@ export default function LandingView() {
           ))}
         </div>
       </section>
+      )}
 
       {/* ── PRICING & PAYMENT GATEWAYS (TELEBIRR, CBE, M-PESA) ── */}
+      {siteCms.sections.showPricing && (
       <section id="pricing" className="py-16 md:py-20 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B111B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Header */}
@@ -1046,7 +1071,7 @@ export default function LandingView() {
                     <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-1.5 py-0.2 rounded">Fast</span>
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Merchant ID: <strong>884219</strong> • *127#
+                    Merchant ID: <strong>{siteCms.paymentChannels.telebirrMerchantId}</strong> • {siteCms.paymentChannels.telebirrShortCode}
                   </p>
                 </div>
               </div>
@@ -1067,7 +1092,7 @@ export default function LandingView() {
                     <span className="text-[10px] font-bold text-[#0A2540] dark:text-[#F59E0B] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded">#1 Bank</span>
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Acc: <strong>1000 4829 19283</strong>
+                    Acc: <strong>{siteCms.paymentChannels.cbeAccountNumber}</strong>
                   </p>
                 </div>
               </div>
@@ -1088,7 +1113,7 @@ export default function LandingView() {
                     <span className="text-[10px] font-bold text-green-600 bg-green-50 dark:bg-green-950 px-1.5 py-0.2 rounded">1-Tap STK</span>
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Till / Shortcode: <strong>782100</strong>
+                    Till / Shortcode: <strong>{siteCms.paymentChannels.mpesaShortcode}</strong>
                   </p>
                 </div>
               </div>
@@ -1098,211 +1123,87 @@ export default function LandingView() {
             </div>
           </div>
 
-          {/* Pricing Grid */}
+          {/* Pricing Grid (CMS Configured & Server Enforced) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {/* Standard Post */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  {t(lang, "standardPlan")}
-                </span>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  {t(lang, "standardVacancyTitle")}
-                </h3>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-black text-slate-900 dark:text-white">500</span>
-                  <span className="text-xs font-bold text-slate-500">{t(lang, "per30Days")}</span>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {t(lang, "standardPlanDesc")}
-                </p>
-                <ul className="space-y-2 text-xs pt-2">
-                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{t(lang, "liveOnPortal30Days")}</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{t(lang, "candidateAppDashboard")}</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{t(lang, "payViaLocalGateways")}</span>
-                  </li>
-                </ul>
-              </div>
-
-              <button
-                onClick={() =>
-                  openPaymentModal({
-                    sku: "job_post_standard",
-                    amount: 500,
-                    purpose: "job_post_standard",
-                    purposeLabel: "Standard Vacancy Post (500 ETB)",
-                    title: "Standard Post Payment",
-                  })
-                }
-                className="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-[#0A2540] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#0A2540] text-xs font-bold text-slate-900 dark:text-white transition-colors cursor-pointer"
+            {siteCms.pricingPlans.map((plan) => (
+              <div
+                key={plan.sku}
+                className={`p-6 rounded-2xl bg-white dark:bg-[#131D2D] shadow-xs flex flex-col justify-between space-y-4 relative ${
+                  plan.highlighted
+                    ? "border-2 border-[#0A2540] dark:border-[#F59E0B] shadow-sm"
+                    : "border border-slate-200 dark:border-slate-800"
+                }`}
               >
-                {t(lang, "chooseStandard")}
-              </button>
-            </div>
-
-            {/* Featured Post (Most Popular) */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-[#131D2D] border-2 border-[#0A2540] dark:border-[#F59E0B] shadow-sm flex flex-col justify-between space-y-4 relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0B111B] text-[10px] font-bold rounded-md uppercase">
-                {t(lang, "mostPopular")}
-              </div>
-              <div className="space-y-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#D97706] dark:text-[#F59E0B]">
-                  {t(lang, "featuredPlan")}
-                </span>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  {t(lang, "featuredVacancyTitle")}
-                </h3>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-bold text-slate-900 dark:text-white">1,500</span>
-                  <span className="text-xs font-semibold text-slate-500">{t(lang, "per30Days")}</span>
+                {plan.highlighted && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0B111B] text-[10px] font-bold rounded-md uppercase">
+                    {t(lang, "mostPopular")}
+                  </div>
+                )}
+                <div className="space-y-3">
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-wider ${
+                      plan.highlighted
+                        ? "text-[#D97706] dark:text-[#F59E0B]"
+                        : plan.sku === "employer_subscription"
+                          ? "text-emerald-700 dark:text-emerald-400"
+                          : "text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    {plan.badge}
+                  </span>
+                  <h3 className="text-lg font-black text-slate-900 dark:text-white">{plan.title}</h3>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-3xl font-black text-slate-900 dark:text-white">
+                      {plan.priceEtb.toLocaleString()}
+                    </span>
+                    <span className="text-xs font-bold text-slate-500">{plan.periodLabel}</span>
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    {plan.description}
+                  </p>
+                  <ul className="space-y-2 text-xs pt-2">
+                    {plan.bullets.map((bullet, bIdx) => (
+                      <li key={bIdx} className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {t(lang, "featuredPlanDesc")}
-                </p>
-                <ul className="space-y-2 text-xs pt-2">
-                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{t(lang, "featuredBadgeBullet")}</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{t(lang, "telegramChannelAlertBullet")}</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{t(lang, "talentMatch48hBullet")}</span>
-                  </li>
-                </ul>
+
+                <button
+                  onClick={() =>
+                    openPaymentModal({
+                      sku: plan.sku,
+                      amount: plan.priceEtb,
+                      purpose: plan.purpose,
+                      purposeLabel: `${plan.title} (${plan.priceEtb.toLocaleString()} ETB)`,
+                      title: `${plan.title} Payment`,
+                    })
+                  }
+                  className={`w-full py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                    plan.highlighted
+                      ? "bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B]"
+                      : plan.sku === "social_broadcast_vip"
+                        ? "bg-[#0A2540] hover:bg-[#07192C] text-white dark:bg-slate-800 dark:hover:bg-slate-700 font-bold"
+                        : "bg-slate-100 hover:bg-[#0A2540] hover:text-white dark:bg-slate-800 dark:hover:bg-[#F59E0B] dark:hover:text-[#0B111B] text-slate-900 dark:text-white"
+                  }`}
+                >
+                  {plan.ctaLabel}
+                </button>
               </div>
-
-              <button
-                onClick={() =>
-                  openPaymentModal({
-                    sku: "job_post_featured",
-                    amount: 1500,
-                    purpose: "job_post_featured",
-                    purposeLabel: "Featured Vacancy + Fast-Track (1,500 ETB)",
-                    title: "Featured Post Payment",
-                  })
-                }
-                className="w-full py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] text-xs font-semibold transition-colors cursor-pointer"
-              >
-                {t(lang, "pay1500Etb")}
-              </button>
-            </div>
-
-            {/* Omnichannel VIP Broadcast */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0A2540] dark:text-[#F59E0B]">
-                  {t(lang, "vipPlan")}
-                </span>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  {t(lang, "vipBroadcastTitle")}
-                </h3>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-black text-slate-900 dark:text-white">2,500</span>
-                  <span className="text-xs font-bold text-slate-500">{t(lang, "perPriority")}</span>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {t(lang, "vipPlanDesc")}
-                </p>
-                <ul className="space-y-2 text-xs pt-2">
-                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{t(lang, "trilingualBroadcastBullet")}</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{t(lang, "priorityPinBullet")}</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{t(lang, "directPhoneScreenBullet")}</span>
-                  </li>
-                </ul>
-              </div>
-
-              <button
-                onClick={() =>
-                  openPaymentModal({
-                    sku: "social_broadcast_vip",
-                    amount: 2500,
-                    purpose: "social_broadcast",
-                    purposeLabel: "VIP Omnichannel Broadcast (2,500 ETB)",
-                    title: "VIP Broadcast Payment",
-                  })
-                }
-                className="w-full py-3 rounded-2xl bg-[#0A2540] hover:bg-[#07192C] text-white dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition-colors cursor-pointer"
-              >
-                {t(lang, "pay2500Etb")}
-              </button>
-            </div>
-
-            {/* Monthly Hotel & Corporate Retainer */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                  {t(lang, "retainerPlanTag")}
-                </span>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  {t(lang, "retainerPlanTitle")}
-                </h3>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-bold text-slate-900 dark:text-white">5,000</span>
-                  <span className="text-xs font-semibold text-slate-500">{t(lang, "perMonthLabel")}</span>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {t(lang, "retainerPlanDesc")}
-                </p>
-                <ul className="space-y-2 text-xs pt-2">
-                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{t(lang, "retainerBullet1")}</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{t(lang, "retainerBullet2")}</span>
-                  </li>
-                  <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{t(lang, "retainerBullet3")}</span>
-                  </li>
-                </ul>
-              </div>
-
-              <button
-                onClick={() =>
-                  openPaymentModal({
-                    sku: "employer_subscription",
-                    amount: 5000,
-                    purpose: "employer_subscription",
-                    purposeLabel: "Monthly Hotel & Corporate Retainer (5,000 ETB)",
-                    title: "Corporate Retainer Subscription",
-                  })
-                }
-                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-[#0A2540] hover:text-white dark:bg-slate-800 dark:hover:bg-[#F59E0B] dark:hover:text-[#0B111B] text-slate-900 dark:text-white text-xs font-semibold transition-colors cursor-pointer"
-              >
-                {t(lang, "pay5000Etb")}
-              </button>
-            </div>
+            ))}
           </div>
         </div>
       </section>
+      )}
 
       {/* ── 8. TELEGRAM COMMUNITY & ENTERPRISE CTA BANNER ── */}
+      {siteCms.sections.showTelegramBanner && (
       <section className="bg-[#0A2540] dark:bg-[#131D2D] border-y border-slate-200 dark:border-slate-800 py-14 sm:py-16 text-white">
         <div className="max-w-4xl mx-auto px-4 text-center space-y-5">
           <span className="inline-block px-3 py-1 rounded-md bg-white/10 text-amber-300 text-xs font-semibold">
-            {t(lang, "connectWithAzmera")}
+            {t(lang, "connectWithAzmera")} ({siteCms.brand.telegramHandle || AZMERA_TELEGRAM_HANDLE})
           </span>
 
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">
@@ -1322,7 +1223,7 @@ export default function LandingView() {
             </button>
 
             <a
-              href={AZMERA_TELEGRAM_URL}
+              href={siteCms.brand.telegramUrl || AZMERA_TELEGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="px-6 py-3 bg-white/10 hover:bg-white/15 text-white font-semibold text-sm rounded-xl border border-white/20 transition-colors flex items-center gap-2 cursor-pointer"
@@ -1340,6 +1241,7 @@ export default function LandingView() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ── 9. PROFESSIONAL FOOTER ── */}
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060E18] pt-14 pb-20 lg:pb-14 text-xs text-slate-500 dark:text-slate-400">
@@ -1349,25 +1251,33 @@ export default function LandingView() {
               <div className="w-9 h-9 rounded-xl overflow-hidden border-2 border-[#F59E0B] bg-white shadow-xs shrink-0">
                 <img
                   src={`${BASE_PATH}/azmera-logo.png`}
-                  alt="Azmera Logo"
+                  alt={`${siteCms.brand.siteName} Logo`}
                   className="w-full h-full object-cover object-top"
                 />
               </div>
               <div>
                 <span className="font-black text-base text-slate-900 dark:text-white">
-                  Azmera<span className="text-[#D97706] dark:text-[#F59E0B]">Jobs</span>
+                  {siteCms.brand.siteName && siteCms.brand.siteName !== "Azmera Jobs" ? (
+                    siteCms.brand.siteName
+                  ) : (
+                    <>
+                      Azmera<span className="text-[#D97706] dark:text-[#F59E0B]">Jobs</span>
+                    </>
+                  )}
                 </span>
                 <p className="text-[10px] text-[#B45309] dark:text-[#F59E0B] font-bold">
-                  {t(lang, "tagline")}
+                  {siteCms.brand.tagline && siteCms.brand.tagline !== "Ethiopia's Hiring Network"
+                    ? siteCms.brand.tagline
+                    : t(lang, "tagline")}
                 </p>
               </div>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              {t(lang, "footerDesc")}
+              {siteCms.footer.descriptionOverride || t(lang, "footerDesc")}
             </p>
             <div className="flex items-center gap-2 pt-1 text-slate-700 dark:text-slate-300">
               <Phone className="w-3.5 h-3.5 text-[#F59E0B]" />
-              <span className="font-bold">+251 91 100 0000</span>
+              <span className="font-bold">{siteCms.brand.supportPhone || "+251 91 100 0000"}</span>
             </div>
 
             {/* Official Social Media Channels */}
@@ -1376,56 +1286,21 @@ export default function LandingView() {
                 {t(lang, "followConnect")}
               </span>
               <div className="flex flex-wrap items-center gap-2">
-                {[
-                  {
-                    name: "Telegram",
-                    href: AZMERA_TELEGRAM_URL,
-                    label: "TG",
-                    cls: "hover:bg-[#0088cc] hover:text-white hover:border-[#0088cc]",
-                  },
-                  {
-                    name: "Facebook",
-                    href: "https://facebook.com/AzmeraJobs",
-                    label: "FB",
-                    cls: "hover:bg-[#1877F2] hover:text-white hover:border-[#1877F2]",
-                  },
-                  {
-                    name: "LinkedIn",
-                    href: "https://linkedin.com/company/azmera-jobs",
-                    label: "IN",
-                    cls: "hover:bg-[#0A66C2] hover:text-white hover:border-[#0A66C2]",
-                  },
-                  {
-                    name: "WhatsApp",
-                    href: "https://wa.me/251911000000",
-                    label: "WA",
-                    cls: "hover:bg-[#25D366] hover:text-white hover:border-[#25D366]",
-                  },
-                  {
-                    name: "TikTok",
-                    href: "https://tiktok.com/@azmerajobs",
-                    label: "TT",
-                    cls: "hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-900",
-                  },
-                  {
-                    name: "YouTube",
-                    href: "https://youtube.com/@azmerajobs",
-                    label: "YT",
-                    cls: "hover:bg-[#FF0000] hover:text-white hover:border-[#FF0000]",
-                  },
-                ].map((s) => (
-                  <a
-                    key={s.name}
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={s.name}
-                    aria-label={`Azmera Jobs on ${s.name}`}
-                    className={`px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-[10px] font-black text-slate-700 dark:text-slate-200 transition-all duration-200 hover:-translate-y-0.5 shadow-2xs ${s.cls}`}
-                  >
-                    {s.label}
-                  </a>
-                ))}
+                {siteCms.footer.socialLinks
+                  .filter((s) => s.enabled)
+                  .map((s) => (
+                    <a
+                      key={s.id}
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={s.name}
+                      aria-label={`${siteCms.brand.siteName} on ${s.name}`}
+                      className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-[10px] font-black text-slate-700 dark:text-slate-200 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0A2540] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#0B111B] shadow-2xs"
+                    >
+                      {s.label}
+                    </a>
+                  ))}
               </div>
             </div>
           </div>
@@ -1457,7 +1332,7 @@ export default function LandingView() {
                 </button>
               </li>
               <li>
-                <a href={AZMERA_TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#F59E0B] transition-colors flex items-center gap-1">
+                <a href={siteCms.brand.telegramUrl || AZMERA_TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#F59E0B] transition-colors flex items-center gap-1">
                   {t(lang, "telegramJobAlerts")}
                 </a>
               </li>
@@ -1487,7 +1362,7 @@ export default function LandingView() {
               </li>
               <li>
                 <button
-                  onClick={() => goEmployerTab("applicants")}
+                  onClick={() => goEmployerTab("talent-sourcing")}
                   className="hover:text-[#F59E0B] transition-colors cursor-pointer"
                 >
                   {t(lang, "preScreenedTalentSearch")}
@@ -1501,10 +1376,9 @@ export default function LandingView() {
               {t(lang, "regionalHubs")}
             </h4>
             <ul className="space-y-2">
-              <li>Addis Ababa (Bole, Kazanchis, Summit 72)</li>
-              <li>Mekelle (Tigray Regional Center)</li>
-              <li>Hawassa (Industrial &amp; Tourism)</li>
-              <li>Dire Dawa (Commercial &amp; Trade)</li>
+              {siteCms.regionalHubs.map((hub) => (
+                <li key={hub.id}>{hub.label}</li>
+              ))}
               <li className="pt-2 text-[11px] text-[#B45309] dark:text-[#F59E0B] font-bold">
                 {t(lang, "languageLabel")}: English • አማርኛ • Afaan Oromo • ትግርኛ
               </li>
@@ -1513,25 +1387,25 @@ export default function LandingView() {
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-400 text-[11px]">
-          <p>{t(lang, "copyrightNotice")}</p>
+          <p>{siteCms.footer.copyrightOverride || t(lang, "copyrightNotice")}</p>
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
-              onClick={() => showToast("All candidate CVs and personal contact details are shared only with verified employers you apply to.", "info")}
+              onClick={() => showToast(siteCms.footer.privacyPolicyText, "info")}
               className="hover:underline cursor-pointer"
             >
               {t(lang, "privacyPolicy")}
             </button>
             <button
               type="button"
-              onClick={() => showToast("Azmera Jobs requires transparent terms and prohibits charging candidates application fees.", "info")}
+              onClick={() => showToast(siteCms.footer.termsOfServiceText, "info")}
               className="hover:underline cursor-pointer"
             >
               {t(lang, "termsOfService")}
             </button>
             <button
               type="button"
-              onClick={() => showToast(`Every vacancy and employer passes Azmera Admin verification before going live on ${AZMERA_TELEGRAM_HANDLE}.`, "info")}
+              onClick={() => showToast(siteCms.footer.verificationStandardsText, "info")}
               className="hover:underline cursor-pointer"
             >
               {t(lang, "verificationStandards")}

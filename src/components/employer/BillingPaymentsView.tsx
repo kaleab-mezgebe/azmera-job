@@ -28,7 +28,51 @@ import {
 } from "lucide-react";
 
 export default function BillingPaymentsView() {
-  const { transactions, jobs, openPaymentModal, showToast, company, retainerSubscription, setTab, lang } = useApp();
+  const { transactions, jobs, openPaymentModal, showToast, company, retainerSubscription, siteCms, setTab, lang } = useApp();
+
+  const resolvedPackages: PricingPackage[] = MOCK_PRICING_PACKAGES.map((pkg) => {
+    const sku =
+      pkg.id === "pkg-standard"
+        ? "job_post_standard"
+        : pkg.id === "pkg-featured"
+          ? "job_post_featured"
+          : pkg.id === "pkg-broadcast"
+            ? "social_broadcast_vip"
+            : "employer_subscription";
+    const cmsPlan = siteCms.pricingPlans.find((p) => p.sku === sku);
+    if (!cmsPlan) return pkg;
+    return {
+      ...pkg,
+      name: cmsPlan.title || pkg.name,
+      price: cmsPlan.priceEtb,
+      billingPeriod: cmsPlan.periodLabel.replace(/^ETB\s*\/\s*/i, "") || pkg.billingPeriod,
+      description: cmsPlan.description || pkg.description,
+      features: cmsPlan.bullets.length > 0 ? cmsPlan.bullets : pkg.features,
+      badge: cmsPlan.badge || pkg.badge,
+      recommended: cmsPlan.highlighted ?? pkg.recommended,
+    };
+  });
+
+  const resolvedGateways = MOCK_PAYMENT_GATEWAYS.map((gw) => {
+    if (gw.id === "telebirr") {
+      return {
+        ...gw,
+        merchantId: siteCms.paymentChannels.telebirrMerchantId,
+        shortCode: siteCms.paymentChannels.telebirrShortCode,
+      };
+    }
+    if (gw.id === "cbe") {
+      return {
+        ...gw,
+        accountNumber: siteCms.paymentChannels.cbeAccountNumber,
+        merchantId: siteCms.paymentChannels.cbeMerchantId,
+      };
+    }
+    return {
+      ...gw,
+      merchantId: siteCms.paymentChannels.mpesaShortcode,
+    };
+  });
 
   const [selectedTab, setSelectedTab] = useState<"packages" | "transactions" | "gateways">("packages");
   const [selectedReceipt, setSelectedReceipt] = useState<PaymentTransaction | null>(null);
@@ -99,11 +143,13 @@ export default function BillingPaymentsView() {
 
         <div className="flex items-center gap-3">
           <button
-            onClick={() => handlePurchasePackage(MOCK_PRICING_PACKAGES[1])}
+            onClick={() => handlePurchasePackage(resolvedPackages[1] || MOCK_PRICING_PACKAGES[1])}
             className="px-4 py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Zap className="w-4 h-4" />
-            <span>Top-up / Post Featured Job (1,500 ETB)</span>
+            <span>
+              Top-up / Post Featured Job ({(resolvedPackages[1]?.price ?? 1500).toLocaleString()} ETB)
+            </span>
           </button>
         </div>
       </div>
@@ -254,7 +300,7 @@ export default function BillingPaymentsView() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {MOCK_PRICING_PACKAGES.map((pkg) => (
+            {resolvedPackages.map((pkg) => (
               <div
                 key={pkg.id}
                 className={`rounded-2xl p-6 flex flex-col justify-between transition-colors relative border ${
@@ -339,7 +385,7 @@ export default function BillingPaymentsView() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {MOCK_PAYMENT_GATEWAYS.map((gateway) => (
+            {resolvedGateways.map((gateway) => (
               <div
                 key={gateway.id}
                 className="bg-white dark:bg-[#131D2D] rounded-3xl p-6 border shadow-xs flex flex-col justify-between space-y-5"

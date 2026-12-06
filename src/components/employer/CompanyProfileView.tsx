@@ -57,9 +57,11 @@ export default function CompanyProfileView() {
   const [bannerUrl, setBannerUrl] = useState(company.bannerUrl || "");
 
   // KYC state
-  const [tinNumber, setTinNumber] = useState("0078945612");
-  const [commercialRegNumber, setCommercialRegNumber] = useState("AA/BOL/109/2016");
-  const [licenseType, setLicenseType] = useState("Grade 1 Hospitality, Commercial & Service Enterprise");
+  const [tinNumber, setTinNumber] = useState(company.tinNumber || "0078945612");
+  const [commercialRegNumber, setCommercialRegNumber] = useState(company.commercialRegNumber || "AA/BOL/109/2016");
+  const [licenseType, setLicenseType] = useState(
+    company.licenseType || "Grade 1 Hospitality, Commercial & Service Enterprise"
+  );
   const [kycUploading, setKycUploading] = useState(false);
   const kycFileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -185,6 +187,9 @@ export default function CompanyProfileView() {
       phone: phone.trim(),
       employeeCount,
       bannerUrl: bannerUrl.trim() || company.bannerUrl,
+      tinNumber: tinNumber.trim() || undefined,
+      commercialRegNumber: commercialRegNumber.trim() || undefined,
+      licenseType: licenseType.trim() || undefined,
     });
     setIsEditing(false);
     showToast("Company profile updated successfully!", "success");
@@ -395,6 +400,42 @@ export default function CompanyProfileView() {
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                Tax Identification Number (TIN)
+              </label>
+              <input
+                type="text"
+                value={tinNumber}
+                onChange={(e) => setTinNumber(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-mono text-slate-900 dark:text-white outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                Principal Reg. Number
+              </label>
+              <input
+                type="text"
+                value={commercialRegNumber}
+                onChange={(e) => setCommercialRegNumber(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-mono text-slate-900 dark:text-white outline-none"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                Trade License Classification
+              </label>
+              <input
+                type="text"
+                value={licenseType}
+                onChange={(e) => setLicenseType(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white outline-none"
               />
             </div>

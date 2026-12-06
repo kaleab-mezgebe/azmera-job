@@ -10,6 +10,7 @@ import { exportTransactionsCsv, openPrintableVatInvoice } from "@/lib/invoice";
 import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
 import CandidateProfileModal from "@/components/employer/CandidateProfileModal";
 import ScheduleInterviewModal from "@/components/employer/ScheduleInterviewModal";
+import AdminCmsEditor from "./AdminCmsEditor";
 import {
   ShieldCheck,
   Building2,
@@ -56,6 +57,7 @@ type AdminTabId =
   | "users"
   | "disputes"
   | "telegram"
+  | "cms"
   | "audit";
 
 type AdminCategory = "moderation" | "finance" | "safety" | "channels";
@@ -215,6 +217,7 @@ export default function AdminDashboardView() {
     if (tab === "admin-payments") { setAdminTab("payments"); setActiveCategory("finance"); }
     else if (tab === "admin-companies") { setAdminTab("companies"); setActiveCategory("moderation"); }
     else if (tab === "admin-talent") { setAdminTab("talent"); setActiveCategory("finance"); }
+    else if (tab === "admin-cms") { setAdminTab("cms"); setActiveCategory("channels"); }
     else if (tab === "admin-approvals" || tab === "admin-dashboard") {
       setAdminTab("approvals");
       setActiveCategory("moderation");
@@ -283,6 +286,7 @@ export default function AdminDashboardView() {
       badge: "Live",
       tabs: [
         { id: "telegram", label: t(lang, "telegramSyndication"), badge: "Bot" },
+        { id: "cms", label: "Site CMS & Landing", badge: "CMS" },
       ],
     },
   ];
@@ -1079,6 +1083,14 @@ export default function AdminDashboardView() {
                   {comp.description}
                 </p>
 
+                {(comp.tinNumber || comp.commercialRegNumber) && (
+                  <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    {comp.tinNumber ? `TIN: ${comp.tinNumber}` : ""}
+                    {comp.tinNumber && comp.commercialRegNumber ? " • " : ""}
+                    {comp.commercialRegNumber ? `Reg: ${comp.commercialRegNumber}` : ""}
+                  </p>
+                )}
+
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
                   <span>{comp.location}</span>
                   <button
@@ -1430,6 +1442,9 @@ export default function AdminDashboardView() {
           </div>
         </div>
       )}
+
+      {/* ── TAB 7B: SITE CMS & LANDING CONFIGURATION ── */}
+      {adminTab === "cms" && <AdminCmsEditor />}
 
       {/* ── TAB 8: AUDIT LOGS ── */}
       {adminTab === "audit" && (

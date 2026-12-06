@@ -21,6 +21,7 @@ import {
   translations,
   type LangCode,
 } from "@/lib/i18n";
+import { DEFAULT_SITE_CMS } from "@/lib/cms-defaults";
 
 const ALL_LANGS: LangCode[] = ["en", "am", "om", "ti"];
 
@@ -121,4 +122,18 @@ test("i18n dictionaries maintain 100% key parity across en, am, om, ti with clea
   assert.equal(tCategory("ti", "Software & IT"), "ሶፍትዌርን አይቲን");
   assert.equal(tWorkplaceType("om", "Remote"), translations.om.remote);
   assert.equal(tJobType("am", "Internship"), EXTRA_TRANSLATIONS.internshipType.am);
+});
+
+test("DEFAULT_SITE_CMS defines complete pricing, hubs, partners, and legal defaults", () => {
+  assert.equal(DEFAULT_SITE_CMS.brand.siteName, "Azmera Jobs");
+  assert.deepEqual(
+    DEFAULT_SITE_CMS.pricingPlans.map((p) => p.sku),
+    ["job_post_standard", "job_post_featured", "social_broadcast_vip", "employer_subscription"]
+  );
+  assert.ok(DEFAULT_SITE_CMS.trustedPartners.length >= 6);
+  assert.ok(DEFAULT_SITE_CMS.regionalHubs.length >= 4);
+  assert.ok(DEFAULT_SITE_CMS.testimonials.length >= 3);
+  assert.ok(DEFAULT_SITE_CMS.footer.socialLinks.every((s) => s.href.startsWith("https://")));
+  assert.ok(DEFAULT_SITE_CMS.paymentChannels.telebirrShortCode.length > 0);
+  assert.ok(DEFAULT_SITE_CMS.footer.privacyPolicyText.length > 10);
 });

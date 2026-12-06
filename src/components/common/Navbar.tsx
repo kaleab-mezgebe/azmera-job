@@ -53,6 +53,7 @@ export default function Navbar() {
     savedJobIds,
     applications,
     showToast,
+    siteCms,
   } = useApp();
 
   // Dropdown states
@@ -158,11 +159,19 @@ export default function Navbar() {
               <div className="shrink-0">
                 <div className="flex items-center gap-1.5">
                   <span className="font-black text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-                    Azmera<span className="text-[#D97706] dark:text-[#F59E0B]">Jobs</span>
+                    {siteCms.brand.siteName && siteCms.brand.siteName !== "Azmera Jobs" ? (
+                      siteCms.brand.siteName
+                    ) : (
+                      <>
+                        Azmera<span className="text-[#D97706] dark:text-[#F59E0B]">Jobs</span>
+                      </>
+                    )}
                   </span>
                 </div>
                 <p className="text-[9px] sm:text-[10px] font-semibold text-[#B45309] dark:text-[#F59E0B] -mt-0.5 hidden sm:block tracking-wide whitespace-nowrap max-w-[165px] xl:max-w-[195px] truncate">
-                  {t(lang, "tagline")}
+                  {siteCms.brand.tagline && siteCms.brand.tagline !== "Ethiopia's Hiring Network"
+                    ? siteCms.brand.tagline
+                    : t(lang, "tagline")}
                 </p>
               </div>
             </button>
@@ -641,6 +650,24 @@ export default function Navbar() {
                         <div>
                           <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{t(lang, "talentDirectory")}</p>
                           <p className="text-[10px] text-slate-400">Candidate discoverability</p>
+                        </div>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setTab("admin-cms");
+                          setAdminMenuOpen(false);
+                        }}
+                        className={`w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 transition-colors cursor-pointer border-t border-slate-100 dark:border-slate-800 ${
+                          tab === "admin-cms"
+                            ? "bg-[#0A2540]/10 dark:bg-[#F59E0B]/15 text-[#0A2540] dark:text-[#F59E0B]"
+                            : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        }`}
+                      >
+                        <Globe2 className="w-4 h-4 text-[#F59E0B] shrink-0" />
+                        <div>
+                          <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Site CMS &amp; Landing</p>
+                          <p className="text-[10px] text-slate-400">Hero, pricing, banners &amp; footer</p>
                         </div>
                       </button>
                     </div>

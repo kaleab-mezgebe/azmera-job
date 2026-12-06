@@ -33,7 +33,7 @@ interface PaymentModalProps {
 }
 
 export default function PaymentModal({ options, onClose }: PaymentModalProps) {
-  const { showToast, addTransaction, lang } = useApp();
+  const { showToast, addTransaction, siteCms, lang } = useApp();
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType>("telebirr");
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -51,8 +51,25 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
   const [chapaCheckoutUrl, setChapaCheckoutUrl] = useState<string | null>(null);
   const [verifyingChapa, setVerifyingChapa] = useState(false);
 
-  const activeGateway =
+  const rawGateway =
     MOCK_PAYMENT_GATEWAYS.find((g) => g.id === selectedMethod) || MOCK_PAYMENT_GATEWAYS[0];
+  const activeGateway =
+    rawGateway.id === "telebirr"
+      ? {
+          ...rawGateway,
+          merchantId: siteCms.paymentChannels.telebirrMerchantId,
+          shortCode: siteCms.paymentChannels.telebirrShortCode,
+        }
+      : rawGateway.id === "cbe"
+        ? {
+            ...rawGateway,
+            accountNumber: siteCms.paymentChannels.cbeAccountNumber,
+            merchantId: siteCms.paymentChannels.cbeMerchantId,
+          }
+        : {
+            ...rawGateway,
+            merchantId: siteCms.paymentChannels.mpesaShortcode,
+          };
 
   const handleCopy = (text: string, fieldId: string) => {
     navigator.clipboard.writeText(text);
