@@ -196,10 +196,14 @@ export default function CandidateProfileModal({
                   `Skills: ${candidate.skills.join(", ")}`,
                   `\nBIO\n${candidate.bio}`,
                 ].join("\n");
+                const matchedUrl =
+                  application?.cvUrl ||
+                  candidate.cvList?.find((c) => c.name === (application?.cvFileName || candidate.cvFileName))?.url ||
+                  candidate.cvList?.[0]?.url;
                 downloadDocumentOrSummary(
-                  candidate.cvFileName || `${candidate.name}_CV.pdf`,
+                  application?.cvFileName || candidate.cvFileName || `${candidate.name}_CV.pdf`,
                   summary,
-                  application?.cvUrl || candidate.cvList?.[0]?.url
+                  matchedUrl
                 );
                 showToast(`Downloaded ${candidate.cvFileName}!`, "success");
               }}

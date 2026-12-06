@@ -3,6 +3,8 @@
 import React, { useState, useRef } from "react";
 import { JobAttachment } from "@/types";
 import RichDocumentRenderer from "@/components/common/RichDocumentRenderer";
+import { uploadFileToAzmera } from "@/lib/uploads";
+import { resolveApiAssetUrl } from "@/lib/api";
 import {
   Bold,
   Italic,
@@ -16,6 +18,7 @@ import {
   Trash2,
   FileText,
   Image as ImageIcon,
+  UploadCloud,
   X,
 } from "lucide-react";
 
@@ -40,6 +43,9 @@ export default function WordDocumentEditor({
   const [viewMode, setViewMode] = useState<"edit" | "preview">("edit");
   const [showFlyerInput, setShowFlyerInput] = useState(false);
   const [flyerUrlInput, setFlyerUrlInput] = useState(flyerImage || "");
+  const [uploadingAttachment, setUploadingAttachment] = useState(false);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const applyFormat = (prefix: string, suffix = "", fallbackText = "text") => {
@@ -86,6 +92,60 @@ export default function WordDocumentEditor({
       onChangeFlyerImage(trimmed);
     }
     setShowFlyerInput(false);
+  };
+
+  const handleUploadCircular = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploadError(null);
+    setUploadingAttachment(true);
+    try {
+      const uploaded = await uploadFileToAzmera(file);
+      if (!uploaded.ok) {
+        setUploadError(uploaded.error);
+        return;
+      }
+      const lower = uploaded.file.originalName.toLowerCase();
+      const attType: JobAttachment["type"] = lower.endsWith(".pdf")
+        ? "pdf"
+        : lower.endsWith(".docx") || lower.endsWith(".doc")
+          ? "docx"
+          : "image";
+      onChangeAttachments([
+        ...attachments,
+        {
+          id: `att-${Date.now()}`,
+          name: uploaded.file.originalName,
+          size: uploaded.file.sizeLabel,
+          type: attType,
+          url: uploaded.file.url,
+        },
+      ]);
+    } finally {
+      setUploadingAttachment(false);
+    }
+  };
+
+  const handleUploadBannerImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploadError(null);
+    setUploadingBanner(true);
+    try {
+      const uploaded = await uploadFileToAzmera(file);
+      if (!uploaded.ok) {
+        setUploadError(uploaded.error);
+        return;
+      }
+      const resolved = resolveApiAssetUrl(uploaded.file.url) || uploaded.file.url;
+      onChangeFlyerImage(resolved);
+      setFlyerUrlInput(resolved);
+      setShowFlyerInput(false);
+    } finally {
+      setUploadingBanner(false);
+    }
   };
 
   const wordCount = description.trim() ? description.trim().split(/\s+/).length : 0;
@@ -159,11 +219,22 @@ export default function WordDocumentEditor({
                     ? "bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300"
                     : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
                 }`}
-                title="Attach promotional banner image URL"
+                title="Attach promotional banner image URL or upload"
               >
                 <ImageIcon className="w-3.5 h-3.5" />
                 <span>{flyerImage ? "Banner Added" : "Add Banner"}</span>
               </button>
+              <label className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#0A2540] dark:hover:border-[#F59E0B] text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer">
+                <Paperclip className="w-3.5 h-3.5" />
+                <span>{uploadingAttachment ? "Uploading..." : "Attach PDF/DOCX"}</span>
+                <input
+                  type="file"
+                  accept=".pdf,.docx,.doc,image/png,image/jpeg,image/webp"
+                  disabled={uploadingAttachment}
+                  onChange={handleUploadCircular}
+                  className="hidden"
+                />
+              </label>
             </>
           )}
         </div>
@@ -196,17 +267,28 @@ export default function WordDocumentEditor({
         </div>
       </div>
 
-      {/* Optional Banner Image URL Drawer */}
+      {/* Optional Banner Image URL or Upload Drawer */}
       {showFlyerInput && viewMode === "edit" && (
         <div className="px-3 sm:px-4 py-3 bg-amber-50/60 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <input
             type="url"
             value={flyerUrlInput}
             onChange={(e) => setFlyerUrlInput(e.target.value)}
-            placeholder="Paste optional banner image URL (https://...)"
+            placeholder="Paste optional banner image URL (https://...) or upload image"
             className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white outline-none focus:border-[#F59E0B]"
           />
           <div className="flex items-center gap-2">
+            <label className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer">
+              <UploadCloud className="w-3.5 h-3.5 text-[#F59E0B]" />
+              <span>{uploadingBanner ? "Uploading..." : "Upload Image"}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                disabled={uploadingBanner}
+                onChange={handleUploadBannerImage}
+                className="hidden"
+              />
+            </label>
             <button
               type="button"
               onClick={handleSaveFlyerUrl}
@@ -228,6 +310,14 @@ export default function WordDocumentEditor({
               </button>
             )}
           </div>
+        </div>
+      )}
+      {uploadError && (
+        <div className="px-4 py-2 bg-red-50 dark:bg-red-950/40 border-b border-red-200 dark:border-red-900 text-xs font-semibold text-red-700 dark:text-red-300 flex items-center justify-between gap-2">
+          <span>{uploadError}</span>
+          <button type="button" onClick={() => setUploadError(null)} className="cursor-pointer">
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 

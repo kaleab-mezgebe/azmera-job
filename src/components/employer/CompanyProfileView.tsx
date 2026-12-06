@@ -2,9 +2,9 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
-import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
+import { uploadFileToAzmera } from "@/lib/uploads";
 import { isValidEmail, isValidEthiopianPhone, isValidUrl } from "@/lib/validation";
 import {
   Building2,
@@ -85,43 +85,19 @@ export default function CompanyProfileView() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      showToast("KYC document must be 5 MB or smaller.", "error");
-      return;
-    }
     setKycUploading(true);
     try {
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => reject(new Error("Could not read file"));
-        reader.readAsDataURL(file);
-      });
-      const res = await apiFetchRaw("/api/uploads", {
-        method: "POST",
-        body: JSON.stringify({
-          filename: file.name,
-          mimeType: file.type || "application/pdf",
-          dataBase64: dataUrl,
-        }),
-      });
-      const data = (await res.json().catch(() => null)) as {
-        ok?: boolean;
-        error?: string;
-        file?: { originalName: string; url: string; sizeLabel: string };
-      } | null;
-      if (!res.ok || !data?.ok || !data.file) {
-        showToast(data?.error || "Failed to upload KYC document.", "error");
+      const uploaded = await uploadFileToAzmera(file);
+      if (!uploaded.ok) {
+        showToast(uploaded.error, "error");
         return;
       }
       setCompany({
         ...company,
-        kycDocumentName: data.file.originalName,
-        kycDocumentUrl: data.file.url,
+        kycDocumentName: uploaded.file.originalName,
+        kycDocumentUrl: uploaded.file.url,
       });
-      showToast(`Uploaded ${data.file.originalName} (${data.file.sizeLabel}) for Admin KYC review!`, "success");
-    } catch {
-      showToast("Error uploading KYC certificate.", "error");
+      showToast(`Uploaded ${uploaded.file.originalName} (${uploaded.file.sizeLabel}) for Admin KYC review!`, "success");
     } finally {
       setKycUploading(false);
     }
@@ -670,7 +646,7 @@ export default function CompanyProfileView() {
                 <input
                   ref={kycFileInputRef}
                   type="file"
-                  accept=".pdf,image/png,image/jpeg,image/webp"
+                  accept=".pdf,.docx,.doc,image/png,image/jpeg,image/webp"
                   className="hidden"
                   onChange={handleKycFileSelect}
                 />

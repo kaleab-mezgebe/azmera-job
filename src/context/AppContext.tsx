@@ -31,6 +31,7 @@ import PaymentModal from "@/components/payment/PaymentModal";
 import { LangCode } from "@/lib/i18n";
 import { getApiErrorMessage } from "@/lib/validation";
 import { apiFetchRaw, setAuthToken } from "@/lib/api";
+import { uploadFileToAzmera } from "@/lib/uploads";
 import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
 
 export type Theme = "light" | "dark";
@@ -71,11 +72,13 @@ interface AppContextType {
     role: "seeker" | "employer";
     name: string;
     companyName?: string;
+    title?: string;
     email: string;
     phone?: string;
     location?: string;
     password: string;
     otpCode?: string;
+    onboardingCvFile?: File | null;
   }) => Promise<{ ok: boolean; error?: string }>;
   authenticateWithGoogle: (
     credential: string,
@@ -737,24 +740,56 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       role: "seeker" | "employer";
       name: string;
       companyName?: string;
+      title?: string;
       email: string;
       phone?: string;
       location?: string;
       password: string;
       otpCode?: string;
+      onboardingCvFile?: File | null;
     }) => {
+      const { onboardingCvFile, ...registerBody } = payload;
       const res = await apiFetch<{ ok?: boolean; user?: UserSession; token?: string; error?: string }>("/api/auth/register", {
         method: "POST",
-        body: JSON.stringify(payload),
+        body: JSON.stringify(registerBody),
       });
       if (res?.ok && res.user) {
         if (res.token) setAuthToken(res.token);
+        let cvNote = "";
+        if (payload.role === "seeker" && onboardingCvFile) {
+          const uploaded = await uploadFileToAzmera(onboardingCvFile);
+          if (uploaded.ok) {
+            await apiFetch("/api/profile", {
+              method: "PATCH",
+              body: JSON.stringify({
+                id: res.user.id,
+                updates: {
+                  cvFileName: uploaded.file.originalName,
+                  cvFileSize: uploaded.file.sizeLabel,
+                  cvList: [
+                    {
+                      id: `cv-${Date.now()}`,
+                      name: uploaded.file.originalName,
+                      size: uploaded.file.sizeLabel,
+                      updatedAt: "Just now",
+                      url: uploaded.file.url,
+                    },
+                  ],
+                  profileCompletion: 80,
+                },
+              }),
+            });
+            cvNote = ` & CV (${uploaded.file.originalName}) saved`;
+          } else {
+            cvNote = " — upload your CV anytime in My Profile";
+          }
+        }
         const freshCompanies = await apiFetch<{ companies?: Company[] }>("/api/companies");
         const nextCos = freshCompanies?.companies || companies;
         if (freshCompanies?.companies) setCompanies(freshCompanies.companies);
         applySessionState(res.user, nextCos);
         await refreshBootstrap();
-        showToast(`Account created! Welcome, ${res.user.name}`, "success");
+        showToast(`Account created! Welcome, ${res.user.name}${cvNote}`, "success");
         return { ok: true };
       }
       const errMsg = res?.error || "Registration failed.";

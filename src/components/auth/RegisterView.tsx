@@ -16,6 +16,10 @@ import {
   Sparkles,
   CheckCircle2,
   MapPin,
+  Briefcase,
+  UploadCloud,
+  FileText,
+  X,
 } from "lucide-react";
 import { ETHIOPIAN_LOCATIONS } from "@/data/mockData";
 
@@ -31,6 +35,8 @@ export default function RegisterView() {
     return "seeker";
   });
   const [fullName, setFullName] = useState("");
+  const [headline, setHeadline] = useState("");
+  const [onboardingCvFile, setOnboardingCvFile] = useState<File | null>(null);
   const [companyName, setCompanyName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("+251 9");
@@ -94,10 +100,12 @@ export default function RegisterView() {
             role: roleType,
             name: roleType === "seeker" ? fullName.trim() || "New Candidate" : companyName.trim() || "New Employer",
             companyName: roleType === "employer" ? companyName.trim() : undefined,
+            title: roleType === "seeker" ? headline.trim() || undefined : undefined,
             email: email.trim(),
             phone: phone.trim(),
             location,
             password,
+            onboardingCvFile: roleType === "seeker" ? onboardingCvFile : null,
           });
           if (created.ok && typeof window !== "undefined") {
             window.sessionStorage.removeItem("azm_register_role");
@@ -131,11 +139,13 @@ export default function RegisterView() {
       role: roleType,
       name: roleType === "seeker" ? fullName || "New Candidate" : companyName || "New Employer",
       companyName: roleType === "employer" ? companyName : undefined,
+      title: roleType === "seeker" ? headline.trim() || undefined : undefined,
       email,
       phone,
       location,
       password,
       otpCode: otpCode.trim() || undefined,
+      onboardingCvFile: roleType === "seeker" ? onboardingCvFile : null,
     });
     if (created.ok && typeof window !== "undefined") {
       window.sessionStorage.removeItem("azm_register_role");
@@ -204,23 +214,42 @@ export default function RegisterView() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {roleType === "seeker" ? (
-            <div>
-              <label htmlFor="register-fullname" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
-                {t(lang, "fullNameLabel")}
-              </label>
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#131D2D] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
-                <User className="w-4 h-4 text-slate-400 shrink-0" />
-                <input
-                  id="register-fullname"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  required
-                  placeholder="e.g. Dawit Bekele"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full text-xs text-slate-900 dark:text-white bg-transparent outline-none border-none ring-0 focus:outline-none focus:ring-0 focus:border-none shadow-none focus:shadow-none placeholder:text-slate-400"
-                />
+            <div className="space-y-3">
+              <div>
+                <label htmlFor="register-fullname" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+                  {t(lang, "fullNameLabel")}
+                </label>
+                <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#131D2D] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
+                  <User className="w-4 h-4 text-slate-400 shrink-0" />
+                  <input
+                    id="register-fullname"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    placeholder="e.g. Dawit Bekele"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className="w-full text-xs text-slate-900 dark:text-white bg-transparent outline-none border-none ring-0 focus:outline-none focus:ring-0 focus:border-none shadow-none focus:shadow-none placeholder:text-slate-400"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="register-headline" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+                  Professional Title / Target Role <span className="font-normal text-slate-400">(Optional)</span>
+                </label>
+                <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus-within:border-[#0A2540] dark:focus-within:border-[#F59E0B] focus-within:bg-white dark:focus-within:bg-[#131D2D] focus-within:ring-2 focus-within:ring-[#0A2540]/10 dark:focus-within:ring-[#F59E0B]/20 transition-all">
+                  <Briefcase className="w-4 h-4 text-slate-400 shrink-0" />
+                  <input
+                    id="register-headline"
+                    type="text"
+                    placeholder="e.g. Accountant, Software Engineer, Hotel Supervisor"
+                    value={headline}
+                    onChange={(e) => setHeadline(e.target.value)}
+                    className="w-full text-xs text-slate-900 dark:text-white bg-transparent outline-none border-none ring-0 focus:outline-none focus:ring-0 focus:border-none shadow-none focus:shadow-none placeholder:text-slate-400"
+                  />
+                </div>
               </div>
             </div>
           ) : (
@@ -287,6 +316,53 @@ export default function RegisterView() {
             </div>
           </div>
 
+          {roleType === "seeker" && (
+            <div>
+              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+                Upload CV / Resume <span className="font-normal text-slate-400">(Optional — PDF, DOCX, DOC up to 5 MB)</span>
+              </label>
+              {onboardingCvFile ? (
+                <div className="px-3.5 py-2.5 rounded-xl border border-[#F59E0B]/60 bg-amber-50/60 dark:bg-amber-950/20 flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <FileText className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B] shrink-0" />
+                    <span className="font-bold text-slate-900 dark:text-white truncate">{onboardingCvFile.name}</span>
+                    <span className="text-[11px] text-slate-500 shrink-0">
+                      ({Math.max(1, Math.round(onboardingCvFile.size / 1024))} KB)
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOnboardingCvFile(null)}
+                    aria-label="Remove selected CV"
+                    className="p-1 text-slate-400 hover:text-red-500 cursor-pointer shrink-0"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <label className="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 hover:border-[#F59E0B] bg-slate-50 dark:bg-slate-800/50 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                  <UploadCloud className="w-4 h-4 text-[#F59E0B]" />
+                  <span>Select CV file to upload on sign-up</span>
+                  <input
+                    type="file"
+                    accept=".pdf,.docx,.doc"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!file) return;
+                      if (file.size > 5 * 1024 * 1024) {
+                        showToast("CV file must be 5 MB or smaller.", "error");
+                        return;
+                      }
+                      setOnboardingCvFile(file);
+                    }}
+                    className="hidden"
+                  />
+                </label>
+              )}
+            </div>
+          )}
+
           <div>
             <label htmlFor="register-location" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
               {t(lang, "primaryCityLabel")}
@@ -311,6 +387,53 @@ export default function RegisterView() {
             </div>
           </div>
 
+          {roleType === "seeker" && (
+            <div>
+              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+                Upload CV / Resume <span className="font-normal text-slate-400">(Optional — PDF, DOCX, DOC up to 5 MB)</span>
+              </label>
+              {onboardingCvFile ? (
+                <div className="px-3.5 py-2.5 rounded-xl border border-[#F59E0B]/60 bg-amber-50/60 dark:bg-amber-950/20 flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <FileText className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B] shrink-0" />
+                    <span className="font-bold text-slate-900 dark:text-white truncate">{onboardingCvFile.name}</span>
+                    <span className="text-[11px] text-slate-500 shrink-0">
+                      ({Math.max(1, Math.round(onboardingCvFile.size / 1024))} KB)
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOnboardingCvFile(null)}
+                    aria-label="Remove selected CV"
+                    className="p-1 text-slate-400 hover:text-red-500 cursor-pointer shrink-0"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <label className="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 hover:border-[#F59E0B] bg-slate-50 dark:bg-slate-800/50 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                  <UploadCloud className="w-4 h-4 text-[#F59E0B]" />
+                  <span>Select CV file to upload on sign-up</span>
+                  <input
+                    type="file"
+                    accept=".pdf,.docx,.doc"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!file) return;
+                      if (file.size > 5 * 1024 * 1024) {
+                        showToast("CV file must be 5 MB or smaller.", "error");
+                        return;
+                      }
+                      setOnboardingCvFile(file);
+                    }}
+                    className="hidden"
+                  />
+                </label>
+              )}
+            </div>
+          )}
+
           <div>
             <label htmlFor="register-password" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
               {t(lang, "passwordMin8Label")}
@@ -330,6 +453,53 @@ export default function RegisterView() {
               />
             </div>
           </div>
+
+          {roleType === "seeker" && (
+            <div>
+              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+                Upload CV / Resume <span className="font-normal text-slate-400">(Optional — PDF, DOCX, DOC up to 5 MB)</span>
+              </label>
+              {onboardingCvFile ? (
+                <div className="px-3.5 py-2.5 rounded-xl border border-[#F59E0B]/60 bg-amber-50/60 dark:bg-amber-950/20 flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <FileText className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B] shrink-0" />
+                    <span className="font-bold text-slate-900 dark:text-white truncate">{onboardingCvFile.name}</span>
+                    <span className="text-[11px] text-slate-500 shrink-0">
+                      ({Math.max(1, Math.round(onboardingCvFile.size / 1024))} KB)
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOnboardingCvFile(null)}
+                    aria-label="Remove selected CV"
+                    className="p-1 text-slate-400 hover:text-red-500 cursor-pointer shrink-0"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <label className="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 hover:border-[#F59E0B] bg-slate-50 dark:bg-slate-800/50 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                  <UploadCloud className="w-4 h-4 text-[#F59E0B]" />
+                  <span>Select CV file to upload on sign-up</span>
+                  <input
+                    type="file"
+                    accept=".pdf,.docx,.doc"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!file) return;
+                      if (file.size > 5 * 1024 * 1024) {
+                        showToast("CV file must be 5 MB or smaller.", "error");
+                        return;
+                      }
+                      setOnboardingCvFile(file);
+                    }}
+                    className="hidden"
+                  />
+                </label>
+              )}
+            </div>
+          )}
 
           <div className="pt-2">
             <label className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">

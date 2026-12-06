@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useApp } from "@/context/AppContext";
 import { apiFetchRaw, resolveApiAssetUrl } from "@/lib/api";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
+import { uploadFileToAzmera } from "@/lib/uploads";
 import { t } from "@/lib/i18n";
 import { Conversation, MessageItem } from "@/types";
 import ScheduleInterviewModal from "@/components/employer/ScheduleInterviewModal";
@@ -275,41 +276,17 @@ export default function MessagesView() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      showToast("Attachment must be 5 MB or smaller.", "error");
-      return;
-    }
     setUploadingAttachment(true);
     try {
-      const dataBase64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
-        reader.onerror = () => reject(new Error("Read failed"));
-        reader.readAsDataURL(file);
-      });
-      const res = await apiFetchRaw("/api/uploads", {
-        method: "POST",
-        body: JSON.stringify({
-          filename: file.name,
-          mimeType: file.type || "application/pdf",
-          dataBase64,
-        }),
-      });
-      const data = (await res.json().catch(() => null)) as {
-        ok?: boolean;
-        error?: string;
-        file?: { originalName: string; url: string; sizeLabel: string };
-      } | null;
-      if (!res.ok || !data?.ok || !data.file) {
-        showToast(data?.error || "Attachment upload failed.", "error");
+      const uploaded = await uploadFileToAzmera(file);
+      if (!uploaded.ok) {
+        showToast(uploaded.error, "error");
         return;
       }
       sendMessageContent(
-        `Attachment: ${data.file.originalName} (${data.file.sizeLabel}) — ${resolveApiAssetUrl(data.file.url)}`
+        `Attachment: ${uploaded.file.originalName} (${uploaded.file.sizeLabel}) — ${resolveApiAssetUrl(uploaded.file.url)}`
       );
-      showToast(`Sent attachment "${data.file.originalName}"!`, "success");
-    } catch {
-      showToast("Error uploading attachment.", "error");
+      showToast(`Sent attachment "${uploaded.file.originalName}"!`, "success");
     } finally {
       setUploadingAttachment(false);
     }
@@ -598,7 +575,7 @@ export default function MessagesView() {
             <input
               ref={attachmentInputRef}
               type="file"
-              accept=".pdf,image/png,image/jpeg,image/webp,.docx"
+              accept=".pdf,.docx,.doc,image/png,image/jpeg,image/webp"
               className="hidden"
               onChange={handleAttachmentSelect}
             />

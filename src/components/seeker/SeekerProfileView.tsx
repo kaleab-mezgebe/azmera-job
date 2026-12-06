@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
+import { uploadFileToAzmera } from "@/lib/uploads";
 import { isValidEthiopianPhone, isValidUrl } from "@/lib/validation";
 import { ETHIOPIAN_LOCATIONS } from "@/data/mockData";
 import { Candidate } from "@/types";
@@ -310,67 +311,31 @@ export default function SeekerProfileView() {
   };
 
   const handleCvReplace = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      if (file.size > 5 * 1024 * 1024) {
-        showToast("CV file must be 5 MB or smaller.", "error");
-        return;
-      }
-      const dataBase64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
-        reader.onerror = () => reject(new Error("Read failed"));
-        reader.readAsDataURL(file);
-      }).catch(() => "");
-
-      if (!dataBase64) {
-        showToast("Could not read CV file.", "error");
-        return;
-      }
-
-      try {
-        const res = await apiFetchRaw("/api/uploads", {
-          method: "POST",
-          body: JSON.stringify({
-            filename: file.name,
-            mimeType: file.type || "application/pdf",
-            dataBase64,
-          }),
-        });
-        const data = (await res.json()) as {
-          ok?: boolean;
-          error?: string;
-          file?: {
-            originalName?: string;
-            sizeLabel?: string;
-            url?: string;
-          };
-        };
-        if (!res.ok || !data?.ok || !data.file) {
-          showToast(data?.error || "CV upload failed. Please sign in and retry.", "error");
-          return;
-        }
-        const sizeStr = data.file.sizeLabel || `${Math.max(0.2, file.size / (1024 * 1024)).toFixed(1)} MB`;
-        const newEntry = {
-          id: `cv-${Date.now()}`,
-          name: file.name,
-          size: sizeStr,
-          updatedAt: "Just now",
-          url: data.file.url,
-        };
-        const existing =
-          seeker.cvList || [{ id: "cv-1", name: seeker.cvFileName, size: seeker.cvFileSize, updatedAt: "Nov 2026" }];
-        persistCandidate({
-          ...seeker,
-          cvFileName: file.name,
-          cvFileSize: sizeStr,
-          cvList: [newEntry, ...existing],
-        });
-        showToast("CV uploaded securely to Azmera storage!");
-      } catch {
-        showToast("Network error uploading CV.", "error");
-      }
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const uploaded = await uploadFileToAzmera(file);
+    if (!uploaded.ok) {
+      showToast(uploaded.error, "error");
+      return;
     }
+    const newEntry = {
+      id: `cv-${Date.now()}`,
+      name: uploaded.file.originalName,
+      size: uploaded.file.sizeLabel,
+      updatedAt: "Just now",
+      url: uploaded.file.url,
+    };
+    const existing = seeker.cvList && seeker.cvList.length > 0
+      ? seeker.cvList
+      : [{ id: "cv-1", name: seeker.cvFileName, size: seeker.cvFileSize, updatedAt: "Nov 2026" }];
+    persistCandidate({
+      ...seeker,
+      cvFileName: uploaded.file.originalName,
+      cvFileSize: uploaded.file.sizeLabel,
+      cvList: [newEntry, ...existing],
+    });
+    showToast("CV uploaded securely to Azmera storage!");
   };
 
   const handleSelectPrimaryCv = (cv: { name: string; size: string }) => {
@@ -990,10 +955,10 @@ export default function SeekerProfileView() {
             {/* Replace / Add CV */}
             <label className="w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 hover:border-[#F59E0B] text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800">
               <UploadCloud className="w-4 h-4 text-[#F59E0B]" />
-              <span>{t(lang, "replaceCv")} (PDF)</span>
+              <span>{t(lang, "replaceCv")} (PDF / DOCX / DOC)</span>
               <input
                 type="file"
-                accept=".pdf,.docx"
+                accept=".pdf,.docx,.doc"
                 onChange={handleCvReplace}
                 className="hidden"
               />

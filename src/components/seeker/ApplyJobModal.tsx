@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
-import { apiFetchRaw } from "@/lib/api";
+import { uploadFileToAzmera } from "@/lib/uploads";
 import { Job } from "@/types";
 import { t } from "@/lib/i18n";
 import { resolveAzmeraTelegramHandle, resolveAzmeraTelegramUrl } from "@/lib/constants";
@@ -53,57 +53,33 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      showToast("CV file must be 5 MB or smaller.", "error");
-      return;
-    }
     setIsUploadingCv(true);
     try {
-      const dataBase64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
-        reader.onerror = () => reject(new Error("Read failed"));
-        reader.readAsDataURL(file);
-      });
-      const res = await apiFetchRaw("/api/uploads", {
-        method: "POST",
-        body: JSON.stringify({
-          filename: file.name,
-          mimeType: file.type || "application/pdf",
-          dataBase64,
-        }),
-      });
-      const data = (await res.json().catch(() => null)) as {
-        ok?: boolean;
-        error?: string;
-        file?: { originalName?: string; sizeLabel?: string; url?: string };
-      } | null;
-      if (!res.ok || !data?.ok || !data.file) {
-        showToast(data?.error || "CV upload failed. Please sign in and retry.", "error");
+      const uploaded = await uploadFileToAzmera(file);
+      if (!uploaded.ok) {
+        showToast(uploaded.error, "error");
         return;
       }
-      const uploadedName = data.file.originalName || file.name;
+      const uploadedName = uploaded.file.originalName;
       setCustomCvName(uploadedName);
-      setCustomCvUrl(data.file.url);
+      setCustomCvUrl(uploaded.file.url);
       setSelectedCv(uploadedName);
       setSeeker((prev) => ({
         ...prev,
         cvFileName: uploadedName,
-        cvFileSize: data.file?.sizeLabel || prev.cvFileSize,
+        cvFileSize: uploaded.file.sizeLabel,
         cvList: [
           {
             id: `cv-${Date.now()}`,
             name: uploadedName,
-            size: data.file?.sizeLabel || "PDF",
+            size: uploaded.file.sizeLabel,
             updatedAt: "Just now",
-            url: data.file?.url,
+            url: uploaded.file.url,
           },
           ...(prev.cvList || []),
         ],
       }));
       showToast(`Uploaded ${uploadedName} securely!`);
-    } catch {
-      showToast("Error uploading CV file.", "error");
     } finally {
       setIsUploadingCv(false);
     }
@@ -259,8 +235,8 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
                   </button>
                 ))}
 
-                {/* Custom Uploaded CV if present */}
-                {customCvName && (
+                {/* Custom Uploaded CV if not already in seeker.cvList */}
+                {customCvName && !seeker.cvList?.some((c) => c.name === customCvName) && (
                   <button
                     type="button"
                     aria-pressed={selectedCv === customCvName}

@@ -792,7 +792,11 @@ export default function ApplicantsManagementView() {
                   ]
                     .filter(Boolean)
                     .join("\n");
-                  downloadDocumentOrSummary(cvPreviewUrl, summary, matchedApp?.cvUrl || matchedCand?.cvList?.[0]?.url);
+                  const matchedUrl =
+                    matchedApp?.cvUrl ||
+                    matchedCand?.cvList?.find((c) => c.name === cvPreviewUrl)?.url ||
+                    matchedCand?.cvList?.[0]?.url;
+                  downloadDocumentOrSummary(cvPreviewUrl, summary, matchedUrl);
                   showToast(`Downloaded ${cvPreviewUrl}!`, "success");
                   setCvPreviewUrl(null);
                 }}

@@ -6,7 +6,7 @@ import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { formatSalaryRange } from "@/lib/validation";
 import { Candidate, DisputeItem } from "@/types";
-import { exportTransactionsCsv, openPrintableVatInvoice } from "@/lib/invoice";
+import { exportTransactionsCsv, openPrintableVatInvoice, downloadDocumentOrSummary } from "@/lib/invoice";
 import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
 import CandidateProfileModal from "@/components/employer/CandidateProfileModal";
 import ScheduleInterviewModal from "@/components/employer/ScheduleInterviewModal";
@@ -1141,6 +1141,28 @@ export default function AdminDashboardView() {
                     {comp.tinNumber && comp.commercialRegNumber ? " • " : ""}
                     {comp.commercialRegNumber ? `Reg: ${comp.commercialRegNumber}` : ""}
                   </p>
+                )}
+
+                {comp.kycDocumentUrl && (
+                  <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-[11px]">
+                    <span className="font-semibold text-slate-700 dark:text-slate-200 truncate">
+                      {comp.kycDocumentName || "KYC_Document.pdf"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        downloadDocumentOrSummary(
+                          comp.kycDocumentName || "KYC_Document.pdf",
+                          `Enterprise KYC Document for ${comp.name}`,
+                          comp.kycDocumentUrl
+                        );
+                        showToast(`Downloading ${comp.kycDocumentName || "KYC document"}...`, "info");
+                      }}
+                      className="text-[#0A2540] dark:text-[#F59E0B] font-bold hover:underline shrink-0 cursor-pointer"
+                    >
+                      Download KYC
+                    </button>
+                  </div>
                 )}
 
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
