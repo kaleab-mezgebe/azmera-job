@@ -6,6 +6,8 @@ import { t, tCategory, tJobType, tWorkplaceType } from "@/lib/i18n";
 import { MOCK_CATEGORIES, ETHIOPIAN_LOCATIONS } from "@/data/mockData";
 import { BASE_PATH } from "@/lib/constants";
 import { formatSalaryRange } from "@/lib/validation";
+import { computeJobMatch, isCandidatePremiumActive } from "@/lib/matching";
+import { apiFetchRaw } from "@/lib/api";
 import {
   Search,
   MapPin,
@@ -18,7 +20,6 @@ import {
   ChevronRight,
   ShieldCheck,
   Sparkles,
-  ArrowRight,
   Code,
   Landmark,
   Palette,
@@ -26,6 +27,8 @@ import {
   Radio,
   BarChart3,
   FileCheck2,
+  Crown,
+  BellRing,
 } from "lucide-react";
 
 export default function SeekerDashboardView() {
@@ -40,11 +43,66 @@ export default function SeekerDashboardView() {
     isJobSaved,
     setSearchQuery,
     setSelectedLocation,
+    openPaymentModal,
+    showToast,
     lang,
   } = useApp();
 
   const [localSearch, setLocalSearch] = useState("");
-  const [localLocation, setLocalLocation] = useState("");
+  const [localLocation] = useState("");
+  const [scanningMatches, setScanningMatches] = useState(false);
+  const isPremium = isCandidatePremiumActive(seeker);
+
+  const rankedJobs = React.useMemo(() => {
+    return jobs
+      .map((job) => ({ job, match: computeJobMatch(seeker, job) }))
+      .sort((a, b) => b.match.score - a.match.score);
+  }, [jobs, seeker]);
+
+  const handleScanAndSendSms = async () => {
+    if (!isPremium) {
+      openPaymentModal({
+        sku: "seeker_premium",
+        amount: 499,
+        purpose: "seeker_premium",
+        purposeLabel: "Azmera Premium Seeker (30 Days)",
+        title: "Unlock Smart Job Title Matching & Instant SMS Alerts",
+        description:
+          "Subscribe for 499 ETB / 30 days to prioritize your profile, match global & Ethiopian jobs by title, and receive instant SMS alerts.",
+        metadata: { candidateId: seeker.id, candidateName: seeker.name },
+      });
+      return;
+    }
+    setScanningMatches(true);
+    try {
+      const res = await apiFetchRaw("/api/profile/match-scan", {
+        method: "POST",
+        body: JSON.stringify({ notifySms: true }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        topMatch?: { title: string; companyName: string; score: number };
+        smsResult?: { delivered?: boolean; provider?: string };
+      } | null;
+      if (!res.ok || !data?.ok) {
+        showToast(data?.error || "Could not run match scan.", "error");
+        return;
+      }
+      if (data.topMatch) {
+        showToast(
+          `Top match (${data.topMatch.score}%): "${data.topMatch.title}" at ${data.topMatch.companyName}. SMS ${data.smsResult?.delivered ? `sent via ${data.smsResult.provider}` : "alert logged"}!`,
+          "success"
+        );
+      } else {
+        showToast("No active matching jobs found yet.", "info");
+      }
+    } catch {
+      showToast("Network error running job match scan.", "error");
+    } finally {
+      setScanningMatches(false);
+    }
+  };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -245,12 +303,65 @@ export default function SeekerDashboardView() {
         </button>
       </div>
 
+      {/* Smart Title Matching & SMS Alert Center */}
+      <div
+        className={`p-5 rounded-2xl border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+          isPremium
+            ? "bg-gradient-to-r from-[#0A2540] to-[#133A63] border-[#F59E0B] text-white"
+            : "bg-amber-50/70 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/60"
+        }`}
+      >
+        <div className="flex items-start gap-3.5">
+          <div
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+              isPremium
+                ? "bg-[#F59E0B] text-[#0A2540]"
+                : "bg-[#0A2540] text-[#F59E0B]"
+            }`}
+          >
+            {isPremium ? <BellRing className="w-5 h-5" /> : <Crown className="w-5 h-5" />}
+          </div>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className={`text-sm font-extrabold ${isPremium ? "text-white" : "text-slate-900 dark:text-white"}`}>
+                {isPremium ? "Premium Job Title Match & SMS Alerts Active" : "Upgrade to Priority Title Matching & Instant SMS"}
+              </h3>
+              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#F59E0B] text-[#0A2540] uppercase">
+                {isPremium ? "Priority" : "499 ETB / 30d"}
+              </span>
+            </div>
+            <p className={`text-xs mt-0.5 ${isPremium ? "text-slate-200" : "text-slate-600 dark:text-slate-300"}`}>
+              {isPremium
+                ? `Matching against "${seeker.preferences?.desiredRole || seeker.title}" + ${seeker.skills.slice(0, 3).join(", ")}. Receive SMS the moment a perfect opening is approved.`
+                : "Fair free access lets you apply everywhere. Premium prioritizes your profile to employers, unlocks unlimited CV edits, and texts you on perfect matches."}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          disabled={scanningMatches}
+          onClick={() => void handleScanAndSendSms()}
+          className={`px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer transition-all disabled:opacity-60 ${
+            isPremium
+              ? "bg-[#F59E0B] hover:bg-[#D97706] text-[#0A2540]"
+              : "bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540]"
+          }`}
+        >
+          {isPremium
+            ? scanningMatches
+              ? "Scanning Matches..."
+              : "Run Match Scan & SMS"
+            : "Go Premium (499 ETB/30d)"}
+        </button>
+      </div>
+
       {/* Recommended Jobs for Seeker */}
       <div>
         <div className="flex items-center justify-between mb-4">
           <div>
             <span className="text-[11px] font-bold text-[#0A2540] dark:text-[#FBBF24] uppercase tracking-wider">
-              {t(lang, "matchesYourSkills")}
+              {isPremium ? "Prioritized by Title & Skill Match" : t(lang, "matchesYourSkills")}
             </span>
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
               {t(lang, "recommendedForYou")}
@@ -266,7 +377,7 @@ export default function SeekerDashboardView() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {jobs.slice(0, 4).map((job) => {
+          {rankedJobs.slice(0, 4).map(({ job, match }) => {
             const saved = isJobSaved(job.id);
             return (
               <div
@@ -319,6 +430,12 @@ export default function SeekerDashboardView() {
                   </button>
 
                   <div className="flex flex-wrap gap-1.5 mt-2.5">
+                    {match.score >= 30 && (
+                      <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 inline-flex items-center gap-1">
+                        <Sparkles className="w-3 h-3" />
+                        <span>{match.score}% Match</span>
+                      </span>
+                    )}
                     <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                       {job.type}
                     </span>

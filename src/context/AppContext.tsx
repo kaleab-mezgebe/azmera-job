@@ -690,6 +690,44 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           specialistName: "Selamawit Tadesse (Senior Azmera Talent Specialist)",
         });
       }
+      if (tx.status === "Completed") {
+        const isSeekerPremium =
+          tx.purpose === "seeker_premium" ||
+          tx.sku === "seeker_premium" ||
+          tx.purpose === "seeker_profile_boost" ||
+          tx.sku === "seeker_profile_boost";
+        const isSeekerCvCredit =
+          tx.purpose === "seeker_cv_update" ||
+          tx.sku === "seeker_cv_update" ||
+          tx.purpose === "seeker_cv_review" ||
+          tx.sku === "seeker_cv_review";
+        if (isSeekerPremium || isSeekerCvCredit) {
+          setSeekerState((prev) => {
+            const updated: Candidate = {
+              ...prev,
+              ...(isSeekerPremium
+                ? {
+                    isPremium: true,
+                    premiumPlan: tx.purposeLabel || "Azmera Premium Seeker (30 Days)",
+                    premiumExpiresAt: new Date(Date.now() + 30 * 86400 * 1000).toISOString(),
+                  }
+                : {}),
+              ...(isSeekerCvCredit
+                ? { cvChangeCredits: (prev.cvChangeCredits || 0) + 1 }
+                : {}),
+            };
+            seekerRef.current = updated;
+            return updated;
+          });
+          if (isSeekerPremium) {
+            setJobAlertPrefsState((prev) => ({
+              ...prev,
+              enabled: true,
+              channels: { ...prev.channels, sms: true },
+            }));
+          }
+        }
+      }
       if (tx.metadata?.jobId) {
         setJobs((prev) =>
           prev.map((j) =>

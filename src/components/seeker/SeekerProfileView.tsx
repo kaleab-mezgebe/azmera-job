@@ -8,6 +8,7 @@ import { downloadDocumentOrSummary } from "@/lib/invoice";
 import { uploadFileToAzmera } from "@/lib/uploads";
 import { isValidEthiopianPhone, isValidUrl } from "@/lib/validation";
 import { ETHIOPIAN_LOCATIONS } from "@/data/mockData";
+import { isCandidatePremiumActive } from "@/lib/matching";
 import { Candidate } from "@/types";
 import ModalPortal from "@/components/common/ModalPortal";
 import {
@@ -27,6 +28,8 @@ import {
   Sparkles,
   Check,
   X,
+  Crown,
+  Lock,
 } from "lucide-react";
 
 function calculateProfileStrength(c: Candidate): number {
@@ -42,7 +45,7 @@ function calculateProfileStrength(c: Candidate): number {
 }
 
 export default function SeekerProfileView() {
-  const { seeker, setSeeker, showToast, logout, lang } = useApp();
+  const { seeker, setSeeker, openPaymentModal, showToast, logout, lang } = useApp();
 
   const [isEditingHeader, setIsEditingHeader] = useState(false);
   const [headerName, setHeaderName] = useState(seeker.name);
@@ -140,6 +143,10 @@ export default function SeekerProfileView() {
   const skills = seeker.skills || [];
   const workHistory = seeker.workHistory || [];
   const educationList = seeker.education || [];
+  const isPremium = isCandidatePremiumActive(seeker);
+  const uploadedCvCount = (seeker.cvList || []).filter((c) => Boolean(c.url)).length;
+  const cvChangeCredits = seeker.cvChangeCredits || 0;
+  const requiresUpgradeToChangeCv = !isPremium && uploadedCvCount >= 1 && cvChangeCredits <= 0;
 
   const persistCandidate = (nextCandidate: Candidate) => {
     setSeeker({
@@ -310,10 +317,53 @@ export default function SeekerProfileView() {
     showToast("Skill removed");
   };
 
+  const openPremiumCheckout = () => {
+    openPaymentModal({
+      sku: "seeker_premium",
+      amount: 499,
+      purpose: "seeker_premium",
+      purposeLabel: "Azmera Premium Seeker (30 Days)",
+      title: "Upgrade to Azmera Premium Seeker (499 ETB / 30 Days)",
+      description:
+        "Unlock priority ranking to top employers, smart job-title matching, instant SMS match alerts, and unlimited CV updates.",
+      metadata: {
+        candidateId: seeker.id,
+        candidateName: seeker.name,
+      },
+      onSuccess: () => {
+        showToast("Welcome to Azmera Premium Seeker! Priority matching & unlimited CVs activated.", "success");
+      },
+    });
+  };
+
+  const openOneTimeCvCreditCheckout = () => {
+    openPaymentModal({
+      sku: "seeker_cv_update",
+      amount: 150,
+      purpose: "seeker_cv_update",
+      purposeLabel: "One-Time CV Replacement Credit",
+      title: "Unlock 1 CV Replacement Credit (150 ETB)",
+      description:
+        "Pay once via Telebirr, CBE, or M-Pesa (Chapa) to replace or upload an updated CV — or subscribe to Premium (499 ETB/30d) for unlimited updates.",
+      metadata: {
+        candidateId: seeker.id,
+        candidateName: seeker.name,
+      },
+      onSuccess: () => {
+        showToast("1 CV change credit added! You can now upload your updated CV.", "success");
+      },
+    });
+  };
+
   const handleCvReplace = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    if (requiresUpgradeToChangeCv) {
+      showToast("Free plan includes 1 CV upload. Unlock a 150 ETB CV update or Premium (499 ETB/30d).", "info");
+      openOneTimeCvCreditCheckout();
+      return;
+    }
     const uploaded = await uploadFileToAzmera(file);
     if (!uploaded.ok) {
       showToast(uploaded.error, "error");
@@ -579,6 +629,78 @@ export default function SeekerProfileView() {
             </div>
           </form>
         )}
+      </div>
+
+      {/* Azmera Free vs Premium Membership & Fair CV Credits Card */}
+      <div
+        className={`p-5 sm:p-6 rounded-3xl border shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+          isPremium
+            ? "bg-gradient-to-r from-[#0A2540] via-[#0F3154] to-[#0A2540] border-[#F59E0B] text-white"
+            : "bg-white dark:bg-[#131D2D] border-slate-200 dark:border-slate-800"
+        }`}
+      >
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider ${
+                isPremium
+                  ? "bg-[#F59E0B] text-[#0A2540]"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+              }`}
+            >
+              <Crown className="w-3.5 h-3.5" />
+              <span>{isPremium ? "Azmera Premium Seeker Active" : "Free Job Seeker Plan"}</span>
+            </span>
+            {!isPremium && cvChangeCredits > 0 && (
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                {cvChangeCredits} CV Change Credit{cvChangeCredits > 1 ? "s" : ""} Available
+              </span>
+            )}
+            {isPremium && seeker.premiumExpiresAt && (
+              <span className="text-[11px] text-amber-200 font-semibold">
+                Valid until {new Date(seeker.premiumExpiresAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+              </span>
+            )}
+          </div>
+          <h2 className={`text-base font-extrabold ${isPremium ? "text-white" : "text-slate-900 dark:text-white"}`}>
+            {isPremium
+              ? "Priority Employer Spotlight, Title Matching, Instant SMS Alerts & Unlimited CVs Enabled"
+              : "Free includes browsing & applying to all jobs + 1 uploaded CV"}
+          </h2>
+          <p className={`text-xs ${isPremium ? "text-slate-200" : "text-slate-500 dark:text-slate-400"}`}>
+            {isPremium
+              ? "Your applications rank at the top of employer pipelines and high-match jobs notify you immediately via SMS."
+              : "Want Afriwork-style CV updates or priority visibility? Pay 150 ETB once to change your CV, or go Premium for 499 ETB/30 days."}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {!isPremium && (
+            <>
+              <button
+                type="button"
+                onClick={openOneTimeCvCreditCheckout}
+                className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-[#F59E0B] text-xs font-bold text-slate-800 dark:text-white cursor-pointer transition-colors"
+              >
+                One-Time CV Change (150 ETB)
+              </button>
+              <button
+                type="button"
+                onClick={openPremiumCheckout}
+                className="px-4 py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-extrabold flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+              >
+                <Crown className="w-4 h-4 text-[#F59E0B] dark:text-[#0A2540]" />
+                <span>Upgrade Premium (499 ETB/30d)</span>
+              </button>
+            </>
+          )}
+          {isPremium && (
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 border border-white/25 text-xs font-bold text-white">
+              <Sparkles className="w-4 h-4 text-[#F59E0B]" />
+              <span>Priority &amp; SMS Match Active</span>
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -952,17 +1074,55 @@ export default function SeekerProfileView() {
               })}
             </div>
 
-            {/* Replace / Add CV */}
-            <label className="w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 hover:border-[#F59E0B] text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800">
-              <UploadCloud className="w-4 h-4 text-[#F59E0B]" />
-              <span>{t(lang, "replaceCv")} (PDF / DOCX / DOC)</span>
-              <input
-                type="file"
-                accept=".pdf,.docx,.doc"
-                onChange={handleCvReplace}
-                className="hidden"
-              />
-            </label>
+            {/* Replace / Add CV (Fair 1st free + Paid Change or Unlimited Premium) */}
+            {requiresUpgradeToChangeCv ? (
+              <div className="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-[#F59E0B]/50 space-y-2.5 text-xs">
+                <div className="flex items-start gap-2">
+                  <Lock className="w-4 h-4 text-[#D97706] dark:text-[#F59E0B] shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-extrabold text-slate-900 dark:text-white block">
+                      Free Plan CV Slot Used (1 / 1 Uploaded)
+                    </span>
+                    <span className="text-[11px] text-slate-600 dark:text-slate-300">
+                      Choose a one-time CV update (150 ETB) or unlock unlimited CV edits with Premium (499 ETB/30d).
+                    </span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={openOneTimeCvCreditCheckout}
+                    className="py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 font-bold text-slate-900 dark:text-white cursor-pointer hover:border-[#F59E0B]"
+                  >
+                    1x CV Change (150 ETB)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openPremiumCheckout}
+                    className="py-2 px-3 rounded-xl bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] font-extrabold cursor-pointer"
+                  >
+                    Go Premium (499 ETB)
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <label className="w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 hover:border-[#F59E0B] text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800">
+                <UploadCloud className="w-4 h-4 text-[#F59E0B]" />
+                <span>
+                  {isPremium
+                    ? `${t(lang, "replaceCv")} (Unlimited Premium)`
+                    : cvChangeCredits > 0
+                      ? `${t(lang, "replaceCv")} (${cvChangeCredits} Credit Ready)`
+                      : `${t(lang, "replaceCv")} (Free 1st Upload)`}
+                </span>
+                <input
+                  type="file"
+                  accept=".pdf,.docx,.doc"
+                  onChange={handleCvReplace}
+                  className="hidden"
+                />
+              </label>
+            )}
           </div>
 
           {/* Skills Management */}

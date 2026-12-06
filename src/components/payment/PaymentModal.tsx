@@ -11,6 +11,12 @@ import { getApiErrorMessage, isValidEthiopianPhone } from "@/lib/validation";
 import { MOCK_PAYMENT_GATEWAYS } from "@/data/mockData";
 import ModalPortal from "@/components/common/ModalPortal";
 import {
+  ChapaBrandIcon,
+  TelebirrBrandIcon,
+  CbeBrandIcon,
+  MpesaBrandIcon,
+} from "@/components/common/PaymentBrandIcons";
+import {
   X,
   CheckCircle2,
   Copy,
@@ -309,16 +315,19 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
       <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto overflow-x-hidden relative flex flex-col">
         {/* Header */}
         <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-[#131D2D] z-10">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-black text-[#0A2540] dark:text-[#F59E0B] uppercase tracking-wider">
-                Azmera Verified Payment Gateway
-              </span>
+          <div className="flex items-center gap-3">
+            <ChapaBrandIcon className="w-10 h-10 shrink-0 shadow-xs" />
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[10px] font-black text-[#0A2540] dark:text-[#F59E0B] uppercase tracking-wider">
+                  Chapa Verified Payment Gateway
+                </span>
+              </div>
+              <h2 id="payment-modal-title" className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-0.5">
+                {step === "success" ? t(lang, "paymentVerifiedTitle") : options.title || t(lang, "completePaymentVia")}
+              </h2>
             </div>
-            <h2 id="payment-modal-title" className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-0.5">
-              {step === "success" ? t(lang, "paymentVerifiedTitle") : options.title || t(lang, "completePaymentVia")}
-            </h2>
           </div>
 
           <button
@@ -356,8 +365,8 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
 
           {step === "awaiting_chapa" && (
             <div className="py-8 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-center space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-[#00843D]/15 text-[#00843D] flex items-center justify-center mx-auto">
-                <ShieldCheck className="w-7 h-7" />
+              <div className="w-14 h-14 rounded-2xl bg-[#0D9488]/10 flex items-center justify-center mx-auto">
+                <ChapaBrandIcon className="w-11 h-11" />
               </div>
               <div className="space-y-1">
                 <h3 className="text-base font-black text-slate-900 dark:text-white">
@@ -449,8 +458,8 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
                         : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-slate-300"
                     }`}
                   >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#00843D]" />
+                    <div className="flex items-center justify-between mb-1.5">
+                      <TelebirrBrandIcon className="w-8 h-8" />
                       <span className="text-[9px] font-black uppercase text-[#00843D] bg-[#00843D]/10 px-1.5 py-0.5 rounded">
                         Fast
                       </span>
@@ -473,8 +482,8 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
                         : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-slate-300"
                     }`}
                   >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#8A1538]" />
+                    <div className="flex items-center justify-between mb-1.5">
+                      <CbeBrandIcon className="w-8 h-8" />
                       <span className="text-[9px] font-black uppercase text-[#8A1538] bg-[#8A1538]/10 px-1.5 py-0.5 rounded">
                         Bank
                       </span>
@@ -497,8 +506,8 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
                         : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-slate-300"
                     }`}
                   >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#00B04F]" />
+                    <div className="flex items-center justify-between mb-1.5">
+                      <MpesaBrandIcon className="w-8 h-8" />
                       <span className="text-[9px] font-black uppercase text-[#00B04F] bg-[#00B04F]/10 px-1.5 py-0.5 rounded">
                         STK
                       </span>

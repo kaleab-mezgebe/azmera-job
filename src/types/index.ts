@@ -174,6 +174,10 @@ export interface Candidate {
     preferredLocation: string;
   };
   profileCompletion: number; // e.g. 85
+  isPremium?: boolean;
+  premiumPlan?: string;
+  premiumExpiresAt?: string;
+  cvChangeCredits?: number;
 }
 
 export interface Application {
@@ -195,6 +199,7 @@ export interface Application {
   cvUrl?: string;
   interviewDate?: string;
   aiMatchScore?: number; // e.g. 94%
+  isPriorityCandidate?: boolean;
   rating?: number; // 1 to 5 stars
   internalNotes?: string[];
   statusHistory?: StatusHistoryItem[];
@@ -396,6 +401,8 @@ export type PaymentPurpose =
   | "social_broadcast"
   | "talent_unlock"
   | "employer_subscription"
+  | "seeker_premium"
+  | "seeker_cv_update"
   | "seeker_cv_review"
   | "seeker_profile_boost"
   | "service_payment";

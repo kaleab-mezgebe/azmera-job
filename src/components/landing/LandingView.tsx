@@ -6,6 +6,12 @@ import { t, tCategory, tWorkplaceType, tJobType } from "@/lib/i18n";
 import { MOCK_CATEGORIES, ETHIOPIAN_LOCATIONS } from "@/data/mockData";
 import { BASE_PATH, AZMERA_TELEGRAM_HANDLE, AZMERA_TELEGRAM_URL } from "@/lib/constants";
 import { formatSalaryRange } from "@/lib/validation";
+import {
+  TelebirrBrandIcon,
+  CbeBrandIcon,
+  MpesaBrandIcon,
+  ChapaBrandIcon,
+} from "@/components/common/PaymentBrandIcons";
 import { stripRichFormatting } from "@/components/common/RichDocumentRenderer";
 import {
   Search,
@@ -1062,9 +1068,7 @@ export default function LandingView() {
             {/* Telebirr Card */}
             <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-emerald-500/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-[#00843D] text-white flex items-center justify-center font-black text-sm shadow-md shadow-[#00843D]/20">
-                  tb
-                </div>
+                <TelebirrBrandIcon className="w-12 h-12 shrink-0 shadow-md shadow-[#00843D]/20" />
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">telebirr</h3>
@@ -1083,9 +1087,7 @@ export default function LandingView() {
             {/* CBE Bank Card */}
             <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-[#0A2540] text-[#F59E0B] flex items-center justify-center font-black text-sm shadow-md">
-                  CBE
-                </div>
+                <CbeBrandIcon className="w-12 h-12 shrink-0 shadow-md" />
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">CBE Bank &amp; CBE Birr</h3>
@@ -1104,9 +1106,7 @@ export default function LandingView() {
             {/* M-Pesa Card */}
             <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-green-500/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-[#00B04F] text-white flex items-center justify-center font-black text-sm shadow-md shadow-[#00B04F]/20">
-                  MP
-                </div>
+                <MpesaBrandIcon className="w-12 h-12 shrink-0 shadow-md shadow-[#00B04F]/20" />
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">M-Pesa Safaricom</h3>
@@ -1117,8 +1117,9 @@ export default function LandingView() {
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-green-600 dark:text-green-400">
-                Phone Prompt
+              <span className="text-xs font-bold text-green-600 dark:text-green-400 inline-flex items-center gap-1.5">
+                <ChapaBrandIcon className="w-4 h-4" />
+                <span>Chapa STK</span>
               </span>
             </div>
           </div>

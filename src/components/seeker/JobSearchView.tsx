@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { t, tCategory, tExperienceLevel, tJobType, tWorkplaceType } from "@/lib/i18n";
 import { ETHIOPIAN_LOCATIONS, MOCK_CATEGORIES } from "@/data/mockData";
 import { formatSalaryRange } from "@/lib/validation";
+import { computeJobMatch, isCandidatePremiumActive } from "@/lib/matching";
 import {
   Search,
   MapPin,
@@ -19,10 +20,13 @@ import {
   SlidersHorizontal,
   Bell,
   Check,
+  Globe2,
 } from "lucide-react";
 
 export default function JobSearchView() {
   const {
+    role,
+    seeker,
     jobs,
     selectJob,
     toggleSaveJob,
@@ -37,6 +41,7 @@ export default function JobSearchView() {
     setFastTrackOnly,
     jobAlertPrefs,
     setJobAlertPrefs,
+    openPaymentModal,
     showToast,
     lang,
   } = useApp();
@@ -44,7 +49,9 @@ export default function JobSearchView() {
   const [selectedJobType, setSelectedJobType] = useState<string>("All Types");
   const [selectedExperience, setSelectedExperience] = useState<string>("All Experience");
   const [minSalary, setMinSalary] = useState<number>(0);
-  const [sortBy, setSortBy] = useState<"latest" | "salary-high">("latest");
+  const [globalRemoteOnly, setGlobalRemoteOnly] = useState<boolean>(false);
+  const [sortBy, setSortBy] = useState<"match" | "latest" | "salary-high">("latest");
+  const isPremium = isCandidatePremiumActive(seeker);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [alertMenuOpen, setAlertMenuOpen] = useState(false);
 
@@ -89,6 +96,12 @@ export default function JobSearchView() {
       // Fast-track filter
       const matchesFastTrack = !fastTrackOnly || Boolean(job.directAgentApply);
 
+      // Worldwide / Remote opportunity filter
+      const matchesGlobal =
+        !globalRemoteOnly ||
+        job.workplaceType === "Remote" ||
+        /remote|worldwide|global|international|hybrid/i.test(`${job.location} ${job.type}`);
+
       return (
         matchesQuery &&
         matchesLocation &&
@@ -96,7 +109,8 @@ export default function JobSearchView() {
         matchesType &&
         matchesExp &&
         matchesSalary &&
-        matchesFastTrack
+        matchesFastTrack &&
+        matchesGlobal
       );
     });
   }, [
@@ -108,17 +122,22 @@ export default function JobSearchView() {
     selectedExperience,
     minSalary,
     fastTrackOnly,
+    globalRemoteOnly,
   ]);
 
   const sortedJobs = useMemo(() => {
     return [...filteredJobs].sort((a, b) => {
+      if (sortBy === "match" || isPremium) {
+        const diff = computeJobMatch(seeker, b).score - computeJobMatch(seeker, a).score;
+        if (sortBy === "match" && diff !== 0) return diff;
+      }
       if (sortBy === "salary-high") {
         return b.salaryMax - a.salaryMax;
       }
       // Pin featured and VIP vacancies at the top of search results
       return Number(Boolean(b.featured)) - Number(Boolean(a.featured));
     });
-  }, [filteredJobs, sortBy]);
+  }, [filteredJobs, sortBy, isPremium, seeker]);
 
   const handleResetFilters = () => {
     setSearchQuery("");
@@ -128,6 +147,7 @@ export default function JobSearchView() {
     setSelectedExperience("All Experience");
     setMinSalary(0);
     setFastTrackOnly(false);
+    setGlobalRemoteOnly(false);
   };
 
   const hasActiveFilters =
@@ -137,7 +157,8 @@ export default function JobSearchView() {
     selectedJobType !== "All Types" ||
     selectedExperience !== "All Experience" ||
     minSalary > 0 ||
-    fastTrackOnly;
+    fastTrackOnly ||
+    globalRemoteOnly;
 
   return (
     <div className="space-y-6 pb-20">
@@ -345,7 +366,20 @@ export default function JobSearchView() {
               {t(lang, "showingJobs")}
             </span>
 
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => setGlobalRemoteOnly((v) => !v)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  globalRemoteOnly
+                    ? "bg-[#0A2540] dark:bg-[#F59E0B] border-[#0A2540] dark:border-[#F59E0B] text-white dark:text-[#0A2540]"
+                    : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                }`}
+              >
+                <Globe2 className="w-3.5 h-3.5" />
+                <span>Worldwide &amp; Remote</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setAlertMenuOpen(!alertMenuOpen)}
@@ -363,10 +397,11 @@ export default function JobSearchView() {
               <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">{t(lang, "sortBy")}:</span>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as "latest" | "salary-high")}
+                onChange={(e) => setSortBy(e.target.value as "match" | "latest" | "salary-high")}
                 className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1 text-xs font-semibold text-slate-900 dark:text-white outline-none cursor-pointer"
               >
                 <option value="latest" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">{t(lang, "newestFirst")}</option>
+                <option value="match" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">Best Match %</option>
                 <option value="salary-high" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">{t(lang, "highestSalary")}</option>
               </select>
             </div>
@@ -380,16 +415,29 @@ export default function JobSearchView() {
                       <input
                         type="checkbox"
                         checked={jobAlertPrefs.channels[ch]}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          if (ch === "sms" && e.target.checked && role === "seeker" && !isPremium) {
+                            showToast("SMS instant match alerts require Azmera Premium Seeker (499 ETB/30d).", "info");
+                            openPaymentModal({
+                              sku: "seeker_premium",
+                              amount: 499,
+                              purpose: "seeker_premium",
+                              purposeLabel: "Azmera Premium Seeker (30 Days)",
+                              title: "Enable Instant SMS Job Match Alerts",
+                              description: "Subscribe to Premium (499 ETB / 30 days) for SMS job matching, priority employer ranking, and unlimited CV edits.",
+                              metadata: { candidateId: seeker.id, candidateName: seeker.name },
+                            });
+                            return;
+                          }
                           setJobAlertPrefs((prev) => ({
                             ...prev,
                             enabled: true,
                             channels: { ...prev.channels, [ch]: e.target.checked },
-                          }))
-                        }
+                          }));
+                        }}
                         className="accent-[#0A2540] dark:accent-[#F59E0B]"
                       />
-                      <span>{ch === "sms" ? "SMS" : ch}</span>
+                      <span>{ch === "sms" ? (isPremium ? "SMS (Premium)" : "SMS (Pro)") : ch}</span>
                     </label>
                   ))}
                 </div>
@@ -432,6 +480,7 @@ export default function JobSearchView() {
             <div className="space-y-3.5">
               {sortedJobs.map((job) => {
                 const saved = isJobSaved(job.id);
+                const match = role === "seeker" ? computeJobMatch(seeker, job) : null;
                 return (
                   <div
                     key={job.id}
@@ -452,6 +501,12 @@ export default function JobSearchView() {
                             </span>
                             {job.verified && (
                               <ShieldCheck className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B] shrink-0" />
+                            )}
+                            {match && match.score >= 30 && (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 px-2 py-0.5 rounded-md">
+                                <Sparkles className="w-3 h-3" />
+                                <span>{match.score}% Match</span>
+                              </span>
                             )}
                             {job.featured && (
                               <span className="inline-flex items-center text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/50 px-2 py-0.5 rounded-md">

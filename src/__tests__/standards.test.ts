@@ -22,6 +22,7 @@ import {
   type LangCode,
 } from "@/lib/i18n";
 import { DEFAULT_SITE_CMS } from "@/lib/cms-defaults";
+import { computeJobMatch, isCandidatePremiumActive } from "@/lib/matching";
 
 const ALL_LANGS: LangCode[] = ["en", "am", "om", "ti"];
 
@@ -136,4 +137,74 @@ test("DEFAULT_SITE_CMS defines complete pricing, hubs, partners, and legal defau
   assert.ok(DEFAULT_SITE_CMS.footer.socialLinks.every((s) => s.href.startsWith("https://")));
   assert.ok(DEFAULT_SITE_CMS.paymentChannels.telebirrShortCode.length > 0);
   assert.ok(DEFAULT_SITE_CMS.footer.privacyPolicyText.length > 10);
+});
+
+test("Seeker Premium activation check and smart job matching score aligned roles highest", () => {
+  const futureDate = new Date(Date.now() + 86400 * 1000).toISOString();
+  const expiredDate = new Date(Date.now() - 86400 * 1000).toISOString();
+
+  assert.equal(isCandidatePremiumActive({ isPremium: true, premiumExpiresAt: futureDate }), true);
+  assert.equal(isCandidatePremiumActive({ isPremium: true, premiumExpiresAt: expiredDate }), false);
+  assert.equal(isCandidatePremiumActive({ isPremium: false }), false);
+
+  const candidate = {
+    title: "Senior Cloud DevOps Engineer",
+    location: "Addis Ababa",
+    bio: "Kubernetes, Terraform, AWS, Docker, and CI/CD automation.",
+    skills: ["Kubernetes", "Terraform", "AWS", "Docker"],
+    preferences: {
+      desiredRole: "DevOps Platform Engineer",
+      minSalary: 100000,
+      preferredLocation: "Addis Ababa",
+    },
+  };
+
+  const alignedRemoteJob = {
+    id: "j-aligned",
+    title: "DevOps Cloud Engineer",
+    companyId: "c1",
+    companyName: "Ethio Cloud",
+    companyLogo: "",
+    location: "Remote - Worldwide",
+    workplaceType: "Remote" as const,
+    category: "Software & IT",
+    type: "Full-time" as const,
+    experienceLevel: "Senior Level (5+ yrs)" as const,
+    salaryMin: 120000,
+    salaryMax: 180000,
+    salaryCurrency: "ETB",
+    salaryPeriod: "monthly" as const,
+    postedAt: "Today",
+    postedDate: "Today",
+    deadline: "Dec 31, 2026",
+    description: "Manage Kubernetes clusters on AWS with Terraform.",
+    responsibilities: [],
+    qualifications: [],
+    skills: ["Kubernetes", "AWS", "Terraform"],
+    applicantsCount: 0,
+    applicantCount: 0,
+    status: "Active" as const,
+    verified: true,
+    approved: true,
+    featured: true,
+    paymentStatus: "paid" as const,
+  };
+
+  const unrelatedJob = {
+    ...alignedRemoteJob,
+    id: "j-unrelated",
+    title: "Hotel Housekeeping Supervisor",
+    location: "Bahir Dar",
+    workplaceType: "On-site" as const,
+    category: "Hospitality & Tourism",
+    description: "Inspect rooms and manage housekeeping schedules.",
+    skills: ["Hospitality", "Inventory"],
+  };
+
+  const highResult = computeJobMatch(candidate, alignedRemoteJob);
+  const lowResult = computeJobMatch(candidate, unrelatedJob);
+
+  assert.ok(highResult.score >= 70, `expected >= 70, got ${highResult.score}`);
+  assert.ok(highResult.matchedKeywords.length >= 2);
+  assert.ok(lowResult.score <= 25, `expected <= 25, got ${lowResult.score}`);
 });

@@ -120,17 +120,19 @@ export default function ApplicantsManagementView() {
     });
   };
 
-  const filteredApps = applications.filter((app) => {
-    const matchesSearch =
-      !search ||
-      app.candidateName.toLowerCase().includes(search.toLowerCase()) ||
-      app.candidateTitle.toLowerCase().includes(search.toLowerCase()) ||
-      app.jobTitle.toLowerCase().includes(search.toLowerCase());
+  const filteredApps = applications
+    .filter((app) => {
+      const matchesSearch =
+        !search ||
+        app.candidateName.toLowerCase().includes(search.toLowerCase()) ||
+        app.candidateTitle.toLowerCase().includes(search.toLowerCase()) ||
+        app.jobTitle.toLowerCase().includes(search.toLowerCase());
 
-    const matchesStatus = statusFilter === "All" || app.status === statusFilter;
+      const matchesStatus = statusFilter === "All" || app.status === statusFilter;
 
-    return matchesSearch && matchesStatus;
-  });
+      return matchesSearch && matchesStatus;
+    })
+    .sort((a, b) => Number(Boolean(b.isPriorityCandidate)) - Number(Boolean(a.isPriorityCandidate)));
 
   const handleOpenProfile = (app: Application) => {
     const cand =
@@ -347,12 +349,19 @@ export default function ApplicantsManagementView() {
                           </div>
                         </div>
 
-                        {/* AI Match score badge */}
-                        <div className="flex items-center justify-between pt-1 text-[11px]">
-                          <span className="px-2 py-0.5 rounded-md font-bold bg-[#0A2540]/10 dark:bg-[#F59E0B]/20 text-[#0A2540] dark:text-[#F59E0B] flex items-center gap-1">
-                            <Sparkles className="w-3 h-3 text-[#F59E0B]" />
-                            <span>{app.aiMatchScore || 94}% AI Match</span>
-                          </span>
+                        {/* AI Match score & Premium Priority badges */}
+                        <div className="flex items-center justify-between gap-1 pt-1 text-[11px] flex-wrap">
+                          <div className="flex items-center gap-1">
+                            {app.isPriorityCandidate && (
+                              <span className="px-1.5 py-0.5 rounded bg-[#F59E0B] text-[#0A2540] text-[9px] font-black uppercase">
+                                Priority
+                              </span>
+                            )}
+                            <span className="px-2 py-0.5 rounded-md font-bold bg-[#0A2540]/10 dark:bg-[#F59E0B]/20 text-[#0A2540] dark:text-[#F59E0B] flex items-center gap-1">
+                              <Sparkles className="w-3 h-3 text-[#F59E0B]" />
+                              <span>{app.aiMatchScore || 94}% AI Match</span>
+                            </span>
+                          </div>
 
                           {/* Star Rating */}
                           <div className="flex items-center gap-0.5">
@@ -449,13 +458,20 @@ export default function ApplicantsManagementView() {
                       className="w-13 h-13 rounded-2xl object-cover border-2 border-[#0A2540] dark:border-[#F59E0B]"
                     />
                     <div>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenProfile(app)}
-                        className="text-left font-extrabold text-sm text-slate-900 dark:text-white hover:text-[#B45309] dark:hover:text-[#F59E0B] transition-colors cursor-pointer"
-                      >
-                        {app.candidateName}
-                      </button>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenProfile(app)}
+                          className="text-left font-extrabold text-sm text-slate-900 dark:text-white hover:text-[#B45309] dark:hover:text-[#F59E0B] transition-colors cursor-pointer"
+                        >
+                          {app.candidateName}
+                        </button>
+                        {app.isPriorityCandidate && (
+                          <span className="px-1.5 py-0.5 rounded bg-[#F59E0B] text-[#0A2540] text-[9px] font-black uppercase">
+                            Priority
+                          </span>
+                        )}
+                      </div>
                       <p className="text-xs font-semibold text-[#0A2540] dark:text-sky-300">
                         {app.candidateTitle}
                       </p>

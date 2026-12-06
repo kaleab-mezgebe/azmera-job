@@ -8,6 +8,7 @@ import { PricingPackage, PaymentTransaction } from "@/types";
 import { exportTransactionsCsv, openConsolidatedMonthlyInvoice, openPrintableVatInvoice } from "@/lib/invoice";
 import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
 import ModalPortal from "@/components/common/ModalPortal";
+import { PaymentMethodLogo } from "@/components/common/PaymentBrandIcons";
 import {
   CreditCard,
   Wallet,
@@ -394,12 +395,15 @@ export default function BillingPaymentsView() {
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span
-                      className="px-2.5 py-1 rounded-xl text-white font-extrabold text-xs"
-                      style={{ backgroundColor: gateway.color }}
-                    >
-                      {gateway.name}
-                    </span>
+                    <div className="flex items-center gap-2.5">
+                      <PaymentMethodLogo method={gateway.id} className="w-9 h-9" />
+                      <span
+                        className="px-2.5 py-1 rounded-xl text-white font-extrabold text-xs"
+                        style={{ backgroundColor: gateway.color }}
+                      >
+                        {gateway.name}
+                      </span>
+                    </div>
                     <span className="text-[10px] font-bold text-slate-500 uppercase">
                       {gateway.operator}
                     </span>

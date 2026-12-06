@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useApp } from "@/context/AppContext";
 import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import { isCandidatePremiumActive } from "@/lib/matching";
 import { Candidate, TalentPool, Job } from "@/types";
 import {
   Search,
@@ -104,30 +105,32 @@ export default function TalentSourcingView() {
 
   const companyJobs = jobs.filter((j) => j.companyId === company.id && j.status === "Active");
 
-  // Filtering logic
-  const filteredCandidates = candidates.filter((cand) => {
-    const matchesSearch =
-      !search ||
-      cand.name.toLowerCase().includes(search.toLowerCase()) ||
-      cand.title.toLowerCase().includes(search.toLowerCase()) ||
-      cand.skills.some((s) => s.toLowerCase().includes(search.toLowerCase()));
+  // Filtering & Premium priority sorting
+  const filteredCandidates = candidates
+    .filter((cand) => {
+      const matchesSearch =
+        !search ||
+        cand.name.toLowerCase().includes(search.toLowerCase()) ||
+        cand.title.toLowerCase().includes(search.toLowerCase()) ||
+        cand.skills.some((s) => s.toLowerCase().includes(search.toLowerCase()));
 
-    const matchesLocation =
-      selectedLocation === "All" ||
-      cand.location.toLowerCase().includes(selectedLocation.toLowerCase());
+      const matchesLocation =
+        selectedLocation === "All" ||
+        cand.location.toLowerCase().includes(selectedLocation.toLowerCase());
 
-    const matchesExp =
-      selectedExp === "All" ||
-      (selectedExp === "Junior" && cand.experienceYears <= 2) ||
-      (selectedExp === "Mid" && cand.experienceYears > 2 && cand.experienceYears <= 5) ||
-      (selectedExp === "Senior" && cand.experienceYears > 5);
+      const matchesExp =
+        selectedExp === "All" ||
+        (selectedExp === "Junior" && cand.experienceYears <= 2) ||
+        (selectedExp === "Mid" && cand.experienceYears > 2 && cand.experienceYears <= 5) ||
+        (selectedExp === "Senior" && cand.experienceYears > 5);
 
-    const matchesPool =
-      activePoolId === "all" ||
-      talentPools.find((p) => p.id === activePoolId)?.candidateIds.includes(cand.id);
+      const matchesPool =
+        activePoolId === "all" ||
+        talentPools.find((p) => p.id === activePoolId)?.candidateIds.includes(cand.id);
 
-    return matchesSearch && matchesLocation && matchesExp && matchesPool;
-  });
+      return matchesSearch && matchesLocation && matchesExp && matchesPool;
+    })
+    .sort((a, b) => Number(isCandidatePremiumActive(b)) - Number(isCandidatePremiumActive(a)));
 
   const handleCreatePool = async () => {
     if (!newPoolName.trim()) return;
@@ -341,7 +344,7 @@ export default function TalentSourcingView() {
                   </div>
 
                   <div className="overflow-hidden">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       <button
                         type="button"
                         onClick={() => setSelectedCandidate(cand)}
@@ -349,6 +352,11 @@ export default function TalentSourcingView() {
                       >
                         {cand.name}
                       </button>
+                      {isCandidatePremiumActive(cand) && (
+                        <span className="px-1.5 py-0.5 rounded bg-[#F59E0B] text-[#0A2540] text-[9px] font-black uppercase tracking-wider shrink-0">
+                          Priority
+                        </span>
+                      )}
                     </div>
                     <p className="text-xs font-semibold text-[#0A2540] dark:text-sky-300 truncate">
                       {cand.title}
