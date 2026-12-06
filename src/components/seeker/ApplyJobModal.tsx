@@ -6,6 +6,7 @@ import { apiFetchRaw } from "@/lib/api";
 import { Job } from "@/types";
 import { t } from "@/lib/i18n";
 import { resolveAzmeraTelegramHandle, resolveAzmeraTelegramUrl } from "@/lib/constants";
+import ModalPortal from "@/components/common/ModalPortal";
 import {
   X,
   FileText,
@@ -128,8 +129,9 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
   };
 
   return (
+    <ModalPortal>
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="apply-job-modal-title"
@@ -442,5 +444,6 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
         )}
       </div>
     </div>
+    </ModalPortal>
   );
 }

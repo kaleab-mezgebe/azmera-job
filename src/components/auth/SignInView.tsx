@@ -12,6 +12,7 @@ import {
   Building2,
   Globe2,
   Zap,
+  ShieldCheck,
 } from "lucide-react";
 
 export default function SignInView() {
@@ -21,14 +22,18 @@ export default function SignInView() {
   const [userRole, setUserRole] = useState<"seeker" | "employer" | "admin">("seeker");
   const [submitting, setSubmitting] = useState(false);
 
-  const handleDemoPersona = async (persona: "guest" | "seeker" | "employer") => {
+  const handleDemoPersona = async (persona: "guest" | "seeker" | "employer" | "admin") => {
     if (persona === "guest") {
       setRole("guest");
       setTab("landing");
       return;
     }
     const demoEmail =
-      persona === "seeker" ? "dawit.bekele@gmail.com" : "recruitment@skylighthotel.et";
+      persona === "admin"
+        ? "admin@azmerajobs.com"
+        : persona === "seeker"
+          ? "dawit.bekele@gmail.com"
+          : "recruitment@skylighthotel.et";
     const demoPass = "azmera2026";
     setUserRole(persona);
     setEmail(demoEmail);
@@ -186,12 +191,12 @@ export default function SignInView() {
           <p className="text-[11px] text-slate-300 leading-snug">
             {t(lang, "demoPersonaSubtitle")}
           </p>
-          <div className="flex flex-wrap gap-2 pt-0.5">
+          <div className="grid grid-cols-2 gap-2 pt-0.5">
             <button
               type="button"
               disabled={submitting}
               onClick={() => void handleDemoPersona("guest")}
-              className="flex-1 min-w-[96px] py-2 px-3 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-[#F59E0B] hover:text-[#0A2540] text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 whitespace-nowrap"
+              className="py-2 px-3 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-[#F59E0B] hover:text-[#0A2540] text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 whitespace-nowrap"
             >
               <Globe2 className="w-3.5 h-3.5 shrink-0" />
               <span>{t(lang, "visitorRole")}</span>
@@ -200,7 +205,7 @@ export default function SignInView() {
               type="button"
               disabled={submitting}
               onClick={() => void handleDemoPersona("seeker")}
-              className="flex-1 min-w-[104px] py-2 px-3 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-[#F59E0B] hover:text-[#0A2540] text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 whitespace-nowrap"
+              className="py-2 px-3 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-[#F59E0B] hover:text-[#0A2540] text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 whitespace-nowrap"
             >
               <User className="w-3.5 h-3.5 shrink-0" />
               <span>{t(lang, "jobSeeker")}</span>
@@ -209,10 +214,19 @@ export default function SignInView() {
               type="button"
               disabled={submitting}
               onClick={() => void handleDemoPersona("employer")}
-              className="flex-1 min-w-[104px] py-2 px-3 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-[#F59E0B] hover:text-[#0A2540] text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 whitespace-nowrap"
+              className="py-2 px-3 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-[#F59E0B] hover:text-[#0A2540] text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 whitespace-nowrap"
             >
               <Building2 className="w-3.5 h-3.5 shrink-0" />
               <span>{t(lang, "employer")}</span>
+            </button>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => void handleDemoPersona("admin")}
+              className="py-2 px-3 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-[#F59E0B] hover:text-[#0A2540] text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 whitespace-nowrap"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" />
+              <span>{t(lang, "adminRoleLabel")}</span>
             </button>
           </div>
         </div>

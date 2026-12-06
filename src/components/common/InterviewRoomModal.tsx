@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import { normalizeMeetingUrl } from "@/lib/validation";
 import { Interview } from "@/types";
+import ModalPortal from "@/components/common/ModalPortal";
 import {
   X,
   Video,
@@ -86,8 +87,9 @@ export default function InterviewRoomModal({
   };
 
   return (
+    <ModalPortal>
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
       aria-labelledby="interview-room-modal-title"
@@ -314,5 +316,6 @@ export default function InterviewRoomModal({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

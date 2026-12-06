@@ -9,6 +9,7 @@ import { ETHIOPIAN_LOCATIONS, MOCK_CATEGORIES } from "@/data/mockData";
 import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
 import WordDocumentEditor from "./WordDocumentEditor";
 import RichDocumentRenderer from "@/components/common/RichDocumentRenderer";
+import ModalPortal from "@/components/common/ModalPortal";
 import {
   Briefcase,
   MapPin,
@@ -1728,8 +1729,9 @@ We are building high-resilience payment infrastructure powering digital commerce
 
       {/* Preview Modal */}
       {isPreviewOpen && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
           onClick={() => setIsPreviewOpen(false)}
         >
           <div
@@ -1807,6 +1809,7 @@ We are building high-resilience payment infrastructure powering digital commerce
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

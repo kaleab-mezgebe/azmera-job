@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { t, LangCode } from "@/lib/i18n";
 import { BASE_PATH, AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
+import ModalPortal from "@/components/common/ModalPortal";
 import {
   Briefcase,
   Bell,
@@ -1109,11 +1110,12 @@ export default function Navbar() {
 
       {/* ── HOW IT WORKS INTERACTIVE GUIDE MODAL ── */}
       {howItWorksModalOpen && (
+        <ModalPortal>
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="how-it-works-title"
-          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
         >
           <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -1279,6 +1281,7 @@ export default function Navbar() {
             )}
           </div>
         </div>
+        </ModalPortal>
       )}
     </>
   );

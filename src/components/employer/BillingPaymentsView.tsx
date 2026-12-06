@@ -7,6 +7,7 @@ import { MOCK_PRICING_PACKAGES, MOCK_PAYMENT_GATEWAYS } from "@/data/mockData";
 import { PricingPackage, PaymentTransaction } from "@/types";
 import { exportTransactionsCsv, openConsolidatedMonthlyInvoice, openPrintableVatInvoice } from "@/lib/invoice";
 import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
+import ModalPortal from "@/components/common/ModalPortal";
 import {
   CreditCard,
   Wallet,
@@ -618,8 +619,9 @@ export default function BillingPaymentsView() {
 
       {/* RECEIPT MODAL */}
       {selectedReceipt && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
           onClick={() => setSelectedReceipt(null)}
         >
           <div
@@ -709,6 +711,7 @@ export default function BillingPaymentsView() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

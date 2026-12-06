@@ -9,6 +9,7 @@ import { PaymentMethodType, PaymentTransaction, PaymentModalOptions } from "@/ty
 import { calculateVatBreakdown, openPrintableVatInvoice } from "@/lib/invoice";
 import { getApiErrorMessage, isValidEthiopianPhone } from "@/lib/validation";
 import { MOCK_PAYMENT_GATEWAYS } from "@/data/mockData";
+import ModalPortal from "@/components/common/ModalPortal";
 import {
   X,
   CheckCircle2,
@@ -298,8 +299,9 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
   const { netAmount, vatAmount } = calculateVatBreakdown(options.amount);
 
   return (
+    <ModalPortal>
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="payment-modal-title"
@@ -993,5 +995,6 @@ export default function PaymentModal({ options, onClose }: PaymentModalProps) {
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

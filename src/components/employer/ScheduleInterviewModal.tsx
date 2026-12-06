@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import { isTodayOrFutureDate, isValidEthiopianPhone, normalizeMeetingUrl } from "@/lib/validation";
 import { Candidate, Application } from "@/types";
+import ModalPortal from "@/components/common/ModalPortal";
 import {
   X,
   CalendarCheck,
@@ -114,8 +115,9 @@ export default function ScheduleInterviewModal({
   };
 
   return (
+    <ModalPortal>
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="schedule-interview-modal-title"
@@ -295,5 +297,6 @@ export default function ScheduleInterviewModal({
         </form>
       </div>
     </div>
+    </ModalPortal>
   );
 }

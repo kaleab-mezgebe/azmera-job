@@ -8,6 +8,7 @@ import { downloadDocumentOrSummary } from "@/lib/invoice";
 import { isValidEthiopianPhone, isValidUrl } from "@/lib/validation";
 import { ETHIOPIAN_LOCATIONS } from "@/data/mockData";
 import { Candidate } from "@/types";
+import ModalPortal from "@/components/common/ModalPortal";
 import {
   User,
   Mail,
@@ -1264,8 +1265,9 @@ export default function SeekerProfileView() {
 
       {/* Printable PDF CV Builder Modal */}
       {cvBuilderOpen && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cv-builder-modal-title"
@@ -1326,6 +1328,7 @@ export default function SeekerProfileView() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

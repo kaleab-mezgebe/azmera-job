@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { t, tStatus } from "@/lib/i18n";
 import { Candidate, Application } from "@/types";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
+import ModalPortal from "@/components/common/ModalPortal";
 import {
   X,
   Mail,
@@ -47,8 +48,9 @@ export default function CandidateProfileModal({
   }, [onClose]);
 
   return (
+    <ModalPortal>
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="candidate-profile-modal-title"
@@ -306,5 +308,6 @@ export default function CandidateProfileModal({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }
