@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import {
   Job,
   Candidate,
@@ -111,7 +111,7 @@ interface AppContextType {
   savedJobIds: string[];
   isJobSaved: (jobId: string) => boolean;
   postNewJob: (job: Omit<Job, "id" | "postedDate" | "applicantCount"> & { paymentTxRef?: string; useRetainer?: boolean }) => void;
-  updateJob: (jobId: string, updates: Partial<Job>) => void;
+  updateJob: (jobId: string, updates: Partial<Job> & { paymentTxRef?: string }) => void;
   closeJob: (jobId: string) => void;
   deleteJob: (jobId: string) => void;
   toggleJobApproval: (jobId: string) => void;
@@ -123,7 +123,7 @@ interface AppContextType {
     cvFileName: string,
     screeningAnswers?: Record<string, string>,
     cvUrl?: string
-  ) => boolean;
+  ) => Promise<boolean>;
   withdrawApplication: (appId: string) => void;
   updateApplicationStatus: (appId: string, newStatus: ApplicationStatus, notes?: string, rating?: number) => void;
   hasApplied: (jobId: string) => boolean;
@@ -219,7 +219,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const [seeker, setSeekerState] = useState<Candidate>({
+  const defaultSeekerState: Candidate = {
     ...MOCK_CANDIDATES[0],
     cvList: [
       { id: "cv-1", name: MOCK_CANDIDATES[0].cvFileName, size: MOCK_CANDIDATES[0].cvFileSize, updatedAt: "Nov 2026" },
@@ -230,9 +230,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       minSalary: 45000,
       preferredLocation: "Addis Ababa (Bole)",
     },
-  });
+  };
+
+  const [seeker, setSeekerState] = useState<Candidate>(defaultSeekerState);
+  const seekerRef = useRef<Candidate>(seeker);
   const [companies, setCompanies] = useState<Company[]>(MOCK_COMPANIES);
   const [company, setCompanyState] = useState<Company>(MOCK_COMPANIES[1] || MOCK_COMPANIES[0]);
+  const companyRef = useRef<Company>(company);
+
+  useEffect(() => {
+    seekerRef.current = seeker;
+    companyRef.current = company;
+  }, [seeker, company]);
 
   const [jobs, setJobs] = useState<Job[]>(() =>
     MOCK_JOBS.map((j, idx) => ({ ...j, approved: idx < 5 }))
@@ -334,26 +343,64 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setSeeker: React.Dispatch<React.SetStateAction<Candidate>> = useCallback((updater) => {
-    setSeekerState((prev) => {
-      const next = typeof updater === "function" ? updater(prev) : updater;
-      void syncMutation(
+    const prev = seekerRef.current;
+    const next = typeof updater === "function" ? updater(prev) : updater;
+    seekerRef.current = next;
+    setSeekerState(next);
+    setCandidates((list) => list.map((c) => (c.id === next.id ? next : c)));
+    setCurrentUser((curr) =>
+      curr && curr.id === next.id
+        ? {
+            ...curr,
+            name: next.name,
+            phone: next.phone,
+            title: next.title,
+            avatar: next.avatar,
+          }
+        : curr
+    );
+    void (async () => {
+      const res = await syncMutation<{ ok?: boolean; candidate?: Candidate }>(
         "/api/profile",
         {
           method: "PATCH",
           body: JSON.stringify({ id: next.id, updates: next }),
         },
         "Could not save profile changes. Please verify your session.",
-        () => setSeekerState(prev)
+        () => {
+          seekerRef.current = prev;
+          setSeekerState(prev);
+          setCandidates((list) => list.map((c) => (c.id === prev.id ? prev : c)));
+        }
       );
-      return next;
-    });
+      if (res?.ok && res.candidate) {
+        seekerRef.current = res.candidate;
+        setSeekerState(res.candidate);
+        setCandidates((list) => list.map((c) => (c.id === res.candidate!.id ? res.candidate! : c)));
+      }
+    })();
   }, [syncMutation]);
 
   const setCompany: React.Dispatch<React.SetStateAction<Company>> = useCallback((updater) => {
-    setCompanyState((prev) => {
-      const next = typeof updater === "function" ? updater(prev) : updater;
-      setCompanies((list) => list.map((c) => (c.id === next.id ? next : c)));
-      void syncMutation(
+    const prev = companyRef.current;
+    const next = typeof updater === "function" ? updater(prev) : updater;
+    companyRef.current = next;
+    setCompanyState(next);
+    setCompanies((list) => list.map((c) => (c.id === next.id ? next : c)));
+    setJobs((list) =>
+      list.map((j) =>
+        j.companyId === next.id
+          ? { ...j, companyName: next.name, companyLogo: next.logo, verified: next.verified }
+          : j
+      )
+    );
+    setCurrentUser((curr) =>
+      curr && curr.companyId === next.id
+        ? { ...curr, companyName: next.name, companyLogo: next.logo }
+        : curr
+    );
+    void (async () => {
+      const res = await syncMutation<{ ok?: boolean; company?: Company }>(
         "/api/companies",
         {
           method: "PATCH",
@@ -361,12 +408,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         },
         "Could not save company changes.",
         () => {
+          companyRef.current = prev;
           setCompanyState(prev);
           setCompanies((list) => list.map((c) => (c.id === prev.id ? prev : c)));
         }
       );
-      return next;
-    });
+      if (res?.ok && res.company) {
+        companyRef.current = res.company;
+        setCompanyState(res.company);
+        setCompanies((list) => list.map((c) => (c.id === res.company!.id ? res.company! : c)));
+      }
+    })();
   }, [syncMutation]);
 
   const setJobAlertPrefs: typeof setJobAlertPrefsState = useCallback((updater) => {
@@ -408,7 +460,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // ignore storage errors
       }
     },
-    []
+    [role]
   );
 
   const refreshBootstrap = useCallback(async () => {
@@ -559,6 +611,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                     method: "POST",
                     body: JSON.stringify({ ...pending.jobData, paymentTxRef: paymentRef }),
                   });
+                  setTabState("manage-jobs");
+                  localStorage.setItem("azm_tab", "manage-jobs");
                 }
                 localStorage.removeItem("azm_pending_job_post");
               }
@@ -640,7 +694,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               ? {
                   ...j,
                   paymentStatus: "paid",
-                  approved: true,
+                  approved: role === "admin" ? true : j.approved,
                   featured: tx.purpose === "job_post_featured" || tx.purpose === "social_broadcast",
                 }
               : j
@@ -655,7 +709,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         });
       })();
     },
-    []
+    [role]
   );
 
   const authenticateCredentials = useCallback(
@@ -766,6 +820,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setCurrentUser(null);
     setRoleState("guest");
     setTabState("landing");
+    setSeekerState(defaultSeekerState);
+    setCompanyState(MOCK_COMPANIES[1] || MOCK_COMPANIES[0]);
+    setRetainerState(null);
+    setSelectedJobId(null);
+    setSelectedCandidateId(null);
+    setEditingJob(null);
     setApplications([]);
     setInterviews([]);
     setNotifications([]);
@@ -777,6 +837,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("azm_tab", "landing");
     void apiFetch("/api/auth/logout", { method: "POST" });
     showToast("Signed out. Switched to Public Visitor mode.", "info");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showToast]);
 
   const setTab = useCallback((newTab: string) => {
@@ -847,13 +908,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const hasApplied = (jobId: string) =>
     applications.some((app) => app.jobId === jobId && app.candidateId === seeker.id);
 
-  const applyToJob = (
+  const applyToJob = async (
     jobId: string,
     coverLetter: string,
     cvFileName: string,
     screeningAnswers?: Record<string, string>,
     cvUrl?: string
-  ) => {
+  ): Promise<boolean> => {
     const job = jobs.find((j) => j.id === jobId);
     if (!job) return false;
     if (hasApplied(jobId)) {
@@ -885,41 +946,39 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setApplications((prev) => [newApp, ...prev]);
     setJobs((prev) => prev.map((j) => (j.id === jobId ? { ...j, applicantCount: j.applicantCount + 1 } : j)));
 
-    void (async () => {
-      const res = await syncMutation<{ ok?: boolean; application?: Application; notification?: NotificationItem }>(
-        "/api/applications",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            jobId: job.id,
-            candidateId: seeker.id,
-            candidateName: seeker.name,
-            candidateAvatar: seeker.avatar,
-            candidateTitle: seeker.title,
-            coverLetter,
-            cvFileName: cvFileName || seeker.cvFileName,
-            cvUrl,
-            screeningAnswers,
-          }),
-        },
-        "Could not submit application. Please sign in as a Job Seeker and try again.",
-        () => {
-          setApplications((prev) => prev.filter((a) => a.id !== tempId));
-          setJobs((prev) =>
-            prev.map((j) => (j.id === jobId ? { ...j, applicantCount: Math.max(0, j.applicantCount - 1) } : j))
-          );
-        }
-      );
-      if (res?.ok && res.application) {
-        setApplications((prev) => prev.map((a) => (a.id === tempId ? res.application! : a)));
-        if (res.notification) {
-          setNotifications((prev) => [res.notification!, ...prev]);
-        }
-        showToast("Application submitted successfully!");
+    const res = await syncMutation<{ ok?: boolean; application?: Application; notification?: NotificationItem }>(
+      "/api/applications",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          jobId: job.id,
+          candidateId: seeker.id,
+          candidateName: seeker.name,
+          candidateAvatar: seeker.avatar,
+          candidateTitle: seeker.title,
+          coverLetter,
+          cvFileName: cvFileName || seeker.cvFileName,
+          cvUrl,
+          screeningAnswers,
+        }),
+      },
+      "Could not submit application. Please sign in as a Job Seeker and try again.",
+      () => {
+        setApplications((prev) => prev.filter((a) => a.id !== tempId));
+        setJobs((prev) =>
+          prev.map((j) => (j.id === jobId ? { ...j, applicantCount: Math.max(0, j.applicantCount - 1) } : j))
+        );
       }
-    })();
-
-    return true;
+    );
+    if (res?.ok && res.application) {
+      setApplications((prev) => prev.map((a) => (a.id === tempId ? res.application! : a)));
+      if (res.notification) {
+        setNotifications((prev) => [res.notification!, ...prev]);
+      }
+      showToast("Application submitted successfully!");
+      return true;
+    }
+    return false;
   };
 
   const withdrawApplication = (appId: string) => {
@@ -1025,7 +1084,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     })();
   };
 
-  const updateJob = (jobId: string, updates: Partial<Job>) => {
+  const updateJob = (jobId: string, updates: Partial<Job> & { paymentTxRef?: string }) => {
     const prevJob = jobs.find((j) => j.id === jobId);
     setJobs((prev) => prev.map((j) => (j.id === jobId ? { ...j, ...updates } : j)));
     setEditingJob(null);
@@ -1041,7 +1100,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (prevJob) setJobs((prev) => prev.map((j) => (j.id === jobId ? prevJob : j)));
         }
       );
-      if (res?.ok) {
+      if (res?.ok && res.job) {
+        setJobs((prev) => prev.map((j) => (j.id === jobId ? res.job! : j)));
+        showToast("Vacancy updated successfully!", "success");
+      } else if (res?.ok) {
         showToast("Vacancy updated successfully!", "success");
       }
     })();
@@ -1092,7 +1154,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const nextApproved = !target.approved;
     setJobs((prev) => prev.map((j) => (j.id === jobId ? { ...j, approved: nextApproved } : j)));
     void (async () => {
-      const res = await syncMutation<{ ok?: boolean }>(
+      const res = await syncMutation<{ ok?: boolean; job?: Job }>(
         `/api/jobs/${jobId}`,
         {
           method: "PATCH",
@@ -1102,6 +1164,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         () => setJobs((prev) => prev.map((j) => (j.id === jobId ? target : j)))
       );
       if (res?.ok) {
+        if (res.job) {
+          setJobs((prev) => prev.map((j) => (j.id === jobId ? res.job! : j)));
+        }
         showToast(
           nextApproved
             ? `Vacancy verified, published live & syndicated to ${AZMERA_TELEGRAM_HANDLE}!`
@@ -1123,8 +1188,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return { ...c, verified: next };
       })
     );
+    setJobs((prev) =>
+      prev.map((j) => (j.companyId === companyId ? { ...j, verified: next } : j))
+    );
     void (async () => {
-      const res = await syncMutation<{ ok?: boolean }>(
+      const res = await syncMutation<{ ok?: boolean; company?: Company }>(
         "/api/companies",
         {
           method: "PATCH",
@@ -1134,6 +1202,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         () => {
           setCompanies((prev) => prev.map((c) => (c.id === companyId ? target : c)));
           if (company.id === companyId) setCompanyState(target);
+          setJobs((prev) =>
+            prev.map((j) => (j.companyId === companyId ? { ...j, verified: target.verified } : j))
+          );
         }
       );
       if (res?.ok) {

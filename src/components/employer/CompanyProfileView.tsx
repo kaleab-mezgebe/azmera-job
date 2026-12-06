@@ -57,11 +57,27 @@ export default function CompanyProfileView() {
   const [bannerUrl, setBannerUrl] = useState(company.bannerUrl || "");
 
   // KYC state
-  const [tinNumber, setTinNumber] = useState(company.tinNumber || "0078945612");
-  const [commercialRegNumber, setCommercialRegNumber] = useState(company.commercialRegNumber || "AA/BOL/109/2016");
-  const [licenseType, setLicenseType] = useState(
-    company.licenseType || "Grade 1 Hospitality, Commercial & Service Enterprise"
-  );
+  const [tinNumber, setTinNumber] = useState(company.tinNumber || "");
+  const [commercialRegNumber, setCommercialRegNumber] = useState(company.commercialRegNumber || "");
+  const [licenseType, setLicenseType] = useState(company.licenseType || "");
+  const [prevCompanySync, setPrevCompanySync] = useState(company.id);
+
+  if (prevCompanySync !== company.id) {
+    setPrevCompanySync(company.id);
+    setName(company.name);
+    setIndustry(company.industry);
+    setDescription(company.description);
+    setLocation(company.location);
+    setWebsite(company.website);
+    setEmail(company.email);
+    setPhone(company.phone);
+    setEmployeeCount(company.employeeCount);
+    setBannerUrl(company.bannerUrl || "");
+    setTinNumber(company.tinNumber || "");
+    setCommercialRegNumber(company.commercialRegNumber || "");
+    setLicenseType(company.licenseType || "");
+    setIsEditing(false);
+  }
   const [kycUploading, setKycUploading] = useState(false);
   const kycFileInputRef = useRef<HTMLInputElement | null>(null);
 

@@ -108,25 +108,23 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isUploadingCv) return;
+    if (isUploadingCv || isSubmitting) return;
     setIsSubmitting(true);
     const matchingCv = seeker.cvList?.find((cv) => cv.name === selectedCv);
     const resolvedUrl = customCvUrl || matchingCv?.url;
-    setTimeout(() => {
-      const ok = applyToJob(
-        job.id,
-        coverLetter,
-        selectedCv,
-        { availability: availabilityAnswer },
-        resolvedUrl
-      );
-      setIsSubmitting(false);
-      if (ok) {
-        onClose();
-      }
-    }, 300);
+    const ok = await applyToJob(
+      job.id,
+      coverLetter,
+      selectedCv,
+      { availability: availabilityAnswer },
+      resolvedUrl
+    );
+    setIsSubmitting(false);
+    if (ok) {
+      onClose();
+    }
   };
 
   return (

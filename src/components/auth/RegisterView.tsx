@@ -80,10 +80,28 @@ export default function RegisterView() {
         const data = (await res.json()) as {
           ok?: boolean;
           error?: string;
+          delivered?: boolean;
+          optional?: boolean;
           devCode?: string;
         };
         if (!res.ok || !data?.ok) {
           showToast(getApiErrorMessage(data, "Could not send verification OTP."), "error");
+          setSubmitting(false);
+          return;
+        }
+        if (data.optional && !data.delivered && !data.devCode) {
+          const created = await registerUserAccount({
+            role: roleType,
+            name: roleType === "seeker" ? fullName.trim() || "New Candidate" : companyName.trim() || "New Employer",
+            companyName: roleType === "employer" ? companyName.trim() : undefined,
+            email: email.trim(),
+            phone: phone.trim(),
+            location,
+            password,
+          });
+          if (created.ok && typeof window !== "undefined") {
+            window.sessionStorage.removeItem("azm_register_role");
+          }
           setSubmitting(false);
           return;
         }
@@ -119,7 +137,7 @@ export default function RegisterView() {
       password,
       otpCode: otpCode.trim() || undefined,
     });
-    if (created && typeof window !== "undefined") {
+    if (created.ok && typeof window !== "undefined") {
       window.sessionStorage.removeItem("azm_register_role");
     }
     setSubmitting(false);
@@ -149,7 +167,12 @@ export default function RegisterView() {
           <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700">
             <button
               type="button"
-              onClick={() => setRoleType("seeker")}
+              onClick={() => {
+                setRoleType("seeker");
+                setOtpStep(false);
+                setOtpCode("");
+                setDevOtpHint(null);
+              }}
               className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 roleType === "seeker"
                   ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] shadow-xs"
@@ -161,7 +184,12 @@ export default function RegisterView() {
             </button>
             <button
               type="button"
-              onClick={() => setRoleType("employer")}
+              onClick={() => {
+                setRoleType("employer");
+                setOtpStep(false);
+                setOtpCode("");
+                setDevOtpHint(null);
+              }}
               className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 roleType === "employer"
                   ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] shadow-xs"

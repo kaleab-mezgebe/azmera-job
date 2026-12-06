@@ -28,10 +28,25 @@ import {
   X,
   Check,
   Sparkles,
+  CreditCard,
 } from "lucide-react";
 
 export default function ManageJobsView() {
-  const { jobs, company, updateJob, closeJob, deleteJob, setTab, selectJob, setEditingJob, postNewJob, showToast, lang } = useApp();
+  const {
+    jobs,
+    company,
+    updateJob,
+    closeJob,
+    deleteJob,
+    setTab,
+    selectJob,
+    setEditingJob,
+    postNewJob,
+    openPaymentModal,
+    siteCms,
+    showToast,
+    lang,
+  } = useApp();
   const [filter, setFilter] = useState<"All" | "Active" | "Draft" | "Paused" | "Closed">("All");
   const [nowMs] = useState<number>(() => Date.now());
 
@@ -50,7 +65,40 @@ export default function ManageJobsView() {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const handlePayUnpaidJob = (job: Job) => {
+    const sku =
+      job.packageType === "vip_broadcast"
+        ? "social_broadcast_vip"
+        : job.packageType === "featured"
+          ? "job_post_featured"
+          : "job_post_standard";
+    const purpose =
+      job.packageType === "vip_broadcast"
+        ? "social_broadcast"
+        : job.packageType === "featured"
+          ? "job_post_featured"
+          : "job_post_standard";
+    const plan = siteCms.pricingPlans.find((p) => p.sku === sku);
+    const amount = plan?.priceEtb ?? (sku === "social_broadcast_vip" ? 2500 : sku === "job_post_featured" ? 1500 : 500);
+    openPaymentModal({
+      sku,
+      amount,
+      purpose,
+      purposeLabel: `${plan?.title || "Vacancy Package"} • "${job.title}"`,
+      title: `Pay & Submit Vacancy (${amount.toLocaleString()} ETB)`,
+      description: `Complete payment via Telebirr, CBE, or M-Pesa to queue "${job.title}" for Azmera Admin approval.`,
+      metadata: { jobId: job.id, jobTitle: job.title, packageType: job.packageType || "standard" },
+      onSuccess: (tx) => {
+        updateJob(job.id, {
+          paymentStatus: "paid",
+          status: "Active",
+          paymentTxRef: tx.referenceNumber,
+        });
+      },
+    });
+  };
+
+  return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const companyJobs = jobs.filter((j) => j.companyId === company.id);
@@ -119,6 +167,39 @@ export default function ManageJobsView() {
     setExtendJob(null);
   };
 
+  const handlePayUnpaidJob = (job: Job) => {
+    const sku =
+      job.packageType === "vip_broadcast"
+        ? "social_broadcast_vip"
+        : job.packageType === "featured"
+          ? "job_post_featured"
+          : "job_post_standard";
+    const purpose =
+      job.packageType === "vip_broadcast"
+        ? "social_broadcast"
+        : job.packageType === "featured"
+          ? "job_post_featured"
+          : "job_post_standard";
+    const plan = siteCms.pricingPlans.find((p) => p.sku === sku);
+    const amount = plan?.priceEtb ?? (sku === "social_broadcast_vip" ? 2500 : sku === "job_post_featured" ? 1500 : 500);
+    openPaymentModal({
+      sku,
+      amount,
+      purpose,
+      purposeLabel: `${plan?.title || "Vacancy Package"} • "${job.title}"`,
+      title: `Pay & Submit Vacancy (${amount.toLocaleString()} ETB)`,
+      description: `Complete payment via Telebirr, CBE, or M-Pesa to queue "${job.title}" for Azmera Admin approval.`,
+      metadata: { jobId: job.id, jobTitle: job.title, packageType: job.packageType || "standard" },
+      onSuccess: (tx) => {
+        updateJob(job.id, {
+          paymentStatus: "paid",
+          status: "Active",
+          paymentTxRef: tx.referenceNumber,
+        });
+      },
+    });
+  };
+
   return (
     <div className="space-y-6 pb-20">
       {/* Header */}
@@ -157,7 +238,40 @@ export default function ManageJobsView() {
             return st === "All" || currentSt === st;
           }).length;
 
-          return (
+          const handlePayUnpaidJob = (job: Job) => {
+    const sku =
+      job.packageType === "vip_broadcast"
+        ? "social_broadcast_vip"
+        : job.packageType === "featured"
+          ? "job_post_featured"
+          : "job_post_standard";
+    const purpose =
+      job.packageType === "vip_broadcast"
+        ? "social_broadcast"
+        : job.packageType === "featured"
+          ? "job_post_featured"
+          : "job_post_standard";
+    const plan = siteCms.pricingPlans.find((p) => p.sku === sku);
+    const amount = plan?.priceEtb ?? (sku === "social_broadcast_vip" ? 2500 : sku === "job_post_featured" ? 1500 : 500);
+    openPaymentModal({
+      sku,
+      amount,
+      purpose,
+      purposeLabel: `${plan?.title || "Vacancy Package"} • "${job.title}"`,
+      title: `Pay & Submit Vacancy (${amount.toLocaleString()} ETB)`,
+      description: `Complete payment via Telebirr, CBE, or M-Pesa to queue "${job.title}" for Azmera Admin approval.`,
+      metadata: { jobId: job.id, jobTitle: job.title, packageType: job.packageType || "standard" },
+      onSuccess: (tx) => {
+        updateJob(job.id, {
+          paymentStatus: "paid",
+          status: "Active",
+          paymentTxRef: tx.referenceNumber,
+        });
+      },
+    });
+  };
+
+  return (
             <button
               key={st}
               onClick={() => setFilter(st)}
@@ -183,7 +297,40 @@ export default function ManageJobsView() {
         ) : (
           filteredJobs.map((job) => {
             const effectiveStatus = getEffectiveStatus(job);
-            return (
+            const handlePayUnpaidJob = (job: Job) => {
+    const sku =
+      job.packageType === "vip_broadcast"
+        ? "social_broadcast_vip"
+        : job.packageType === "featured"
+          ? "job_post_featured"
+          : "job_post_standard";
+    const purpose =
+      job.packageType === "vip_broadcast"
+        ? "social_broadcast"
+        : job.packageType === "featured"
+          ? "job_post_featured"
+          : "job_post_standard";
+    const plan = siteCms.pricingPlans.find((p) => p.sku === sku);
+    const amount = plan?.priceEtb ?? (sku === "social_broadcast_vip" ? 2500 : sku === "job_post_featured" ? 1500 : 500);
+    openPaymentModal({
+      sku,
+      amount,
+      purpose,
+      purposeLabel: `${plan?.title || "Vacancy Package"} • "${job.title}"`,
+      title: `Pay & Submit Vacancy (${amount.toLocaleString()} ETB)`,
+      description: `Complete payment via Telebirr, CBE, or M-Pesa to queue "${job.title}" for Azmera Admin approval.`,
+      metadata: { jobId: job.id, jobTitle: job.title, packageType: job.packageType || "standard" },
+      onSuccess: (tx) => {
+        updateJob(job.id, {
+          paymentStatus: "paid",
+          status: "Active",
+          paymentTxRef: tx.referenceNumber,
+        });
+      },
+    });
+  };
+
+  return (
               <div
                 key={job.id}
                 className="bg-white dark:bg-[#131D2D] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3"
@@ -197,9 +344,20 @@ export default function ManageJobsView() {
                       {tCategory(lang, job.category)} · {tWorkplaceType(lang, job.workplaceType)}
                     </p>
                   </div>
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
-                    {job.approved === false && effectiveStatus === "Active" ? "Pending" : effectiveStatus}
-                  </span>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                      {job.approved === false && effectiveStatus === "Active" ? "Pending Approval" : effectiveStatus}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[9px] font-bold ${
+                        job.paymentStatus === "paid"
+                          ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
+                          : "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
+                      }`}
+                    >
+                      {job.paymentStatus === "paid" ? "Paid" : "Unpaid"}
+                    </span>
+                  </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
                   <span>{formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency || "ETB")}</span>
@@ -212,6 +370,16 @@ export default function ManageJobsView() {
                   </button>
                 </div>
                 <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-1.5">
+                  {job.paymentStatus !== "paid" && (
+                    <button
+                      type="button"
+                      onClick={() => handlePayUnpaidJob(job)}
+                      className="px-2.5 py-1.5 rounded-lg bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <CreditCard className="w-3.5 h-3.5" />
+                      <span>Pay &amp; Submit</span>
+                    </button>
+                  )}
                   <button
                     onClick={() => {
                       setEditingJob(job);
@@ -309,7 +477,40 @@ export default function ManageJobsView() {
                 filteredJobs.map((job) => {
                   const effectiveStatus = getEffectiveStatus(job);
 
-                  return (
+                  const handlePayUnpaidJob = (job: Job) => {
+    const sku =
+      job.packageType === "vip_broadcast"
+        ? "social_broadcast_vip"
+        : job.packageType === "featured"
+          ? "job_post_featured"
+          : "job_post_standard";
+    const purpose =
+      job.packageType === "vip_broadcast"
+        ? "social_broadcast"
+        : job.packageType === "featured"
+          ? "job_post_featured"
+          : "job_post_standard";
+    const plan = siteCms.pricingPlans.find((p) => p.sku === sku);
+    const amount = plan?.priceEtb ?? (sku === "social_broadcast_vip" ? 2500 : sku === "job_post_featured" ? 1500 : 500);
+    openPaymentModal({
+      sku,
+      amount,
+      purpose,
+      purposeLabel: `${plan?.title || "Vacancy Package"} • "${job.title}"`,
+      title: `Pay & Submit Vacancy (${amount.toLocaleString()} ETB)`,
+      description: `Complete payment via Telebirr, CBE, or M-Pesa to queue "${job.title}" for Azmera Admin approval.`,
+      metadata: { jobId: job.id, jobTitle: job.title, packageType: job.packageType || "standard" },
+      onSuccess: (tx) => {
+        updateJob(job.id, {
+          paymentStatus: "paid",
+          status: "Active",
+          paymentTxRef: tx.referenceNumber,
+        });
+      },
+    });
+  };
+
+  return (
                     <tr key={job.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
                       <td className="px-6 py-4">
                         <div>
@@ -376,29 +577,50 @@ export default function ManageJobsView() {
                       </td>
 
                       <td className="px-6 py-4">
-                        {job.approved === false && effectiveStatus === "Active" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                            <span>Pending Admin Approval</span>
-                          </span>
-                        ) : (
+                        <div className="flex flex-col items-start gap-1">
+                          {job.approved === false && effectiveStatus === "Active" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                              <span>Pending Admin Approval</span>
+                            </span>
+                          ) : (
+                            <span
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                                effectiveStatus === "Active"
+                                  ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                                  : effectiveStatus === "Paused"
+                                  ? "bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+                                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                              }`}
+                            >
+                              <span className={`w-1.5 h-1.5 rounded-full ${effectiveStatus === "Active" ? "bg-emerald-500 animate-pulse" : effectiveStatus === "Paused" ? "bg-amber-500" : "bg-slate-400"}`} />
+                              <span>{effectiveStatus}</span>
+                            </span>
+                          )}
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                              effectiveStatus === "Active"
-                                ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
-                                : effectiveStatus === "Paused"
-                                ? "bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
-                                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                            className={`text-[10px] font-bold ${
+                              job.paymentStatus === "paid"
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : "text-amber-600 dark:text-amber-400"
                             }`}
                           >
-                            <span className={`w-1.5 h-1.5 rounded-full ${effectiveStatus === "Active" ? "bg-emerald-500 animate-pulse" : effectiveStatus === "Paused" ? "bg-amber-500" : "bg-slate-400"}`} />
-                            <span>{effectiveStatus}</span>
+                            {job.paymentStatus === "paid" ? "Payment: Paid" : "Payment: Unpaid"}
                           </span>
-                        )}
+                        </div>
                       </td>
 
                       <td className="px-6 py-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          {job.paymentStatus !== "paid" && (
+                            <button
+                              type="button"
+                              onClick={() => handlePayUnpaidJob(job)}
+                              className="px-2.5 py-1 rounded-lg bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <CreditCard className="w-3 h-3" />
+                              <span>Pay &amp; Submit</span>
+                            </button>
+                          )}
                           {/* Edit Vacancy */}
                           <button
                             onClick={() => {

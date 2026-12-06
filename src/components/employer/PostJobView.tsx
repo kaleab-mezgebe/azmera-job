@@ -618,6 +618,29 @@ We are building high-resilience payment infrastructure powering digital commerce
         </div>
       </div>
 
+      {!company.verified && (
+        <div className="p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-start gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-[#F59E0B] shrink-0 mt-0.5" />
+            <div>
+              <span className="font-extrabold text-amber-950 dark:text-amber-200 block">
+                Enterprise KYC Verification Pending
+              </span>
+              <span className="text-amber-800 dark:text-amber-300">
+                You can submit &amp; pay for vacancies now. Upload your TIN / Commercial Registration so Azmera Admin can grant your Verified Enterprise badge.
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setTab("company-profile")}
+            className="px-3.5 py-2 rounded-xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] font-bold text-xs shrink-0 cursor-pointer"
+          >
+            Complete KYC Profile
+          </button>
+        </div>
+      )}
+
       {/* 2-Step Stepper: 1 Job details -> 2 Review & submit */}
       <div className="bg-white dark:bg-[#131D2D] p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3 sm:gap-5">

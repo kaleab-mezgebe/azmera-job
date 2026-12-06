@@ -5,7 +5,9 @@ import { useApp } from "@/context/AppContext";
 import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
-import { isValidUrl } from "@/lib/validation";
+import { isValidEthiopianPhone, isValidUrl } from "@/lib/validation";
+import { ETHIOPIAN_LOCATIONS } from "@/data/mockData";
+import { Candidate } from "@/types";
 import {
   User,
   Mail,
@@ -25,37 +27,95 @@ import {
   X,
 } from "lucide-react";
 
+function calculateProfileStrength(c: Candidate): number {
+  let score = 20;
+  if (c.name.trim().length >= 2 && c.title.trim().length >= 2 && c.phone.trim().length >= 8) score += 15;
+  if ((c.bio || "").trim().length >= 20) score += 15;
+  if ((c.skills || []).length >= 3) score += 10;
+  if ((c.workHistory || []).length >= 1) score += 15;
+  if ((c.education || []).length >= 1) score += 10;
+  if (c.cvFileName && (c.cvList?.length || 1) >= 1) score += 10;
+  if ((c.languages || []).length >= 1 || (c.portfolioLinks || []).length >= 1) score += 5;
+  return Math.min(100, score);
+}
+
 export default function SeekerProfileView() {
   const { seeker, setSeeker, showToast, logout, lang } = useApp();
+
+  const [isEditingHeader, setIsEditingHeader] = useState(false);
+  const [headerName, setHeaderName] = useState(seeker.name);
+  const [headerTitle, setHeaderTitle] = useState(seeker.title);
+  const [headerLocation, setHeaderLocation] = useState(seeker.location);
+  const [headerPhone, setHeaderPhone] = useState(seeker.phone);
+  const [headerExpYears, setHeaderExpYears] = useState(seeker.experienceYears ?? 0);
 
   const [isEditingBio, setIsEditingBio] = useState(false);
   const [bioText, setBioText] = useState(seeker.bio);
   const [newSkill, setNewSkill] = useState("");
-  const [desiredRole, setDesiredRole] = useState(seeker.preferences?.desiredRole || "Senior Full Stack Engineer");
-  const [desiredSalary, setDesiredSalary] = useState(seeker.preferences?.minSalary ?? 45000);
+  const [desiredRole, setDesiredRole] = useState(seeker.preferences?.desiredRole || "Professional Specialist");
+  const [desiredSalary, setDesiredSalary] = useState(seeker.preferences?.minSalary ?? 25000);
+
+  // Work Experience editor state
+  const [workFormOpen, setWorkFormOpen] = useState(false);
+  const [editingWorkIdx, setEditingWorkIdx] = useState<number | null>(null);
+  const [workRole, setWorkRole] = useState("");
+  const [workCompany, setWorkCompany] = useState("");
+  const [workDuration, setWorkDuration] = useState("");
+  const [workDesc, setWorkDesc] = useState("");
+
+  // Education editor state
+  const [eduFormOpen, setEduFormOpen] = useState(false);
+  const [editingEduIdx, setEditingEduIdx] = useState<number | null>(null);
+  const [eduDegree, setEduDegree] = useState("");
+  const [eduField, setEduField] = useState("");
+  const [eduInstitution, setEduInstitution] = useState("");
+  const [eduYear, setEduYear] = useState("2024");
+
   const [prevSeekerSync, setPrevSeekerSync] = useState({
     id: seeker.id,
     desiredRole: seeker.preferences?.desiredRole,
     minSalary: seeker.preferences?.minSalary,
     bio: seeker.bio,
+    name: seeker.name,
+    title: seeker.title,
+    location: seeker.location,
+    phone: seeker.phone,
+    experienceYears: seeker.experienceYears,
   });
 
   if (
     prevSeekerSync.id !== seeker.id ||
     prevSeekerSync.desiredRole !== seeker.preferences?.desiredRole ||
     prevSeekerSync.minSalary !== seeker.preferences?.minSalary ||
-    prevSeekerSync.bio !== seeker.bio
+    prevSeekerSync.bio !== seeker.bio ||
+    prevSeekerSync.name !== seeker.name ||
+    prevSeekerSync.title !== seeker.title ||
+    prevSeekerSync.location !== seeker.location ||
+    prevSeekerSync.phone !== seeker.phone ||
+    prevSeekerSync.experienceYears !== seeker.experienceYears
   ) {
     setPrevSeekerSync({
       id: seeker.id,
       desiredRole: seeker.preferences?.desiredRole,
       minSalary: seeker.preferences?.minSalary,
       bio: seeker.bio,
+      name: seeker.name,
+      title: seeker.title,
+      location: seeker.location,
+      phone: seeker.phone,
+      experienceYears: seeker.experienceYears,
     });
-    setDesiredRole(seeker.preferences?.desiredRole || "Senior Full Stack Engineer");
-    setDesiredSalary(seeker.preferences?.minSalary ?? 45000);
+    setDesiredRole(seeker.preferences?.desiredRole || "Professional Specialist");
+    setDesiredSalary(seeker.preferences?.minSalary ?? 25000);
     if (!isEditingBio) {
       setBioText(seeker.bio);
+    }
+    if (!isEditingHeader) {
+      setHeaderName(seeker.name);
+      setHeaderTitle(seeker.title);
+      setHeaderLocation(seeker.location);
+      setHeaderPhone(seeker.phone);
+      setHeaderExpYears(seeker.experienceYears ?? 0);
     }
   }
   const [cvBuilderOpen, setCvBuilderOpen] = useState(false);
@@ -75,25 +135,175 @@ export default function SeekerProfileView() {
   const [newLinkPlatform, setNewLinkPlatform] = useState("");
   const [newLinkUrl, setNewLinkUrl] = useState("");
 
+  const skills = seeker.skills || [];
+  const workHistory = seeker.workHistory || [];
+  const educationList = seeker.education || [];
+
+  const persistCandidate = (nextCandidate: Candidate) => {
+    setSeeker({
+      ...nextCandidate,
+      profileCompletion: calculateProfileStrength(nextCandidate),
+    });
+  };
+
+  const handleSaveHeader = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (headerName.trim().length < 2) {
+      showToast("Full name must be at least 2 characters.", "error");
+      return;
+    }
+    if (headerTitle.trim().length < 2) {
+      showToast("Please enter your headline or job title.", "error");
+      return;
+    }
+    if (!isValidEthiopianPhone(headerPhone)) {
+      showToast("Enter a valid Ethiopian phone number (e.g. +251 91 123 4567).", "error");
+      return;
+    }
+    const exp = Number(headerExpYears);
+    if (!Number.isFinite(exp) || exp < 0 || exp > 60) {
+      showToast("Years of experience must be between 0 and 60.", "error");
+      return;
+    }
+    persistCandidate({
+      ...seeker,
+      name: headerName.trim(),
+      title: headerTitle.trim(),
+      location: headerLocation.trim() || seeker.location,
+      phone: headerPhone.trim(),
+      experienceYears: Math.round(exp),
+    });
+    setIsEditingHeader(false);
+    showToast("Profile details saved!", "success");
+  };
+
   const handleSaveBio = () => {
-    setSeeker({ ...seeker, bio: bioText });
+    if (bioText.trim().length < 10) {
+      showToast("Please enter at least 10 characters for your summary bio.", "error");
+      return;
+    }
+    persistCandidate({ ...seeker, bio: bioText.trim() });
     setIsEditingBio(false);
-    showToast("Profile bio updated!");
+    showToast("Profile bio updated!", "success");
+  };
+
+  const handleOpenNewWork = () => {
+    setEditingWorkIdx(null);
+    setWorkRole("");
+    setWorkCompany("");
+    setWorkDuration("");
+    setWorkDesc("");
+    setWorkFormOpen(true);
+  };
+
+  const handleEditWork = (idx: number) => {
+    const item = workHistory[idx];
+    if (!item) return;
+    setEditingWorkIdx(idx);
+    setWorkRole(item.role);
+    setWorkCompany(item.company);
+    setWorkDuration(item.duration);
+    setWorkDesc(item.description);
+    setWorkFormOpen(true);
+  };
+
+  const handleSaveWork = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!workRole.trim() || !workCompany.trim() || !workDuration.trim()) {
+      showToast("Role, company, and duration are required.", "error");
+      return;
+    }
+    const entry = {
+      role: workRole.trim(),
+      company: workCompany.trim(),
+      duration: workDuration.trim(),
+      description: workDesc.trim() || "Key contributor in operations and delivery.",
+    };
+    const nextWork =
+      editingWorkIdx !== null
+        ? workHistory.map((w, i) => (i === editingWorkIdx ? entry : w))
+        : [entry, ...workHistory];
+    persistCandidate({ ...seeker, workHistory: nextWork });
+    setWorkFormOpen(false);
+    setEditingWorkIdx(null);
+    showToast(editingWorkIdx !== null ? "Experience updated!" : "Work experience added!", "success");
+  };
+
+  const handleRemoveWork = (idx: number) => {
+    persistCandidate({
+      ...seeker,
+      workHistory: workHistory.filter((_, i) => i !== idx),
+    });
+    showToast("Experience entry removed", "info");
+  };
+
+  const handleOpenNewEdu = () => {
+    setEditingEduIdx(null);
+    setEduDegree("");
+    setEduField("");
+    setEduInstitution("");
+    setEduYear("2024");
+    setEduFormOpen(true);
+  };
+
+  const handleEditEdu = (idx: number) => {
+    const item = educationList[idx];
+    if (!item) return;
+    setEditingEduIdx(idx);
+    setEduDegree(item.degree);
+    setEduField(item.field);
+    setEduInstitution(item.institution);
+    setEduYear(item.graduationYear);
+    setEduFormOpen(true);
+  };
+
+  const handleSaveEdu = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!eduDegree.trim() || !eduInstitution.trim() || !eduField.trim()) {
+      showToast("Degree, field of study, and institution are required.", "error");
+      return;
+    }
+    const entry = {
+      degree: eduDegree.trim(),
+      field: eduField.trim(),
+      institution: eduInstitution.trim(),
+      graduationYear: eduYear.trim() || "2024",
+    };
+    const nextEdu =
+      editingEduIdx !== null
+        ? educationList.map((ed, i) => (i === editingEduIdx ? entry : ed))
+        : [entry, ...educationList];
+    persistCandidate({ ...seeker, education: nextEdu });
+    setEduFormOpen(false);
+    setEditingEduIdx(null);
+    showToast(editingEduIdx !== null ? "Education updated!" : "Education credential added!", "success");
+  };
+
+  const handleRemoveEdu = (idx: number) => {
+    persistCandidate({
+      ...seeker,
+      education: educationList.filter((_, i) => i !== idx),
+    });
+    showToast("Education credential removed", "info");
   };
 
   const handleAddSkill = (e: React.FormEvent) => {
     e.preventDefault();
-    if (newSkill.trim() && !seeker.skills.includes(newSkill.trim())) {
-      setSeeker({ ...seeker, skills: [...seeker.skills, newSkill.trim()] });
+    const cleaned = newSkill.trim();
+    if (!cleaned) return;
+    if (!skills.some((s) => s.toLowerCase() === cleaned.toLowerCase())) {
+      persistCandidate({ ...seeker, skills: [...skills, cleaned] });
       setNewSkill("");
       showToast("Skill added!");
+    } else {
+      setNewSkill("");
     }
   };
 
   const handleRemoveSkill = (skillToRemove: string) => {
-    setSeeker({
+    persistCandidate({
       ...seeker,
-      skills: seeker.skills.filter((s) => s !== skillToRemove),
+      skills: skills.filter((s) => s !== skillToRemove),
     });
     showToast("Skill removed");
   };
@@ -149,12 +359,11 @@ export default function SeekerProfileView() {
         };
         const existing =
           seeker.cvList || [{ id: "cv-1", name: seeker.cvFileName, size: seeker.cvFileSize, updatedAt: "Nov 2026" }];
-        setSeeker({
+        persistCandidate({
           ...seeker,
           cvFileName: file.name,
           cvFileSize: sizeStr,
           cvList: [newEntry, ...existing],
-          profileCompletion: Math.min(100, seeker.profileCompletion + 5),
         });
         showToast("CV uploaded securely to Azmera storage!");
       } catch {
@@ -164,8 +373,22 @@ export default function SeekerProfileView() {
   };
 
   const handleSelectPrimaryCv = (cv: { name: string; size: string }) => {
-    setSeeker({ ...seeker, cvFileName: cv.name, cvFileSize: cv.size });
+    persistCandidate({ ...seeker, cvFileName: cv.name, cvFileSize: cv.size });
     showToast(`Primary CV set to ${cv.name}`);
+  };
+
+  const handleDeleteCv = (cvId: string) => {
+    const existing = seeker.cvList || [];
+    if (existing.length <= 1) return;
+    const remaining = existing.filter((c) => c.id !== cvId);
+    const nextPrimary = remaining.find((c) => c.name === seeker.cvFileName) || remaining[0];
+    persistCandidate({
+      ...seeker,
+      cvList: remaining,
+      cvFileName: nextPrimary ? nextPrimary.name : seeker.cvFileName,
+      cvFileSize: nextPrimary ? nextPrimary.size : seeker.cvFileSize,
+    });
+    showToast("CV removed from list", "info");
   };
 
   const handleAddLanguage = (e: React.FormEvent) => {
@@ -176,13 +399,13 @@ export default function SeekerProfileView() {
       setNewLang("");
       return;
     }
-    setSeeker({ ...seeker, languages: [...languages, cleaned] });
+    persistCandidate({ ...seeker, languages: [...languages, cleaned] });
     setNewLang("");
     showToast("Language saved to your profile!", "success");
   };
 
   const handleRemoveLanguage = (langItem: string) => {
-    setSeeker({
+    persistCandidate({
       ...seeker,
       languages: languages.filter((l) => l !== langItem),
     });
@@ -198,7 +421,7 @@ export default function SeekerProfileView() {
       showToast("Please enter a platform name and valid URL (https://...).", "error");
       return;
     }
-    setSeeker({
+    persistCandidate({
       ...seeker,
       portfolioLinks: [...portfolioLinks, { platform, url }],
     });
@@ -208,7 +431,7 @@ export default function SeekerProfileView() {
   };
 
   const handleRemovePortfolioLink = (urlToRemove: string) => {
-    setSeeker({
+    persistCandidate({
       ...seeker,
       portfolioLinks: portfolioLinks.filter((link) => link.url !== urlToRemove),
     });
@@ -225,7 +448,7 @@ export default function SeekerProfileView() {
       showToast("Please enter your desired job title.", "error");
       return;
     }
-    setSeeker({
+    persistCandidate({
       ...seeker,
       preferences: {
         desiredRole: desiredRole.trim(),
@@ -253,11 +476,28 @@ export default function SeekerProfileView() {
               </span>
             </div>
 
-            <div className="space-y-1">
-              <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-                {seeker.name}
-              </h1>
-              <p className="text-sm font-semibold text-[#0A2540] dark:text-[#F59E0B]">{seeker.title}</p>
+            <div className="space-y-1 flex-1 min-w-0">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+                  {seeker.name}
+                </h1>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHeaderName(seeker.name);
+                    setHeaderTitle(seeker.title);
+                    setHeaderLocation(seeker.location);
+                    setHeaderPhone(seeker.phone);
+                    setHeaderExpYears(seeker.experienceYears ?? 0);
+                    setIsEditingHeader(!isEditingHeader);
+                  }}
+                  className="px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-[#F59E0B] text-xs font-bold text-[#0A2540] dark:text-[#F59E0B] inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>{isEditingHeader ? t(lang, "cancel") : "Edit Profile"}</span>
+                </button>
+              </div>
+              <p className="text-sm font-semibold text-[#0A2540] dark:text-[#F59E0B]">{seeker.title} • {seeker.experienceYears} yrs exp</p>
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs text-slate-500 dark:text-slate-400 pt-1">
                 <span className="flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
@@ -283,12 +523,12 @@ export default function SeekerProfileView() {
               {t(lang, "profileStrength")}
             </span>
             <div className="text-2xl font-extrabold text-[#0A2540] dark:text-[#F59E0B] my-0.5">
-              {seeker.profileCompletion}%
+              {calculateProfileStrength(seeker)}%
             </div>
             <div className="w-36 h-2 bg-slate-200 dark:bg-slate-700 rounded-full mx-auto sm:ml-auto overflow-hidden">
               <div
                 className="h-full bg-[#0A2540] dark:bg-[#F59E0B] rounded-full"
-                style={{ width: `${seeker.profileCompletion}%` }}
+                style={{ width: `${calculateProfileStrength(seeker)}%` }}
               />
             </div>
             <span className="text-[10px] text-[#0A2540] dark:text-[#FBBF24] font-semibold mt-1 block">
@@ -296,6 +536,83 @@ export default function SeekerProfileView() {
             </span>
           </div>
         </div>
+
+        {isEditingHeader && (
+          <form onSubmit={handleSaveHeader} className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Full Name</label>
+              <input
+                type="text"
+                required
+                value={headerName}
+                onChange={(e) => setHeaderName(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-[#F59E0B]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Professional Headline / Title</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Senior React Engineer"
+                value={headerTitle}
+                onChange={(e) => setHeaderTitle(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-[#F59E0B]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Phone Number</label>
+              <input
+                type="tel"
+                required
+                value={headerPhone}
+                onChange={(e) => setHeaderPhone(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-[#F59E0B]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">City / Location</label>
+              <select
+                value={headerLocation}
+                onChange={(e) => setHeaderLocation(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none cursor-pointer"
+              >
+                {!ETHIOPIAN_LOCATIONS.includes(headerLocation) && headerLocation && (
+                  <option value={headerLocation}>{headerLocation}</option>
+                )}
+                {ETHIOPIAN_LOCATIONS.filter((l) => !l.includes("All Locations")).map((loc) => (
+                  <option key={loc} value={loc}>{loc}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Years of Experience</label>
+              <input
+                type="number"
+                min={0}
+                max={60}
+                value={headerExpYears}
+                onChange={(e) => setHeaderExpYears(Number(e.target.value))}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-[#F59E0B]"
+              />
+            </div>
+            <div className="flex items-end gap-2">
+              <button
+                type="submit"
+                className="flex-1 py-2 px-4 rounded-xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] font-bold cursor-pointer"
+              >
+                Save Profile
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsEditingHeader(false)}
+                className="py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -338,67 +655,248 @@ export default function SeekerProfileView() {
 
           {/* Work Experience */}
           <div className="bg-white dark:bg-[#131D2D] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Briefcase className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B]" />
                 <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                   {t(lang, "workExperience")} ({seeker.experienceYears})
                 </h2>
               </div>
+              <button
+                type="button"
+                onClick={handleOpenNewWork}
+                className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-[#0A2540] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#0A2540] text-xs font-bold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Experience</span>
+              </button>
             </div>
 
-            <div className="space-y-4">
-              {seeker.workHistory.map((work, idx) => (
-                <div
-                  key={idx}
-                  className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
-                      {work.role}
-                    </h3>
-                    <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-md">
-                      {work.duration}
-                    </span>
-                  </div>
-                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{work.company}</p>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed pt-1">
-                    {work.description}
-                  </p>
+            {workFormOpen && (
+              <form onSubmit={handleSaveWork} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <input
+                    type="text"
+                    required
+                    placeholder="Job Title (e.g. Supervisor)"
+                    value={workRole}
+                    onChange={(e) => setWorkRole(e.target.value)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] text-slate-900 dark:text-white outline-none"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="Organization Name"
+                    value={workCompany}
+                    onChange={(e) => setWorkCompany(e.target.value)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] text-slate-900 dark:text-white outline-none"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="Duration (e.g. 2022 - Present)"
+                    value={workDuration}
+                    onChange={(e) => setWorkDuration(e.target.value)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] text-slate-900 dark:text-white outline-none"
+                  />
                 </div>
-              ))}
+                <textarea
+                  rows={2}
+                  placeholder="Key achievements & daily responsibilities..."
+                  value={workDesc}
+                  onChange={(e) => setWorkDesc(e.target.value)}
+                  className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] text-slate-900 dark:text-white outline-none"
+                />
+                <div className="flex items-center gap-2 justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWorkFormOpen(false);
+                      setEditingWorkIdx(null);
+                    }}
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-1.5 rounded-xl bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] font-bold cursor-pointer"
+                  >
+                    {editingWorkIdx !== null ? "Update" : "Save Experience"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="space-y-4">
+              {workHistory.length === 0 ? (
+                <p className="text-xs text-slate-400 italic py-2">
+                  No work experience added yet. Click &quot;Add Experience&quot; to strengthen your CV profile.
+                </p>
+              ) : (
+                workHistory.map((work, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
+                          {work.role}
+                        </h3>
+                        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{work.company}</p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-md">
+                          {work.duration}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleEditWork(idx)}
+                          aria-label={`Edit ${work.role}`}
+                          className="p-1 text-slate-400 hover:text-[#0A2540] dark:hover:text-[#F59E0B] cursor-pointer"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveWork(idx)}
+                          aria-label={`Remove ${work.role}`}
+                          className="p-1 text-slate-400 hover:text-red-500 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed pt-1">
+                      {work.description}
+                    </p>
+                  </div>
+                ))
+              )}
             </div>
           </div>
 
           {/* Education */}
           <div className="bg-white dark:bg-[#131D2D] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
-            <div className="flex items-center gap-2">
-              <GraduationCap className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B]" />
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                {t(lang, "educationCredentials")}
-              </h2>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <GraduationCap className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B]" />
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                  {t(lang, "educationCredentials")}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={handleOpenNewEdu}
+                className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-[#0A2540] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#0A2540] text-xs font-bold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Education</span>
+              </button>
             </div>
 
-            <div className="space-y-3">
-              {seeker.education.map((edu, idx) => (
-                <div
-                  key={idx}
-                  className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1"
-                >
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
-                      {edu.degree}
-                    </h3>
-                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                      Class of {edu.graduationYear}
-                    </span>
-                  </div>
-                  <p className="text-xs font-semibold text-[#0A2540] dark:text-sky-300">
-                    {edu.institution}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{edu.field}</p>
+            {eduFormOpen && (
+              <form onSubmit={handleSaveEdu} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    required
+                    placeholder="Degree / Certificate (e.g. BSc)"
+                    value={eduDegree}
+                    onChange={(e) => setEduDegree(e.target.value)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] text-slate-900 dark:text-white outline-none"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="Field of Study (e.g. Computer Science)"
+                    value={eduField}
+                    onChange={(e) => setEduField(e.target.value)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] text-slate-900 dark:text-white outline-none"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="Institution (e.g. Addis Ababa University)"
+                    value={eduInstitution}
+                    onChange={(e) => setEduInstitution(e.target.value)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] text-slate-900 dark:text-white outline-none"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="Graduation Year (e.g. 2023)"
+                    value={eduYear}
+                    onChange={(e) => setEduYear(e.target.value)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] text-slate-900 dark:text-white outline-none"
+                  />
                 </div>
-              ))}
+                <div className="flex items-center gap-2 justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEduFormOpen(false);
+                      setEditingEduIdx(null);
+                    }}
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-1.5 rounded-xl bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] font-bold cursor-pointer"
+                  >
+                    {editingEduIdx !== null ? "Update" : "Save Education"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="space-y-3">
+              {educationList.length === 0 ? (
+                <p className="text-xs text-slate-400 italic py-2">
+                  No education credentials added yet. Click &quot;Add Education&quot; to list your university or diploma.
+                </p>
+              ) : (
+                educationList.map((edu, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
+                        {edu.degree}
+                      </h3>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                          Class of {edu.graduationYear}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleEditEdu(idx)}
+                          aria-label={`Edit ${edu.degree}`}
+                          className="p-1 text-slate-400 hover:text-[#0A2540] dark:hover:text-[#F59E0B] cursor-pointer"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveEdu(idx)}
+                          aria-label={`Remove ${edu.degree}`}
+                          className="p-1 text-slate-400 hover:text-red-500 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-xs font-semibold text-[#0A2540] dark:text-sky-300">
+                      {edu.institution}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{edu.field}</p>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -454,22 +952,35 @@ export default function SeekerProfileView() {
                       </div>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (cv.url) {
-                          downloadDocumentOrSummary(cv.name, "", cv.url);
-                          showToast(`Downloading ${cv.name}!`, "success");
-                        } else {
-                          setCvBuilderOpen(true);
-                        }
-                      }}
-                      className="p-2 rounded-xl bg-white dark:bg-slate-800 text-[#0A2540] dark:text-white hover:bg-[#0A2540] hover:text-white transition-colors cursor-pointer border border-slate-200 dark:border-slate-700 shrink-0"
-                      title={t(lang, "downloadCV")}
-                      aria-label={`${t(lang, "downloadCV")}: ${cv.name}`}
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (cv.url) {
+                            downloadDocumentOrSummary(cv.name, "", cv.url);
+                            showToast(`Downloading ${cv.name}!`, "success");
+                          } else {
+                            setCvBuilderOpen(true);
+                          }
+                        }}
+                        className="p-2 rounded-xl bg-white dark:bg-slate-800 text-[#0A2540] dark:text-white hover:bg-[#0A2540] hover:text-white transition-colors cursor-pointer border border-slate-200 dark:border-slate-700 shrink-0"
+                        title={t(lang, "downloadCV")}
+                        aria-label={`${t(lang, "downloadCV")}: ${cv.name}`}
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </button>
+                      {(seeker.cvList?.length || 0) > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCv(cv.id)}
+                          className="p-2 rounded-xl bg-white dark:bg-slate-800 text-slate-400 hover:text-red-500 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700 shrink-0"
+                          title="Delete CV"
+                          aria-label={`Delete ${cv.name}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 );
               })}
@@ -511,7 +1022,7 @@ export default function SeekerProfileView() {
             </form>
 
             <div className="flex flex-wrap gap-2 pt-1">
-              {seeker.skills.map((skill) => (
+              {skills.map((skill) => (
                 <span
                   key={skill}
                   className="group px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors border border-slate-200 dark:border-slate-700"
@@ -794,7 +1305,7 @@ export default function SeekerProfileView() {
               </div>
               <div>
                 <h4 className="font-extrabold text-[#0A2540] dark:text-[#F59E0B] uppercase tracking-wider mb-1">Experience</h4>
-                {seeker.workHistory.map((w, i) => (
+                {workHistory.map((w, i) => (
                   <div key={i} className="mb-2">
                     <div className="font-bold text-slate-900 dark:text-white">{w.role} — {w.company} ({w.duration})</div>
                     <p>{w.description}</p>
@@ -803,13 +1314,13 @@ export default function SeekerProfileView() {
               </div>
               <div>
                 <h4 className="font-extrabold text-[#0A2540] dark:text-[#F59E0B] uppercase tracking-wider mb-1">Education</h4>
-                {seeker.education.map((e, i) => (
+                {educationList.map((e, i) => (
                   <div key={i}>{e.degree} in {e.field} — {e.institution} ({e.graduationYear})</div>
                 ))}
               </div>
               <div>
                 <h4 className="font-extrabold text-[#0A2540] dark:text-[#F59E0B] uppercase tracking-wider mb-1">Skills &amp; Languages</h4>
-                <p>{seeker.skills.join(" • ")}</p>
+                <p>{skills.join(" • ")}</p>
                 <p className="mt-1">{languages.join(" • ")}</p>
               </div>
             </div>

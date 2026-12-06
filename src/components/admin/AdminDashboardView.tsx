@@ -101,6 +101,7 @@ export default function AdminDashboardView() {
   const [scheduleTalentCandidate, setScheduleTalentCandidate] = useState<Candidate | null>(null);
 
   const [searchFilter, setSearchFilter] = useState("");
+  const [approvalFilter, setApprovalFilter] = useState<"all" | "pending" | "approved">("all");
 
   // User management state (hydrated from PostgreSQL /api/admin/users)
   const [usersList, setUsersList] = useState<
@@ -661,15 +662,43 @@ export default function AdminDashboardView() {
             </div>
           </div>
 
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: "all" as const, label: `All (${jobs.length})` },
+                { id: "pending" as const, label: `Pending Review (${jobs.length - approvedCount})` },
+                { id: "approved" as const, label: `Approved & Live (${approvedCount})` },
+              ]
+            ).map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setApprovalFilter(pill.id)}
+                className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+                  approvalFilter === pill.id
+                    ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540]"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
+                }`}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+
           {/* Mobile Cards View (Job Approvals) */}
           <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
             {jobs
               .filter(
                 (j) =>
-                  j.title.toLowerCase().includes(searchFilter.toLowerCase()) ||
-                  j.companyName.toLowerCase().includes(searchFilter.toLowerCase())
+                  (j.title.toLowerCase().includes(searchFilter.toLowerCase()) ||
+                    j.companyName.toLowerCase().includes(searchFilter.toLowerCase())) &&
+                  (approvalFilter === "all" ||
+                    (approvalFilter === "pending" && j.approved === false) ||
+                    (approvalFilter === "approved" && j.approved !== false))
               )
               .sort((a, b) => {
+                const pendingDiff = Number(b.approved === false) - Number(a.approved === false);
+                if (pendingDiff !== 0) return pendingDiff;
                 const aScore = (a.packageType === "vip_broadcast" ? 2 : 0) + (a.featured ? 1 : 0);
                 const bScore = (b.packageType === "vip_broadcast" ? 2 : 0) + (b.featured ? 1 : 0);
                 return bScore - aScore;
@@ -753,10 +782,15 @@ export default function AdminDashboardView() {
                 {jobs
                   .filter(
                     (j) =>
-                      j.title.toLowerCase().includes(searchFilter.toLowerCase()) ||
-                      j.companyName.toLowerCase().includes(searchFilter.toLowerCase())
+                      (j.title.toLowerCase().includes(searchFilter.toLowerCase()) ||
+                        j.companyName.toLowerCase().includes(searchFilter.toLowerCase())) &&
+                      (approvalFilter === "all" ||
+                        (approvalFilter === "pending" && j.approved === false) ||
+                        (approvalFilter === "approved" && j.approved !== false))
                   )
                   .sort((a, b) => {
+                    const pendingDiff = Number(b.approved === false) - Number(a.approved === false);
+                    if (pendingDiff !== 0) return pendingDiff;
                     const aScore = (a.packageType === "vip_broadcast" ? 2 : 0) + (a.featured ? 1 : 0);
                     const bScore = (b.packageType === "vip_broadcast" ? 2 : 0) + (b.featured ? 1 : 0);
                     return bScore - aScore;
@@ -790,6 +824,24 @@ export default function AdminDashboardView() {
                                     Retainer
                                   </span>
                                 )}
+                                <span
+                                  className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
+                                    job.paymentStatus === "paid"
+                                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                      : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                                  }`}
+                                >
+                                  {job.paymentStatus === "paid" ? "Paid" : "Unpaid"}
+                                </span>
+                                <span
+                                  className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
+                                    companies.find((c) => c.id === job.companyId)?.verified
+                                      ? "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
+                                      : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+                                  }`}
+                                >
+                                  {companies.find((c) => c.id === job.companyId)?.verified ? "KYC Verified" : "KYC Pending"}
+                                </span>
                               </div>
                               <span className="text-[11px] text-slate-500 dark:text-slate-400">{job.companyName}</span>
                               {job.preScreeningStatus && job.preScreeningStatus !== "not_included" && (
