@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { Candidate, Application, ApplicationStatus } from "@/types";
 import { t, tStatus } from "@/lib/i18n";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
+import ModalPortal from "@/components/common/ModalPortal";
 import {
   Users,
   Search,
@@ -77,6 +78,8 @@ export default function ApplicantsManagementView() {
     setHandledContextCandId(contextSelectedCandidate.id);
     setSelectedCandidate(contextSelectedCandidate);
     setSelectedApplication(applications.find((a) => a.candidateId === contextSelectedCandidate.id));
+  } else if (!contextSelectedCandidate && handledContextCandId) {
+    setHandledContextCandId(null);
   }
   const [interviewModalCandidate, setInterviewModalCandidate] = useState<Candidate | null>(null);
   const [cvPreviewUrl, setCvPreviewUrl] = useState<string | null>(null);
@@ -623,13 +626,18 @@ export default function ApplicantsManagementView() {
 
       {/* ── RECRUITER NOTES MODAL ── */}
       {notesModalApp && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="notes-modal-title"
+          onClick={() => setNotesModalApp(null)}
         >
-          <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150"
+          >
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <StickyNote className="w-4 h-4 text-[#B45309] dark:text-[#F59E0B]" />
@@ -676,6 +684,7 @@ export default function ApplicantsManagementView() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* Candidate Profile Details Modal */}
@@ -706,13 +715,18 @@ export default function ApplicantsManagementView() {
 
       {/* Side-by-Side Candidate Comparison Modal */}
       {compareModalOpen && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="compare-modal-title"
+          onClick={() => setCompareModalOpen(false)}
         >
-          <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-4xl max-h-[85vh] overflow-y-auto p-6 space-y-5">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-4xl max-h-[85vh] overflow-y-auto p-6 space-y-5"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 id="compare-modal-title" className="font-black text-base text-slate-900 dark:text-white">
                 {t(lang, "compareCandidates")}
@@ -760,17 +774,23 @@ export default function ApplicantsManagementView() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* CV Preview Modal */}
       {cvPreviewUrl && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cv-preview-modal-title"
+          onClick={() => setCvPreviewUrl(null)}
         >
-          <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg p-6 space-y-4">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-[#0A2540] dark:text-[#F59E0B]" />
@@ -823,6 +843,7 @@ export default function ApplicantsManagementView() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

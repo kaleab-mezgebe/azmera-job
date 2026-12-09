@@ -600,10 +600,20 @@ export default function BillingPaymentsView() {
                       {tx.amount.toLocaleString()} ETB
                     </td>
                     <td className="p-4">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        {tx.status}
-                      </span>
+                      {tx.status === "Completed" ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          {tx.status}
+                        </span>
+                      ) : tx.status === "Pending" ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md">
+                          Pending Review
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/60 px-2 py-0.5 rounded-md">
+                          {tx.status}
+                        </span>
+                      )}
                     </td>
                     <td className="p-4 text-right">
                       <button

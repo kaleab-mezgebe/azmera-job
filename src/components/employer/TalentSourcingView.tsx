@@ -6,6 +6,7 @@ import { useApp } from "@/context/AppContext";
 import { apiFetchRaw } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { isCandidatePremiumActive } from "@/lib/matching";
+import ModalPortal from "@/components/common/ModalPortal";
 import { Candidate, TalentPool, Job } from "@/types";
 import {
   Search,
@@ -54,6 +55,8 @@ export default function TalentSourcingView() {
   if (contextSelectedCandidate && contextSelectedCandidate.id !== handledContextCandId) {
     setHandledContextCandId(contextSelectedCandidate.id);
     setSelectedCandidate(contextSelectedCandidate);
+  } else if (!contextSelectedCandidate && handledContextCandId) {
+    setHandledContextCandId(null);
   }
 
   // Invite modal state
@@ -522,13 +525,18 @@ export default function TalentSourcingView() {
 
       {/* ── INVITE TO APPLY MODAL ── */}
       {inviteCandidate && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="invite-candidate-modal-title"
+          onClick={() => setInviteCandidate(null)}
         >
-          <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg p-6 sm:p-8 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5 animate-in fade-in zoom-in-95 duration-150"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-black">
@@ -628,17 +636,23 @@ export default function TalentSourcingView() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* ── CREATE TALENT POOL MODAL ── */}
       {createPoolOpen && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-pool-modal-title"
+          onClick={() => setCreatePoolOpen(false)}
         >
-          <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md p-6 space-y-4">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-4"
+          >
             <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
               <h3 id="create-pool-modal-title" className="font-extrabold text-base text-slate-900 dark:text-white">
                 Create New Talent Pool
@@ -682,6 +696,7 @@ export default function TalentSourcingView() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* ── CANDIDATE PROFILE MODAL ── */}

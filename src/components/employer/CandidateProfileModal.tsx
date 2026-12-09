@@ -5,6 +5,7 @@ import { useApp } from "@/context/AppContext";
 import { t, tStatus } from "@/lib/i18n";
 import { Candidate, Application } from "@/types";
 import { downloadDocumentOrSummary } from "@/lib/invoice";
+import { isCandidatePremiumActive } from "@/lib/matching";
 import ModalPortal from "@/components/common/ModalPortal";
 import {
   X,
@@ -54,8 +55,12 @@ export default function CandidateProfileModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="candidate-profile-modal-title"
+      onClick={onClose}
     >
-      <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+      >
         {/* Header */}
         <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between sticky top-0 bg-white dark:bg-[#131D2D] z-10">
           <div className="flex items-center gap-4">
@@ -65,10 +70,15 @@ export default function CandidateProfileModal({
               className="w-16 h-16 rounded-full object-cover border-2 border-[#0A2540] dark:border-[#F59E0B]"
             />
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h2 id="candidate-profile-modal-title" className="text-lg font-extrabold text-slate-900 dark:text-white">
                   {candidate.name}
                 </h2>
+                {isCandidatePremiumActive(candidate) && (
+                  <span className="px-2 py-0.5 rounded bg-[#F59E0B] text-[#0A2540] text-[9px] font-black uppercase tracking-wider">
+                    Priority
+                  </span>
+                )}
                 {application && (
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -104,88 +114,95 @@ export default function CandidateProfileModal({
         {/* Modal Body */}
         <div className="p-6 space-y-6">
           {/* Quick Actions Bar */}
-          <div className="flex flex-wrap items-center gap-2.5 p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700">
-            {onScheduleInterview && (
-              <button
-                onClick={() => {
-                  onScheduleInterview(candidate);
-                }}
-                className="px-4 py-2 bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-              >
-                <CalendarCheck className="w-4 h-4" />
-                <span>{t(lang, "schedule")}</span>
-              </button>
-            )}
-
-            {/* Direct Hire / Placement Monetization Button */}
-            <button
-              onClick={() => {
-                if (isHiredOrUnlocked) {
-                  showToast(`${candidate.name} is already marked as hired.`);
-                  return;
-                }
-                openPaymentModal({
-                  amount: 2000,
-                  purpose: "talent_unlock",
-                  purposeLabel: `Direct Talent Placement (${candidate.name})`,
-                  title: `Hire ${candidate.name} (Direct Placement)`,
-                  description: `Settle placement fee via Telebirr, CBE Bank, or M-Pesa for direct onboarding.`,
-                  metadata: {
-                    candidateId: candidate.id,
-                    candidateName: candidate.name,
-                  },
-                  onSuccess: () => {
-                    setIsHiredOrUnlocked(true);
-                    if (application) {
-                      updateApplicationStatus(application.id, "Hired", "Hired via Azmera Fast-Track Placement.");
-                    }
-                  },
-                });
-              }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                isHiredOrUnlocked
-                  ? "bg-emerald-600 text-white shadow-xs"
-                  : "bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] shadow-xs"
-              }`}
-            >
-              {isHiredOrUnlocked ? (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Hired • Verified</span>
-                </>
-              ) : (
-                <>
-                  <Zap className="w-4 h-4 fill-current" />
-                  <span>Direct Hire (2,000 ETB)</span>
-                </>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <div className="flex flex-wrap items-center gap-2">
+              {onScheduleInterview && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onScheduleInterview(candidate);
+                  }}
+                  className="px-3.5 py-2 bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                >
+                  <CalendarCheck className="w-4 h-4 shrink-0" />
+                  <span>{t(lang, "schedule")}</span>
+                </button>
               )}
-            </button>
 
-            {application && application.status !== "Shortlisted" && (
+              {/* Direct Hire / Placement Monetization Button */}
               <button
+                type="button"
                 onClick={() => {
-                  updateApplicationStatus(application.id, "Shortlisted");
-                  showToast(`${candidate.name} shortlisted!`);
+                  if (isHiredOrUnlocked) {
+                    showToast(`${candidate.name} is already marked as hired.`);
+                    return;
+                  }
+                  openPaymentModal({
+                    amount: 2000,
+                    purpose: "talent_unlock",
+                    purposeLabel: `Direct Talent Placement (${candidate.name})`,
+                    title: `Hire ${candidate.name} (Direct Placement)`,
+                    description: `Settle placement fee via Chapa or bank transfer for direct onboarding.`,
+                    metadata: {
+                      candidateId: candidate.id,
+                      candidateName: candidate.name,
+                    },
+                    onSuccess: () => {
+                      setIsHiredOrUnlocked(true);
+                      if (application) {
+                        updateApplicationStatus(application.id, "Hired", "Hired via Azmera Fast-Track Placement.");
+                      }
+                    },
+                  });
                 }}
-                className="px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-600 hover:text-white text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  isHiredOrUnlocked
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : "bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] shadow-xs"
+                }`}
               >
-                {t(lang, "shortlist")}
+                {isHiredOrUnlocked ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>Hired • Verified</span>
+                  </>
+                ) : (
+                  <>
+                    <Zap className="w-4 h-4 fill-current shrink-0" />
+                    <span>Direct Hire (2,000 ETB)</span>
+                  </>
+                )}
               </button>
-            )}
 
-            {application && application.status !== "Rejected" && (
-              <button
-                onClick={() => {
-                  updateApplicationStatus(application.id, "Rejected");
-                  showToast(`${candidate.name} marked as rejected.`);
-                }}
-                className="px-3.5 py-2 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 text-xs font-bold rounded-xl transition-colors cursor-pointer"
-              >
-                Reject
-              </button>
-            )}
+              {application && application.status !== "Shortlisted" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateApplicationStatus(application.id, "Shortlisted");
+                    showToast(`${candidate.name} shortlisted!`);
+                  }}
+                  className="px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-600 hover:text-white text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                >
+                  {t(lang, "shortlist")}
+                </button>
+              )}
+
+              {application && application.status !== "Rejected" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateApplicationStatus(application.id, "Rejected");
+                    showToast(`${candidate.name} marked as rejected.`);
+                  }}
+                  className="px-3.5 py-2 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                >
+                  Reject
+                </button>
+              )}
+            </div>
 
             <button
+              type="button"
               onClick={() => {
                 const summary = [
                   `AZMERA JOBS — CANDIDATE PROFILE & CV`,
@@ -207,7 +224,7 @@ export default function CandidateProfileModal({
                 );
                 showToast(`Downloaded ${candidate.cvFileName}!`, "success");
               }}
-              className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl flex items-center gap-1.5 ml-auto cursor-pointer"
+              className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
               <span>Download CV</span>

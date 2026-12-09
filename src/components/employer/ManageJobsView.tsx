@@ -6,6 +6,7 @@ import { Job } from "@/types";
 import { t, tStatus, tCategory, tJobType, tWorkplaceType } from "@/lib/i18n";
 import { formatSalaryRange } from "@/lib/validation";
 import { AZMERA_TELEGRAM_HANDLE } from "@/lib/constants";
+import ModalPortal from "@/components/common/ModalPortal";
 import {
   Briefcase,
   Users,
@@ -29,6 +30,7 @@ import {
   Check,
   Sparkles,
   CreditCard,
+  ChevronDown,
 } from "lucide-react";
 
 export default function ManageJobsView() {
@@ -56,49 +58,27 @@ export default function ManageJobsView() {
   // Extend deadline modal state
   const [extendJob, setExtendJob] = useState<Job | null>(null);
   const [extendDays, setExtendDays] = useState<number>(14);
+  const [openMenuJobId, setOpenMenuJobId] = useState<string | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setAnalyticsJob(null);
         setExtendJob(null);
+        setOpenMenuJobId(null);
+      }
+    };
+    const onOutside = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest("[data-job-actions]")) {
+        setOpenMenuJobId(null);
       }
     };
     window.addEventListener("keydown", onKey);
-    const handlePayUnpaidJob = (job: Job) => {
-    const sku =
-      job.packageType === "vip_broadcast"
-        ? "social_broadcast_vip"
-        : job.packageType === "featured"
-          ? "job_post_featured"
-          : "job_post_standard";
-    const purpose =
-      job.packageType === "vip_broadcast"
-        ? "social_broadcast"
-        : job.packageType === "featured"
-          ? "job_post_featured"
-          : "job_post_standard";
-    const plan = siteCms.pricingPlans.find((p) => p.sku === sku);
-    const amount = plan?.priceEtb ?? (sku === "social_broadcast_vip" ? 2500 : sku === "job_post_featured" ? 1500 : 500);
-    openPaymentModal({
-      sku,
-      amount,
-      purpose,
-      purposeLabel: `${plan?.title || "Vacancy Package"} • "${job.title}"`,
-      title: `Pay & Submit Vacancy (${amount.toLocaleString()} ETB)`,
-      description: `Complete payment via Telebirr, CBE, or M-Pesa to queue "${job.title}" for Azmera Admin approval.`,
-      metadata: { jobId: job.id, jobTitle: job.title, packageType: job.packageType || "standard" },
-      onSuccess: (tx) => {
-        updateJob(job.id, {
-          paymentStatus: "paid",
-          status: "Active",
-          paymentTxRef: tx.referenceNumber,
-        });
-      },
-    });
-  };
-
-  return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onOutside);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onOutside);
+    };
   }, []);
 
   const companyJobs = jobs.filter((j) => j.companyId === company.id);
@@ -238,40 +218,7 @@ export default function ManageJobsView() {
             return st === "All" || currentSt === st;
           }).length;
 
-          const handlePayUnpaidJob = (job: Job) => {
-    const sku =
-      job.packageType === "vip_broadcast"
-        ? "social_broadcast_vip"
-        : job.packageType === "featured"
-          ? "job_post_featured"
-          : "job_post_standard";
-    const purpose =
-      job.packageType === "vip_broadcast"
-        ? "social_broadcast"
-        : job.packageType === "featured"
-          ? "job_post_featured"
-          : "job_post_standard";
-    const plan = siteCms.pricingPlans.find((p) => p.sku === sku);
-    const amount = plan?.priceEtb ?? (sku === "social_broadcast_vip" ? 2500 : sku === "job_post_featured" ? 1500 : 500);
-    openPaymentModal({
-      sku,
-      amount,
-      purpose,
-      purposeLabel: `${plan?.title || "Vacancy Package"} • "${job.title}"`,
-      title: `Pay & Submit Vacancy (${amount.toLocaleString()} ETB)`,
-      description: `Complete payment via Telebirr, CBE, or M-Pesa to queue "${job.title}" for Azmera Admin approval.`,
-      metadata: { jobId: job.id, jobTitle: job.title, packageType: job.packageType || "standard" },
-      onSuccess: (tx) => {
-        updateJob(job.id, {
-          paymentStatus: "paid",
-          status: "Active",
-          paymentTxRef: tx.referenceNumber,
-        });
-      },
-    });
-  };
-
-  return (
+          return (
             <button
               key={st}
               onClick={() => setFilter(st)}
@@ -297,40 +244,7 @@ export default function ManageJobsView() {
         ) : (
           filteredJobs.map((job) => {
             const effectiveStatus = getEffectiveStatus(job);
-            const handlePayUnpaidJob = (job: Job) => {
-    const sku =
-      job.packageType === "vip_broadcast"
-        ? "social_broadcast_vip"
-        : job.packageType === "featured"
-          ? "job_post_featured"
-          : "job_post_standard";
-    const purpose =
-      job.packageType === "vip_broadcast"
-        ? "social_broadcast"
-        : job.packageType === "featured"
-          ? "job_post_featured"
-          : "job_post_standard";
-    const plan = siteCms.pricingPlans.find((p) => p.sku === sku);
-    const amount = plan?.priceEtb ?? (sku === "social_broadcast_vip" ? 2500 : sku === "job_post_featured" ? 1500 : 500);
-    openPaymentModal({
-      sku,
-      amount,
-      purpose,
-      purposeLabel: `${plan?.title || "Vacancy Package"} • "${job.title}"`,
-      title: `Pay & Submit Vacancy (${amount.toLocaleString()} ETB)`,
-      description: `Complete payment via Telebirr, CBE, or M-Pesa to queue "${job.title}" for Azmera Admin approval.`,
-      metadata: { jobId: job.id, jobTitle: job.title, packageType: job.packageType || "standard" },
-      onSuccess: (tx) => {
-        updateJob(job.id, {
-          paymentStatus: "paid",
-          status: "Active",
-          paymentTxRef: tx.referenceNumber,
-        });
-      },
-    });
-  };
-
-  return (
+            return (
               <div
                 key={job.id}
                 className="bg-white dark:bg-[#131D2D] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3"
@@ -451,17 +365,17 @@ export default function ManageJobsView() {
       </div>
 
       {/* Desktop Table */}
-      <div className="hidden md:block bg-white dark:bg-[#131D2D] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="hidden md:block bg-white dark:bg-[#131D2D] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-visible">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-900 dark:text-white">
             <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-800">
               <tr>
-                <th className="px-6 py-4">{t(lang, "jobTitle")} &amp; {t(lang, "category")}</th>
-                <th className="px-6 py-4">{t(lang, "deadline")}</th>
-                <th className="px-6 py-4">{t(lang, "applicants")}</th>
-                <th className="px-6 py-4">{t(lang, "salary")} ({t(lang, "currency")})</th>
-                <th className="px-6 py-4">{t(lang, "allStatus")}</th>
-                <th className="px-6 py-4 text-right">{t(lang, "moreTools")}</th>
+                <th className="px-5 py-3.5">{t(lang, "jobTitle")} &amp; {t(lang, "category")}</th>
+                <th className="px-4 py-3.5 whitespace-nowrap">{t(lang, "deadline")}</th>
+                <th className="px-4 py-3.5 whitespace-nowrap">{t(lang, "applicants")}</th>
+                <th className="px-4 py-3.5 whitespace-nowrap">{t(lang, "salary")} ({t(lang, "currency")})</th>
+                <th className="px-4 py-3.5 whitespace-nowrap">Status &amp; Payment</th>
+                <th className="px-5 py-3.5 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -476,75 +390,41 @@ export default function ManageJobsView() {
               ) : (
                 filteredJobs.map((job) => {
                   const effectiveStatus = getEffectiveStatus(job);
-
-                  const handlePayUnpaidJob = (job: Job) => {
-    const sku =
-      job.packageType === "vip_broadcast"
-        ? "social_broadcast_vip"
-        : job.packageType === "featured"
-          ? "job_post_featured"
-          : "job_post_standard";
-    const purpose =
-      job.packageType === "vip_broadcast"
-        ? "social_broadcast"
-        : job.packageType === "featured"
-          ? "job_post_featured"
-          : "job_post_standard";
-    const plan = siteCms.pricingPlans.find((p) => p.sku === sku);
-    const amount = plan?.priceEtb ?? (sku === "social_broadcast_vip" ? 2500 : sku === "job_post_featured" ? 1500 : 500);
-    openPaymentModal({
-      sku,
-      amount,
-      purpose,
-      purposeLabel: `${plan?.title || "Vacancy Package"} • "${job.title}"`,
-      title: `Pay & Submit Vacancy (${amount.toLocaleString()} ETB)`,
-      description: `Complete payment via Telebirr, CBE, or M-Pesa to queue "${job.title}" for Azmera Admin approval.`,
-      metadata: { jobId: job.id, jobTitle: job.title, packageType: job.packageType || "standard" },
-      onSuccess: (tx) => {
-        updateJob(job.id, {
-          paymentStatus: "paid",
-          status: "Active",
-          paymentTxRef: tx.referenceNumber,
-        });
-      },
-    });
-  };
-
-  return (
-                    <tr key={job.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="px-6 py-4">
+                  return (
+                    <tr key={job.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors align-middle">
+                      <td className="px-5 py-4 max-w-[260px]">
                         <div>
-                          <div className="flex items-center gap-1.5">
-                            <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <h3 className="font-extrabold text-sm text-slate-900 dark:text-white leading-snug">
                               {job.title}
                             </h3>
                             {job.featured && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">
                                 Featured
                               </span>
                             )}
                             {job.retainerCovered && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
                                 Retainer
                               </span>
                             )}
                             {job.packageType === "vip_broadcast" && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-[#0A2540] text-[#F59E0B]">
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#0A2540] text-[#F59E0B]">
                                 VIP
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                             <span>{tCategory(lang, job.category)}</span>
-                            <span>•</span>
+                            <span>·</span>
                             <span>{tWorkplaceType(lang, job.workplaceType)}</span>
-                            <span>•</span>
+                            <span>·</span>
                             <span>{tJobType(lang, job.type)}</span>
                           </div>
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 text-xs text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-4 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
                         <div className="flex items-center gap-1.5 font-bold">
                           <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                           <span>{job.deadline}</span>
@@ -556,36 +436,37 @@ export default function ManageJobsView() {
                           </p>
                         )}
                         {job.preScreeningStatus && job.preScreeningStatus !== "not_included" && (
-                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
+                          <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
                             48h Screen: {job.preScreeningStatus}
                           </span>
                         )}
                       </td>
 
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-4 whitespace-nowrap">
                         <button
+                          type="button"
                           onClick={() => setTab("applicants")}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#EEF4FA] dark:bg-slate-800 hover:bg-[#0A2540] dark:hover:bg-[#F59E0B] text-[#0A2540] dark:text-[#F59E0B] hover:text-white dark:hover:text-[#0A2540] border border-slate-200 dark:border-slate-700 text-xs font-bold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EEF4FA] dark:bg-slate-800 hover:bg-[#0A2540] dark:hover:bg-[#F59E0B] text-[#0A2540] dark:text-[#F59E0B] hover:text-white dark:hover:text-[#0A2540] border border-slate-200 dark:border-slate-700 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                         >
-                          <Users className="w-3.5 h-3.5" />
-                          <span>{job.applicantCount} Candidates</span>
+                          <Users className="w-3.5 h-3.5 shrink-0" />
+                          <span>{job.applicantCount} {job.applicantCount === 1 ? "Candidate" : "Candidates"}</span>
                         </button>
                       </td>
 
-                      <td className="px-6 py-4 font-bold text-xs text-slate-900 dark:text-white">
+                      <td className="px-4 py-4 font-bold text-xs text-slate-900 dark:text-white whitespace-nowrap tabular-nums">
                         {formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency || "ETB")}
                       </td>
 
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-4 whitespace-nowrap">
                         <div className="flex flex-col items-start gap-1">
                           {job.approved === false && effectiveStatus === "Active" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                               <span>Pending Admin Approval</span>
                             </span>
                           ) : (
                             <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                                 effectiveStatus === "Active"
                                   ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
                                   : effectiveStatus === "Paused"
@@ -609,103 +490,108 @@ export default function ManageJobsView() {
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
+                      <td className="px-5 py-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5" data-job-actions>
                           {job.paymentStatus !== "paid" && (
                             <button
                               type="button"
                               onClick={() => handlePayUnpaidJob(job)}
-                              className="px-2.5 py-1 rounded-lg bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl bg-[#0A2540] hover:bg-[#071A2E] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-2xs"
                             >
-                              <CreditCard className="w-3 h-3" />
+                              <CreditCard className="w-3.5 h-3.5 shrink-0" />
                               <span>Pay &amp; Submit</span>
                             </button>
                           )}
-                          {/* Edit Vacancy */}
                           <button
+                            type="button"
                             onClick={() => {
                               setEditingJob(job);
                               setTab("post-job");
                             }}
-                            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-[#0A2540] dark:text-[#F59E0B] cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-[#0A2540] dark:text-[#F59E0B] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                             title={t(lang, "editVacancy")}
                           >
                             <Edit2 className="w-3.5 h-3.5" />
+                            <span>Edit</span>
                           </button>
-
-                          {/* View Live */}
                           <button
+                            type="button"
                             onClick={() => selectJob(job.id)}
-                            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                            className="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
                             title="View Live Listing"
+                            aria-label={`View ${job.title}`}
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
-
-                          {/* Analytics */}
-                          <button
-                            onClick={() => setAnalyticsJob(job)}
-                            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-[#0A2540] dark:text-[#F59E0B] cursor-pointer"
-                            title="Job Analytics & Funnel"
-                          >
-                            <BarChart3 className="w-3.5 h-3.5" />
-                          </button>
-
-                          {/* Duplicate Vacancy */}
-                          <button
-                            onClick={() => handleDuplicate(job)}
-                            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-[#0A2540] dark:text-slate-300 cursor-pointer"
-                            title="Duplicate Vacancy"
-                          >
-                            <Copy className="w-3.5 h-3.5" />
-                          </button>
-
-                          {/* Extend Deadline */}
-                          <button
-                            onClick={() => setExtendJob(job)}
-                            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-amber-600 dark:text-amber-400 cursor-pointer"
-                            title="Extend Application Deadline"
-                          >
-                            <Calendar className="w-3.5 h-3.5" />
-                          </button>
-
-                          {/* Pause / Resume */}
-                          <button
-                            onClick={() => handleTogglePause(job.id, effectiveStatus)}
-                            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
-                            title={effectiveStatus === "Paused" ? "Resume Recruitment" : "Pause Recruitment"}
-                          >
-                            {effectiveStatus === "Paused" ? (
-                              <Play className="w-3.5 h-3.5 text-emerald-500" />
-                            ) : (
-                              <Pause className="w-3.5 h-3.5 text-amber-500" />
+                          <div className="relative">
+                            <button
+                              type="button"
+                              onClick={() => setOpenMenuJobId((prev) => (prev === job.id ? null : job.id))}
+                              aria-expanded={openMenuJobId === job.id}
+                              aria-label={`More actions for ${job.title}`}
+                              className="px-2 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <MoreVertical className="w-3.5 h-3.5" />
+                              <ChevronDown className="w-3 h-3" />
+                            </button>
+                            {openMenuJobId === job.id && (
+                              <div className="absolute right-0 mt-1.5 w-48 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131D2D] py-1.5 z-[60] text-left">
+                                <button
+                                  type="button"
+                                  onClick={() => { setAnalyticsJob(job); setOpenMenuJobId(null); }}
+                                  className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                                >
+                                  <BarChart3 className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
+                                  <span>Analytics &amp; Funnel</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => { handleDuplicate(job); setOpenMenuJobId(null); }}
+                                  className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Copy className="w-3.5 h-3.5 text-slate-500" />
+                                  <span>Duplicate Vacancy</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => { setExtendJob(job); setOpenMenuJobId(null); }}
+                                  className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Calendar className="w-3.5 h-3.5 text-amber-600" />
+                                  <span>Extend Deadline</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => { handleTogglePause(job.id, effectiveStatus); setOpenMenuJobId(null); }}
+                                  className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                                >
+                                  {effectiveStatus === "Paused" ? <Play className="w-3.5 h-3.5 text-emerald-500" /> : <Pause className="w-3.5 h-3.5 text-amber-500" />}
+                                  <span>{effectiveStatus === "Paused" ? "Resume Recruitment" : "Pause Recruitment"}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => { closeJob(job.id); setOpenMenuJobId(null); }}
+                                  className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Clock className="w-3.5 h-3.5 text-slate-500" />
+                                  <span>{job.status === "Active" ? "Close Vacancy" : "Reopen Vacancy"}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenMenuJobId(null);
+                                    if (window.confirm(`Delete vacancy "${job.title}" permanently?`)) {
+                                      deleteJob(job.id);
+                                    }
+                                  }}
+                                  className="w-full px-3.5 py-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2 border-t border-slate-100 dark:border-slate-800 mt-1 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Delete Vacancy</span>
+                                </button>
+                              </div>
                             )}
-                          </button>
-
-                          {/* Close / Reopen */}
-                          <button
-                            onClick={() => closeJob(job.id)}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                              job.status === "Active"
-                                ? "bg-red-50 hover:bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300 border border-red-200 dark:border-red-900"
-                                : "bg-slate-100 dark:bg-slate-800 hover:bg-[#0A2540] dark:hover:bg-[#F59E0B] text-slate-800 dark:text-slate-200 hover:text-white dark:hover:text-[#0A2540]"
-                            }`}
-                          >
-                            {job.status === "Active" ? "Close" : "Reopen"}
-                          </button>
-
-                          {/* Delete Vacancy */}
-                          <button
-                            onClick={() => {
-                              if (window.confirm(`Delete vacancy "${job.title}" permanently?`)) {
-                                deleteJob(job.id);
-                              }
-                            }}
-                            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-950/40 text-red-500 cursor-pointer"
-                            title="Delete Vacancy"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          </div>
                         </div>
                       </td>
                     </tr>
@@ -719,13 +605,18 @@ export default function ManageJobsView() {
 
       {/* ── JOB ANALYTICS MODAL ── */}
       {analyticsJob && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
           role="dialog"
           aria-modal="true"
           aria-labelledby="analytics-modal-title"
+          onClick={() => setAnalyticsJob(null)}
         >
-          <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6"
+          >
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <div className="flex items-center gap-2">
@@ -820,17 +711,23 @@ export default function ManageJobsView() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* ── EXTEND DEADLINE MODAL ── */}
       {extendJob && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
           role="dialog"
           aria-modal="true"
           aria-labelledby="extend-deadline-modal-title"
+          onClick={() => setExtendJob(null)}
         >
-          <div className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md p-6 sm:p-7 space-y-5">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#131D2D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 sm:p-7 space-y-5"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-[#B45309] dark:text-[#F59E0B] flex items-center justify-center">
@@ -898,6 +795,7 @@ export default function ManageJobsView() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

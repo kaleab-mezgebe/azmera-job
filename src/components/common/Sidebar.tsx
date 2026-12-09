@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import {
   LayoutDashboard, Search, FileCheck2, Bookmark, User,
   Building2, Briefcase, Users, CalendarCheck, PlusCircle,
-  LogOut, ShieldCheck, CreditCard, MessageSquare,
+  LogOut, ShieldCheck, CreditCard, MessageSquare, Globe2,
 } from "lucide-react";
 
 export default function Sidebar() {
@@ -24,6 +24,7 @@ export default function Sidebar() {
     { id: "admin-payments", label: t(lang, "paymentAudit"), icon: CreditCard, badge: null },
     { id: "admin-companies", label: t(lang, "verifiedEmployers"), icon: Building2, badge: `${companies.length}` },
     { id: "admin-talent", label: t(lang, "talentDirectory"), icon: Users, badge: null },
+    { id: "admin-cms", label: "Site CMS & Landing", icon: Globe2, badge: null },
   ];
 
   const seekerNavItems = [

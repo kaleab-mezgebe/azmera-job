@@ -28,9 +28,9 @@ export default function Toast() {
   }[toastType ?? "success"];
 
   return (
-    <div className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 sm:max-w-sm animate-slide-up">
+    <div className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 sm:max-w-sm animate-slide-up pointer-events-none">
       <div
-        className="px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border"
+        className="px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border pointer-events-auto"
         style={{ background: "var(--surface)", borderColor: config.border, boxShadow: "var(--shadow-lg)" }}
       >
         <div

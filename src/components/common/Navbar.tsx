@@ -72,7 +72,7 @@ export default function Navbar() {
   // Close dropdowns on click outside
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
+    const handleClickOutside = (e: Event) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
         setMoreMenuOpen(false);
         setSeekerMenuOpen(false);
@@ -81,6 +81,7 @@ export default function Navbar() {
         setLangOpen(false);
         setNotifOpen(false);
         setAccountMenuOpen(false);
+        setMobileMenuOpen(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -97,9 +98,11 @@ export default function Navbar() {
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside, { passive: true });
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
@@ -135,7 +138,7 @@ export default function Navbar() {
     <>
       <header
         ref={navRef}
-        className="sticky top-0 z-40 w-full backdrop-blur-md border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0B111B]/95 shadow-2xs"
+        className="sticky top-0 z-50 w-full backdrop-blur-md border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0B111B]/95 shadow-2xs"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-2 sm:gap-3 xl:gap-4">
@@ -1053,6 +1056,7 @@ export default function Navbar() {
                   { id: "admin-payments", label: t(lang, "paymentAudit") },
                   { id: "admin-companies", label: t(lang, "verifiedEmployers") },
                   { id: "admin-talent", label: t(lang, "talentDirectory") },
+                  { id: "admin-cms", label: "Site CMS & Landing" },
                 ].map((item) => (
                   <button
                     key={item.id}

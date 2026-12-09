@@ -915,6 +915,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const setTab = useCallback((newTab: string) => {
     setTabState(newTab);
+    if (newTab !== "applicants" && newTab !== "talent-sourcing") {
+      setSelectedCandidateId(null);
+    }
     localStorage.setItem("azm_tab", newTab);
     if (typeof window !== "undefined" && newTab !== "job-details") {
       const url = new URL(window.location.href);
@@ -1409,7 +1412,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const unreadCount = userNotifications.filter((n) => !n.read).length;
 
   const selectedJob = jobs.find((j) => j.id === selectedJobId) || jobs[0];
-  const selectedCandidate = candidates.find((c) => c.id === selectedCandidateId) || candidates[0];
+  const selectedCandidate = selectedCandidateId
+    ? candidates.find((c) => c.id === selectedCandidateId) || null
+    : null;
 
   const openConversationWith = useCallback(
     async (opts: {
