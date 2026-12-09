@@ -859,7 +859,7 @@ export default function LandingView() {
                     }
                     goEmployerTab("talent-sourcing", `Sign in as an Employer to view ${cand.name}'s profile.`);
                   }}
-                  className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-[#0A2540] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#0A2540] text-xs font-bold text-slate-800 dark:text-white transition-colors cursor-pointer"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-[#0A2540] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#0A2540] text-xs font-bold text-slate-800 dark:text-white transition-colors cursor-pointer"
                 >
                   {t(lang, "requestCandidateProfile")}
                 </button>
@@ -1066,59 +1066,59 @@ export default function LandingView() {
           {/* 3 Payment Methods Visual Banner */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Telebirr Card */}
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-emerald-500/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3.5">
-                <TelebirrBrandIcon className="w-12 h-12 shrink-0 shadow-md shadow-[#00843D]/20" />
-                <div>
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-sky-500/30 shadow-xs flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <TelebirrBrandIcon className="w-12 h-12 shrink-0 shadow-sm" />
+                <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">telebirr</h3>
-                    <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-1.5 py-0.2 rounded">Fast</span>
+                    <h3 className="font-extrabold text-sm text-slate-900 dark:text-white truncate">telebirr</h3>
+                    <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-1.5 py-0.5 rounded shrink-0">Fast</span>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                     Merchant ID: <strong>{siteCms.paymentChannels.telebirrMerchantId}</strong> • {siteCms.paymentChannels.telebirrShortCode}
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="text-[11px] font-bold text-[#00AEEF] dark:text-sky-400 whitespace-nowrap shrink-0">
                 SuperApp QR
               </span>
             </div>
 
             {/* CBE Bank Card */}
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3.5">
-                <CbeBrandIcon className="w-12 h-12 shrink-0 shadow-md" />
-                <div>
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <CbeBrandIcon className="w-12 h-12 shrink-0 shadow-sm" />
+                <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">CBE Bank &amp; CBE Birr</h3>
-                    <span className="text-[10px] font-bold text-[#0A2540] dark:text-[#F59E0B] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded">#1 Bank</span>
+                    <h3 className="font-extrabold text-sm text-slate-900 dark:text-white truncate">CBE &amp; CBE Birr</h3>
+                    <span className="text-[10px] font-bold text-[#6E1448] dark:text-[#F59E0B] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded shrink-0">#1 Bank</span>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                     Acc: <strong>{siteCms.paymentChannels.cbeAccountNumber}</strong>
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-[#0A2540] dark:text-[#F59E0B]">
+              <span className="text-[11px] font-bold text-[#6E1448] dark:text-[#F59E0B] whitespace-nowrap shrink-0">
                 Mobile &amp; USSD
               </span>
             </div>
 
             {/* M-Pesa Card */}
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-green-500/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3.5">
-                <MpesaBrandIcon className="w-12 h-12 shrink-0 shadow-md shadow-[#00B04F]/20" />
-                <div>
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#131D2D] border border-emerald-500/30 shadow-xs flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <MpesaBrandIcon className="w-12 h-12 shrink-0 shadow-sm" />
+                <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">M-Pesa Safaricom</h3>
-                    <span className="text-[10px] font-bold text-green-600 bg-green-50 dark:bg-green-950 px-1.5 py-0.2 rounded">1-Tap STK</span>
+                    <h3 className="font-extrabold text-sm text-slate-900 dark:text-white truncate">M-Pesa Safaricom</h3>
+                    <span className="text-[10px] font-bold text-[#00A859] bg-emerald-50 dark:bg-emerald-950 px-1.5 py-0.5 rounded shrink-0">1-Tap</span>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                     Till / Shortcode: <strong>{siteCms.paymentChannels.mpesaShortcode}</strong>
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-green-600 dark:text-green-400 inline-flex items-center gap-1.5">
-                <ChapaBrandIcon className="w-4 h-4" />
+              <span className="text-[11px] font-bold text-[#00A859] dark:text-emerald-400 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                <ChapaBrandIcon className="w-4 h-4 shrink-0" />
                 <span>Chapa STK</span>
               </span>
             </div>
@@ -1182,7 +1182,7 @@ export default function LandingView() {
                       title: `${plan.title} Payment`,
                     })
                   }
-                  className={`w-full py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`w-full px-5 py-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     plan.highlighted
                       ? "bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B]"
                       : plan.sku === "social_broadcast_vip"

@@ -130,7 +130,7 @@ export const DEFAULT_SITE_CMS: SiteCmsConfig = {
         `Telegram ${AZMERA_TELEGRAM_HANDLE} channel alert`,
         "48-Hour Talent Matching by Azmera",
       ],
-      ctaLabel: "Pay 1,500 ETB (Telebirr • CBE • M-Pesa)",
+      ctaLabel: "Pay 1,500 ETB",
       highlighted: true,
     },
     {
@@ -146,7 +146,7 @@ export const DEFAULT_SITE_CMS: SiteCmsConfig = {
         `Priority ${AZMERA_TELEGRAM_HANDLE} pin & coordination`,
         "Direct phone screening by Azmera team",
       ],
-      ctaLabel: "Pay 2,500 ETB (Telebirr • CBE • M-Pesa)",
+      ctaLabel: "Pay 2,500 ETB",
       highlighted: false,
     },
     {

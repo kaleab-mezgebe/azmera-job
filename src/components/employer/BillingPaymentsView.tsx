@@ -355,7 +355,7 @@ export default function BillingPaymentsView() {
                 <div className="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800">
                   <button
                     onClick={() => handlePurchasePackage(pkg)}
-                    className={`w-full py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                    className={`w-full px-5 py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-all ${
                       pkg.recommended
                         ? "bg-[#F59E0B] hover:bg-[#D97706] text-[#0A2540] shadow-md shadow-[#F59E0B]/20"
                         : "bg-[#0A2540] hover:bg-[#07192C] text-white dark:bg-slate-800 dark:hover:bg-slate-700"
@@ -459,7 +459,7 @@ export default function BillingPaymentsView() {
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                   <button
                     onClick={() => setSelectedTab("packages")}
-                    className="w-full py-2.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-transform hover:scale-[1.01]"
+                    className="w-full px-4 py-2.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-transform hover:scale-[1.01]"
                     style={{ backgroundColor: gateway.color }}
                   >
                     <span>Select Package &amp; Pay via {gateway.name}</span>

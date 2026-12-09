@@ -1436,7 +1436,7 @@ export default function AdminDashboardView() {
 
               <button
                 onClick={handleManualTelegramBroadcast}
-                className="w-full py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0B111B] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <Send className="w-4 h-4" />
                 <span>{t(lang, "triggerBroadcast")}</span>
