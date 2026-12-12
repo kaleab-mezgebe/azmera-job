@@ -70,7 +70,15 @@ export default function AdminDashboardView() {
     lang,
   } = useApp();
 
-  const [adminTab, setAdminTab] = useState<AdminTabId>("approvals");
+  const mapOuterTabToAdminTab = (outerTab: string): AdminTabId => {
+    if (outerTab === "admin-payments") return "payments";
+    if (outerTab === "admin-companies") return "companies";
+    if (outerTab === "admin-talent") return "talent";
+    if (outerTab === "admin-cms") return "cms";
+    return "approvals";
+  };
+
+  const [adminTab, setAdminTab] = useState<AdminTabId>(() => mapOuterTabToAdminTab(tab));
   const [selectedTalentCandidate, setSelectedTalentCandidate] = useState<Candidate | null>(null);
   const [scheduleTalentCandidate, setScheduleTalentCandidate] = useState<Candidate | null>(null);
   const [verifyingTxRef, setVerifyingTxRef] = useState<string | null>(null);
@@ -190,13 +198,7 @@ export default function AdminDashboardView() {
   const [prevOuterTab, setPrevOuterTab] = useState(tab);
   if (tab !== prevOuterTab) {
     setPrevOuterTab(tab);
-    if (tab === "admin-payments") setAdminTab("payments");
-    else if (tab === "admin-companies") setAdminTab("companies");
-    else if (tab === "admin-talent") setAdminTab("talent");
-    else if (tab === "admin-cms") setAdminTab("cms");
-    else if (tab === "admin-approvals" || tab === "admin-dashboard") {
-      setAdminTab("approvals");
-    }
+    setAdminTab(mapOuterTabToAdminTab(tab));
   }
 
   const adminNavTabs: { id: AdminTabId; label: string; badge?: string }[] = [
@@ -495,7 +497,7 @@ export default function AdminDashboardView() {
 
       {/* ── UNIFIED ADMIN NAVIGATION BAR ── */}
       <div className="bg-white dark:bg-[#131D2D] p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="flex flex-wrap items-center gap-1.5">
           {adminNavTabs.map((item) => {
             const active = adminTab === item.id;
             return (
@@ -755,7 +757,7 @@ export default function AdminDashboardView() {
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 px-2 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                        <td className="py-3 px-2 text-slate-600 dark:text-slate-300 max-w-[140px] truncate">
                           {job.location}
                         </td>
                         <td className="py-3 px-2 whitespace-nowrap">
