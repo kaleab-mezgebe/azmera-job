@@ -1124,9 +1124,73 @@ export default function LandingView() {
             </div>
           </div>
 
-          {/* Pricing Grid (CMS Configured & Server Enforced) */}
+          {/* Pricing Grid (CMS Configured, Localized & Server Enforced) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {siteCms.pricingPlans.map((plan) => (
+            {siteCms.pricingPlans.map((plan) => {
+              const planMeta = (() => {
+                if (plan.sku === "job_post_standard") {
+                  return {
+                    badge: !plan.badge || plan.badge === "Standard Post" ? t(lang, "standardPostBadge") : plan.badge,
+                    title: !plan.title || plan.title === "Standard Vacancy" ? t(lang, "standardVacancyTitle") : plan.title,
+                    period: !plan.periodLabel || plan.periodLabel === "ETB / 30 Days" ? t(lang, "per30Days") : plan.periodLabel,
+                    desc: !plan.description || plan.description.startsWith("Ideal for single role hiring") ? t(lang, "standardPlanDesc") : plan.description,
+                    bullets:
+                      plan.bullets[0] === "Live on portal for 30 days"
+                        ? [t(lang, "liveOnPortal30Days"), t(lang, "candidateAppDashboard"), t(lang, "payViaLocalGateways")]
+                        : plan.bullets,
+                    cta: !plan.ctaLabel || plan.ctaLabel === "Choose Standard (500 ETB)" ? t(lang, "chooseStandard") : plan.ctaLabel,
+                  };
+                }
+                if (plan.sku === "job_post_featured") {
+                  return {
+                    badge: !plan.badge || plan.badge === "Featured Job Listing" ? t(lang, "featuredListingBadge") : plan.badge,
+                    title: !plan.title || plan.title === "Featured + Fast-Track" ? t(lang, "featuredVacancyTitle") : plan.title,
+                    period: !plan.periodLabel || plan.periodLabel === "ETB / 30 Days" ? t(lang, "per30Days") : plan.periodLabel,
+                    desc: !plan.description || plan.description.startsWith("Maximum visibility with gold badge") ? t(lang, "featuredPlanDesc") : plan.description,
+                    bullets:
+                      plan.bullets[0] === "Gold FEATURED badge pinned at top"
+                        ? [t(lang, "featuredBadgeBullet"), t(lang, "telegramChannelAlertBullet"), t(lang, "talentMatch48hBullet")]
+                        : plan.bullets,
+                    cta:
+                      !plan.ctaLabel ||
+                      plan.ctaLabel === "Pay 1,500 ETB" ||
+                      plan.ctaLabel.startsWith("Pay 1,500 ETB")
+                        ? t(lang, "pay1500Etb")
+                        : plan.ctaLabel,
+                  };
+                }
+                if (plan.sku === "social_broadcast_vip") {
+                  return {
+                    badge: !plan.badge || plan.badge === "Mega Broadcast & Placement" ? t(lang, "megaBroadcastBadge") : plan.badge,
+                    title: !plan.title || plan.title === "VIP Mega Broadcast" ? t(lang, "vipBroadcastTitle") : plan.title,
+                    period: !plan.periodLabel || plan.periodLabel === "ETB / Priority" ? t(lang, "perPriority") : plan.periodLabel,
+                    desc: !plan.description || plan.description.startsWith("Multi-lingual broadcast across Telegram") ? t(lang, "vipPlanDesc") : plan.description,
+                    bullets:
+                      plan.bullets[0]?.startsWith("Multilingual broadcast")
+                        ? [t(lang, "trilingualBroadcastBullet"), t(lang, "priorityPinBullet"), t(lang, "directPhoneScreenBullet")]
+                        : plan.bullets,
+                    cta:
+                      !plan.ctaLabel ||
+                      plan.ctaLabel === "Pay 2,500 ETB" ||
+                      plan.ctaLabel.startsWith("Pay 2,500 ETB")
+                        ? t(lang, "pay2500Etb")
+                        : plan.ctaLabel,
+                  };
+                }
+                return {
+                  badge: !plan.badge || plan.badge === "CORPORATE RETAINER" ? t(lang, "retainerPlanTag") : plan.badge,
+                  title: !plan.title || plan.title === "Monthly Hotel & Corporate Retainer" ? t(lang, "retainerPlanTitle") : plan.title,
+                  period: !plan.periodLabel || plan.periodLabel === "ETB / Per Month" ? t(lang, "perMonthLabel") : plan.periodLabel,
+                  desc: !plan.description || plan.description.startsWith("Unlimited monthly hiring partnership") ? t(lang, "retainerPlanDesc") : plan.description,
+                  bullets:
+                    plan.bullets[0] === "Unlimited job vacancy postings per month"
+                      ? [t(lang, "retainerBullet1"), t(lang, "retainerBullet2"), t(lang, "retainerBullet3")]
+                      : plan.bullets,
+                  cta: !plan.ctaLabel || plan.ctaLabel === "Pay 5,000 ETB" ? t(lang, "pay5000Etb") : plan.ctaLabel,
+                };
+              })();
+
+              return (
               <div
                 key={plan.sku}
                 className={`p-6 rounded-2xl bg-white dark:bg-[#131D2D] shadow-xs flex flex-col justify-between space-y-4 relative ${
@@ -1136,7 +1200,7 @@ export default function LandingView() {
                 }`}
               >
                 {plan.highlighted && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0B111B] text-[10px] font-bold rounded-md uppercase">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0B111B] text-[10px] font-bold rounded-md uppercase whitespace-nowrap">
                     {t(lang, "mostPopular")}
                   </div>
                 )}
@@ -1150,20 +1214,20 @@ export default function LandingView() {
                           : "text-slate-500 dark:text-slate-400"
                     }`}
                   >
-                    {plan.badge}
+                    {planMeta.badge}
                   </span>
-                  <h3 className="text-lg font-black text-slate-900 dark:text-white">{plan.title}</h3>
+                  <h3 className="text-lg font-black text-slate-900 dark:text-white">{planMeta.title}</h3>
                   <div className="flex items-baseline gap-1">
                     <span className="text-3xl font-black text-slate-900 dark:text-white">
                       {plan.priceEtb.toLocaleString()}
                     </span>
-                    <span className="text-xs font-bold text-slate-500">{plan.periodLabel}</span>
+                    <span className="text-xs font-bold text-slate-500">{planMeta.period}</span>
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    {plan.description}
+                    {planMeta.desc}
                   </p>
                   <ul className="space-y-2 text-xs pt-2">
-                    {plan.bullets.map((bullet, bIdx) => (
+                    {planMeta.bullets.map((bullet, bIdx) => (
                       <li key={bIdx} className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                         <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                         <span>{bullet}</span>
@@ -1173,13 +1237,14 @@ export default function LandingView() {
                 </div>
 
                 <button
+                  type="button"
                   onClick={() =>
                     openPaymentModal({
                       sku: plan.sku,
                       amount: plan.priceEtb,
                       purpose: plan.purpose,
-                      purposeLabel: `${plan.title} (${plan.priceEtb.toLocaleString()} ETB)`,
-                      title: `${plan.title} Payment`,
+                      purposeLabel: `${planMeta.title} (${plan.priceEtb.toLocaleString()} ETB)`,
+                      title: `${planMeta.title} Payment`,
                     })
                   }
                   className={`w-full px-5 py-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
@@ -1190,10 +1255,11 @@ export default function LandingView() {
                         : "bg-slate-100 hover:bg-[#0A2540] hover:text-white dark:bg-slate-800 dark:hover:bg-[#F59E0B] dark:hover:text-[#0B111B] text-slate-900 dark:text-white"
                   }`}
                 >
-                  {plan.ctaLabel}
+                  {planMeta.cta}
                 </button>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

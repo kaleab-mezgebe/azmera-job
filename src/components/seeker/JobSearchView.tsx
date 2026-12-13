@@ -377,7 +377,7 @@ export default function JobSearchView() {
                 }`}
               >
                 <Globe2 className="w-3.5 h-3.5" />
-                <span>Worldwide &amp; Remote</span>
+                <span>{t(lang, "worldwideRemote")}</span>
               </button>
 
               <button
@@ -401,7 +401,7 @@ export default function JobSearchView() {
                 className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1 text-xs font-semibold text-slate-900 dark:text-white outline-none cursor-pointer"
               >
                 <option value="latest" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">{t(lang, "newestFirst")}</option>
-                <option value="match" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">Best Match %</option>
+                <option value="match" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">{t(lang, "bestMatchSort")}</option>
                 <option value="salary-high" className="text-slate-900 bg-white dark:bg-[#131D2D] dark:text-white">{t(lang, "highestSalary")}</option>
               </select>
             </div>
@@ -409,7 +409,7 @@ export default function JobSearchView() {
             {alertMenuOpen && (
               <div className="w-full mt-2 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="font-bold text-slate-900 dark:text-white">Alert Channels:</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{t(lang, "alertChannels")}</span>
                   {(["platform", "telegram", "email", "sms"] as const).map((ch) => (
                     <label key={ch} className="flex items-center gap-1.5 cursor-pointer capitalize text-slate-700 dark:text-slate-300">
                       <input

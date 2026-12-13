@@ -1833,6 +1833,12 @@ export const EXTRA_TRANSLATIONS = {
   pay5000Etb: { en: "Pay 5,000 ETB", am: "5,000 ብር ይክፈሉ", om: "ETB 5,000 Kaffali", ti: "5,000 ETB ክፈል" },
   skipToContent: { en: "Skip to main content", am: "ወደ ዋናው ይዘት ይዝለሉ", om: "Gara qabiyyee ijoo darbi", ti: "ናብ ቀንዲ ትሕዝቶ ስገር" },
   closeModal: { en: "Close dialog", am: "መስኮቱን ዝጋ", om: "Sanduuqa cufi", ti: "መስኮት ዕጾ" },
+  standardPostBadge: { en: "Standard Post", am: "መደበኛ ማስታወቂያ", om: "Beeksisa Idilee", ti: "መደበኛ ምልክታ" },
+  featuredListingBadge: { en: "Featured Job Listing", am: "ተመራጭ የሥራ ማስታወቂያ", om: "Beeksisa Hojii Addaa", ti: "ዝተፈለየ ምልክታ ስራሕ" },
+  megaBroadcastBadge: { en: "Mega Broadcast & Placement", am: "ሜጋ ስርጭት እና ምደባ", om: "Tamsaasa Guddaa fi Ramaddii", ti: "ሜጋ ብሮድካስትን ምደባን" },
+  worldwideRemote: { en: "Worldwide & Remote", am: "ዓለም አቀፍ እና ሪሞት", om: "Addunyaa fi Fageenyaan", ti: "ዓለምለኻውን ርሑቕን" },
+  bestMatchSort: { en: "Best Match %", am: "ምርጥ ተዛማጅ %", om: "Walsimannaa %", ti: "ብሉጽ ምትእስሳር %" },
+  alertChannels: { en: "Alert Channels:", am: "የማንቂያ መንገዶች፦", om: "Karaalee Beeksisa:", ti: "መንገድታት መፍለጢ፡" },
 } as const satisfies Record<string, Record<LangCode, string>>;
 
 export type ExtraTranslationKey = keyof typeof EXTRA_TRANSLATIONS;

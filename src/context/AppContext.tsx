@@ -918,7 +918,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (newTab !== "applicants" && newTab !== "talent-sourcing") {
       setSelectedCandidateId(null);
     }
-    localStorage.setItem("azm_tab", newTab);
+    try {
+      localStorage.setItem("azm_tab", newTab);
+    } catch {
+      // ignore iOS private mode / storage quota errors
+    }
     if (typeof window !== "undefined" && newTab !== "job-details") {
       const url = new URL(window.location.href);
       if (url.searchParams.has("job")) {
@@ -950,7 +954,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         window.history.pushState({ tab: "job-details", jobId }, "", `${url.pathname}${url.search}`);
       }
       setTabState("job-details");
-      localStorage.setItem("azm_tab", "job-details");
+      try {
+        localStorage.setItem("azm_tab", "job-details");
+      } catch {
+        // ignore storage errors
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
