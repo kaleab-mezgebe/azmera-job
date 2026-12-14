@@ -513,11 +513,13 @@ export default function SeekerProfileView() {
                   <span>{isEditingHeader ? t(lang, "cancel") : "Edit Profile"}</span>
                 </button>
               </div>
-              <p className="text-sm font-semibold text-[#0A2540] dark:text-[#F59E0B]">{seeker.title} • {seeker.experienceYears} yrs exp</p>
+              <p className="text-sm font-semibold text-[#0A2540] dark:text-[#F59E0B]">
+                {seeker.title || "Add your job title & experience"} • {seeker.experienceYears ?? 0} yrs exp
+              </p>
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs text-slate-500 dark:text-slate-400 pt-1">
                 <span className="flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
-                  {seeker.location}
+                  {seeker.location || "Location not set"}
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
@@ -527,7 +529,7 @@ export default function SeekerProfileView() {
                 <span>•</span>
                 <span className="flex items-center gap-1">
                   <Phone className="w-3.5 h-3.5 text-[#0A2540] dark:text-[#F59E0B]" />
-                  {seeker.phone}
+                  {seeker.phone || "Phone not set"}
                 </span>
               </div>
             </div>
@@ -747,7 +749,7 @@ export default function SeekerProfileView() {
               <div className="flex items-center gap-2">
                 <Briefcase className="w-4 h-4 text-[#0A2540] dark:text-[#F59E0B]" />
                 <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                  {t(lang, "workExperience")} ({seeker.experienceYears})
+                  {t(lang, "workExperience")} ({workHistory.length})
                 </h2>
               </div>
               <button
@@ -1008,7 +1010,16 @@ export default function SeekerProfileView() {
             </div>
 
             <div className="space-y-2">
-              {(seeker.cvList && seeker.cvList.length > 0
+              {((seeker.cvList && seeker.cvList.length > 0)
+                ? seeker.cvList
+                : seeker.cvFileName
+                  ? [{ id: "cv-1", name: seeker.cvFileName, size: seeker.cvFileSize, updatedAt: "Primary" }]
+                  : []
+              ).length === 0 ? (
+                <div className="p-4 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 text-xs text-slate-500 dark:text-slate-400 text-center">
+                  No CV uploaded yet. Upload your first CV (PDF/DOCX) for free below.
+                </div>
+              ) : (seeker.cvList && seeker.cvList.length > 0
                 ? seeker.cvList
                 : [{ id: "cv-1", name: seeker.cvFileName, size: seeker.cvFileSize, updatedAt: "Primary" }]
               ).map((cv) => {
