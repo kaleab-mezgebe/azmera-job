@@ -946,8 +946,9 @@ We are building high-resilience payment infrastructure powering digital commerce
                   <input
                     type="number"
                     min="1"
-                    value={openingsCount}
-                    onChange={(e) => setOpeningsCount(Number(e.target.value))}
+                    placeholder="1"
+                    value={openingsCount === 0 ? "" : openingsCount}
+                    onChange={(e) => setOpeningsCount(e.target.value === "" ? 0 : Number(e.target.value))}
                     className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
                   />
                 </div>
@@ -959,8 +960,9 @@ We are building high-resilience payment infrastructure powering digital commerce
                   <input
                     type="number"
                     step="1000"
-                    value={salaryMin}
-                    onChange={(e) => setSalaryMin(Number(e.target.value))}
+                    placeholder="0"
+                    value={salaryMin === 0 ? "" : salaryMin}
+                    onChange={(e) => setSalaryMin(e.target.value === "" ? 0 : Number(e.target.value))}
                     className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
                   />
                 </div>
@@ -972,8 +974,9 @@ We are building high-resilience payment infrastructure powering digital commerce
                   <input
                     type="number"
                     step="1000"
-                    value={salaryMax}
-                    onChange={(e) => setSalaryMax(Number(e.target.value))}
+                    placeholder="0"
+                    value={salaryMax === 0 ? "" : salaryMax}
+                    onChange={(e) => setSalaryMax(e.target.value === "" ? 0 : Number(e.target.value))}
                     className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
                   />
                 </div>
@@ -1232,8 +1235,9 @@ We are building high-resilience payment infrastructure powering digital commerce
                 <input
                   type="number"
                   step={1000}
-                  value={salaryMin}
-                  onChange={(e) => setSalaryMin(Number(e.target.value))}
+                  placeholder="0"
+                  value={salaryMin === 0 ? "" : salaryMin}
+                  onChange={(e) => setSalaryMin(e.target.value === "" ? 0 : Number(e.target.value))}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#131D2D] text-xs text-slate-900 dark:text-white outline-none font-semibold"
                 />
               </div>
@@ -1245,8 +1249,9 @@ We are building high-resilience payment infrastructure powering digital commerce
                 <input
                   type="number"
                   step={1000}
-                  value={salaryMax}
-                  onChange={(e) => setSalaryMax(Number(e.target.value))}
+                  placeholder="0"
+                  value={salaryMax === 0 ? "" : salaryMax}
+                  onChange={(e) => setSalaryMax(e.target.value === "" ? 0 : Number(e.target.value))}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:border-[#0A2540] dark:focus:border-[#F59E0B] focus:bg-white dark:focus:bg-[#131D2D] text-xs text-slate-900 dark:text-white outline-none font-semibold"
                 />
               </div>

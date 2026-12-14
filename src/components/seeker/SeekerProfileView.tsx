@@ -57,8 +57,8 @@ export default function SeekerProfileView() {
   const [isEditingBio, setIsEditingBio] = useState(false);
   const [bioText, setBioText] = useState(seeker.bio);
   const [newSkill, setNewSkill] = useState("");
-  const [desiredRole, setDesiredRole] = useState(seeker.preferences?.desiredRole || "Professional Specialist");
-  const [desiredSalary, setDesiredSalary] = useState(seeker.preferences?.minSalary ?? 25000);
+  const [desiredRole, setDesiredRole] = useState(seeker.preferences?.desiredRole || "");
+  const [desiredSalary, setDesiredSalary] = useState(seeker.preferences?.minSalary ?? 0);
 
   // Work Experience editor state
   const [workFormOpen, setWorkFormOpen] = useState(false);
@@ -110,8 +110,8 @@ export default function SeekerProfileView() {
       phone: seeker.phone,
       experienceYears: seeker.experienceYears,
     });
-    setDesiredRole(seeker.preferences?.desiredRole || "Professional Specialist");
-    setDesiredSalary(seeker.preferences?.minSalary ?? 25000);
+    setDesiredRole(seeker.preferences?.desiredRole || "");
+    setDesiredSalary(seeker.preferences?.minSalary ?? 0);
     if (!isEditingBio) {
       setBioText(seeker.bio);
     }
@@ -132,10 +132,10 @@ export default function SeekerProfileView() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  const languages = seeker.languages && seeker.languages.length > 0
-    ? seeker.languages
-    : ["Amharic (Native)", "English (Fluent)"];
-  const [newLang, setNewLang] = useState("");
+  const languages = seeker.languages || [];
+  const [selectedLangOption, setSelectedLangOption] = useState("Amharic");
+  const [selectedFluency, setSelectedFluency] = useState("Native");
+  const [customLangInput, setCustomLangInput] = useState("");
   const portfolioLinks = seeker.portfolioLinks || [];
   const [newLinkPlatform, setNewLinkPlatform] = useState("");
   const [newLinkUrl, setNewLinkUrl] = useState("");
@@ -144,7 +144,8 @@ export default function SeekerProfileView() {
   const workHistory = seeker.workHistory || [];
   const educationList = seeker.education || [];
   const isPremium = isCandidatePremiumActive(seeker);
-  const uploadedCvCount = (seeker.cvList || []).filter((c) => Boolean(c.url)).length;
+  const validCvList = (seeker.cvList || []).filter((c) => Boolean(c.name?.trim()));
+  const uploadedCvCount = validCvList.length > 0 ? validCvList.length : seeker.cvFileName?.trim() ? 1 : 0;
   const cvChangeCredits = seeker.cvChangeCredits || 0;
   const requiresUpgradeToChangeCv = !isPremium && uploadedCvCount >= 1 && cvChangeCredits <= 0;
 
@@ -409,14 +410,19 @@ export default function SeekerProfileView() {
 
   const handleAddLanguage = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = newLang.trim();
-    if (!cleaned) return;
-    if (languages.some((l) => l.toLowerCase() === cleaned.toLowerCase())) {
-      setNewLang("");
+    const baseLang =
+      selectedLangOption === "__other__" ? customLangInput.trim() : selectedLangOption.trim();
+    if (!baseLang) {
+      showToast("Please select or enter a language.", "error");
       return;
     }
-    persistCandidate({ ...seeker, languages: [...languages, cleaned] });
-    setNewLang("");
+    const formatted = `${baseLang} (${selectedFluency})`;
+    if (languages.some((l) => l.toLowerCase() === formatted.toLowerCase())) {
+      showToast(`${formatted} is already added.`, "info");
+      return;
+    }
+    persistCandidate({ ...seeker, languages: [...languages, formatted] });
+    setCustomLangInput("");
     showToast("Language saved to your profile!", "success");
   };
 
@@ -609,8 +615,9 @@ export default function SeekerProfileView() {
                 type="number"
                 min={0}
                 max={60}
-                value={headerExpYears}
-                onChange={(e) => setHeaderExpYears(Number(e.target.value))}
+                placeholder="0"
+                value={headerExpYears === 0 ? "" : headerExpYears}
+                onChange={(e) => setHeaderExpYears(e.target.value === "" ? 0 : Number(e.target.value))}
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-[#F59E0B]"
               />
             </div>
@@ -1010,17 +1017,17 @@ export default function SeekerProfileView() {
             </div>
 
             <div className="space-y-2">
-              {((seeker.cvList && seeker.cvList.length > 0)
-                ? seeker.cvList
-                : seeker.cvFileName
+              {(validCvList.length > 0
+                ? validCvList
+                : seeker.cvFileName?.trim()
                   ? [{ id: "cv-1", name: seeker.cvFileName, size: seeker.cvFileSize, updatedAt: "Primary" }]
                   : []
               ).length === 0 ? (
                 <div className="p-4 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 text-xs text-slate-500 dark:text-slate-400 text-center">
                   No CV uploaded yet. Upload your first CV (PDF/DOCX) for free below.
                 </div>
-              ) : (seeker.cvList && seeker.cvList.length > 0
-                ? seeker.cvList
+              ) : (validCvList.length > 0
+                ? validCvList
                 : [{ id: "cv-1", name: seeker.cvFileName, size: seeker.cvFileSize, updatedAt: "Primary" }]
               ).map((cv) => {
                 const isPrimary = cv.name === seeker.cvFileName;
@@ -1181,36 +1188,72 @@ export default function SeekerProfileView() {
             <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
               {t(lang, "languagesFluency")}
             </h2>
-            <form onSubmit={handleAddLanguage} className="flex gap-2">
-              <input
-                type="text"
-                placeholder="Add language..."
-                value={newLang}
-                onChange={(e) => setNewLang(e.target.value)}
-                className="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
-              />
-              <button type="submit" className="px-3 py-1.5 bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] rounded-xl text-xs font-bold cursor-pointer">
-                <Plus className="w-3.5 h-3.5 text-[#F59E0B] dark:text-[#0A2540]" />
-              </button>
-            </form>
-            <div className="flex flex-wrap gap-2">
-              {languages.map((langItem) => (
-                <span
-                  key={langItem}
-                  className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2"
+            <form onSubmit={handleAddLanguage} className="space-y-2">
+              <div className="flex gap-2">
+                <select
+                  aria-label="Language"
+                  value={selectedLangOption}
+                  onChange={(e) => setSelectedLangOption(e.target.value)}
+                  className="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
                 >
-                  <span>{langItem}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveLanguage(langItem)}
-                    aria-label={`Remove ${langItem}`}
-                    className="text-slate-400 hover:text-red-500 cursor-pointer"
+                  <option value="Amharic">Amharic</option>
+                  <option value="English">English</option>
+                  <option value="Afaan Oromo">Afaan Oromo</option>
+                  <option value="Tigrigna">Tigrigna</option>
+                  <option value="Somali">Somali</option>
+                  <option value="Arabic">Arabic</option>
+                  <option value="French">French</option>
+                  <option value="__other__">Other...</option>
+                </select>
+                <select
+                  aria-label="Fluency"
+                  value={selectedFluency}
+                  onChange={(e) => setSelectedFluency(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
+                >
+                  <option value="Native">Native</option>
+                  <option value="Fluent">Fluent</option>
+                  <option value="Conversational">Conversational</option>
+                  <option value="Basic">Basic</option>
+                </select>
+                <button type="submit" aria-label="Add Language" className="px-3 py-1.5 bg-[#0A2540] hover:bg-[#07192C] dark:bg-[#F59E0B] dark:hover:bg-[#D97706] text-white dark:text-[#0A2540] rounded-xl text-xs font-bold cursor-pointer shrink-0">
+                  <Plus className="w-3.5 h-3.5 text-[#F59E0B] dark:text-[#0A2540]" />
+                </button>
+              </div>
+              {selectedLangOption === "__other__" && (
+                <input
+                  type="text"
+                  placeholder="Enter custom language..."
+                  value={customLangInput}
+                  onChange={(e) => setCustomLangInput(e.target.value)}
+                  className="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white outline-none"
+                />
+              )}
+            </form>
+            {languages.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                No languages added yet. Choose a language and fluency level above.
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {languages.map((langItem) => (
+                  <span
+                    key={langItem}
+                    className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2"
                   >
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              ))}
-            </div>
+                    <span>{langItem}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveLanguage(langItem)}
+                      aria-label={`Remove ${langItem}`}
+                      className="text-slate-400 hover:text-red-500 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Job Preferences */}
@@ -1229,8 +1272,10 @@ export default function SeekerProfileView() {
               <div className="flex items-center gap-2">
                 <input
                   type="number"
-                  value={desiredSalary}
-                  onChange={(e) => setDesiredSalary(Number(e.target.value))}
+                  min={0}
+                  placeholder="Min salary (e.g. 15000)"
+                  value={desiredSalary === 0 ? "" : desiredSalary}
+                  onChange={(e) => setDesiredSalary(e.target.value === "" ? 0 : Number(e.target.value))}
                   className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none"
                 />
                 <span className="text-[11px] font-bold text-slate-500">ETB/mo</span>

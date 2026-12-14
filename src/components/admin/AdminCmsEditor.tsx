@@ -835,10 +835,11 @@ export default function AdminCmsEditor() {
                         type="number"
                         min={50}
                         max={250000}
-                        value={plan.priceEtb}
+                        placeholder="0"
+                        value={plan.priceEtb === 0 ? "" : plan.priceEtb}
                         onChange={(e) => {
                           const next = [...draft.pricingPlans];
-                          next[idx] = { ...plan, priceEtb: Number(e.target.value) };
+                          next[idx] = { ...plan, priceEtb: e.target.value === "" ? 0 : Number(e.target.value) };
                           setDraft({ ...draft, pricingPlans: next });
                         }}
                         className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#131D2D] text-slate-900 dark:text-white font-bold outline-none"
