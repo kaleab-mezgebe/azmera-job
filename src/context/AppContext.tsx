@@ -222,20 +222,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const defaultSeekerState: Candidate = {
-    ...MOCK_CANDIDATES[0],
-    cvList: [
-      { id: "cv-1", name: MOCK_CANDIDATES[0].cvFileName, size: MOCK_CANDIDATES[0].cvFileSize, updatedAt: "Nov 2026" },
-      { id: "cv-2", name: "Dawit_Bekele_Product_Lead_CV.pdf", size: "1.4 MB", updatedAt: "Oct 2026" },
-    ],
+  const emptySeekerState: Candidate = {
+    id: "",
+    name: "",
+    avatar: "",
+    title: "",
+    location: "",
+    email: "",
+    phone: "",
+    bio: "",
+    experienceYears: 0,
+    education: [],
+    workHistory: [],
+    skills: [],
+    languages: [],
+    cvFileName: "",
+    cvFileSize: "",
+    cvList: [],
     preferences: {
-      desiredRole: "Senior Full Stack Engineer / Tech Lead",
-      minSalary: 45000,
-      preferredLocation: "Addis Ababa (Bole)",
+      desiredRole: "",
+      minSalary: 0,
+      preferredLocation: "",
     },
+    profileCompletion: 0,
   };
 
-  const [seeker, setSeekerState] = useState<Candidate>(defaultSeekerState);
+  const [seeker, setSeekerState] = useState<Candidate>(emptySeekerState);
   const seekerRef = useRef<Candidate>(seeker);
   const [companies, setCompanies] = useState<Company[]>(MOCK_COMPANIES);
   const [company, setCompanyState] = useState<Company>(MOCK_COMPANIES[1] || MOCK_COMPANIES[0]);
@@ -251,7 +263,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [editingJob, setEditingJob] = useState<Job | null>(null);
-  const [savedJobIds, setSavedJobIds] = useState<string[]>(["job-1", "job-3"]);
+  const [savedJobIds, setSavedJobIds] = useState<string[]>([]);
 
   const [applications, setApplications] = useState<Application[]>([]);
   const [candidates, setCandidates] = useState<Candidate[]>(MOCK_CANDIDATES);
@@ -262,7 +274,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [jobAlertPrefs, setJobAlertPrefsState] = useState({
     enabled: true,
     channels: { platform: true, email: true, telegram: true, sms: false },
-    keyword: "Full Stack / React",
+    keyword: "",
   });
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -496,12 +508,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (coMatch) setCompanyState(coMatch);
     }
     if (Array.isArray(data.candidates)) setCandidates(data.candidates);
-    if (data.seeker) setSeekerState(data.seeker);
-    if (Array.isArray(data.applications)) setApplications(data.applications);
-    if (Array.isArray(data.interviews)) setInterviews(data.interviews);
-    if (Array.isArray(data.notifications)) setNotifications(data.notifications);
-    if (Array.isArray(data.transactions)) setTransactions(data.transactions);
-    if (Array.isArray(data.savedJobIds)) setSavedJobIds(data.savedJobIds);
+    if (data.seeker) {
+      setSeekerState(data.seeker);
+    } else if (!data.user || data.user.role !== "seeker") {
+      setSeekerState(emptySeekerState);
+    }
+    if (Array.isArray(data.applications)) {
+      setApplications(data.applications);
+    } else if (!data.user) {
+      setApplications([]);
+    }
+    if (Array.isArray(data.interviews)) {
+      setInterviews(data.interviews);
+    } else if (!data.user) {
+      setInterviews([]);
+    }
+    if (Array.isArray(data.notifications)) {
+      setNotifications(data.notifications);
+    } else if (!data.user) {
+      setNotifications([]);
+    }
+    if (Array.isArray(data.transactions)) {
+      setTransactions(data.transactions);
+    } else if (!data.user) {
+      setTransactions([]);
+    }
+    if (Array.isArray(data.savedJobIds)) {
+      setSavedJobIds(data.savedJobIds);
+    } else if (!data.user) {
+      setSavedJobIds([]);
+    }
     if (data.user) {
       const alertRes = await apiFetch<{
         ok?: boolean;
@@ -753,6 +789,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [role]
   );
 
+  const resetUserScopedState = useCallback(() => {
+    setSeekerState(emptySeekerState);
+    setRetainerState(null);
+    setSelectedJobId(null);
+    setSelectedCandidateId(null);
+    setEditingJob(null);
+    setPendingConversation(null);
+    setPaymentModalOptions(null);
+    setApplications([]);
+    setInterviews([]);
+    setNotifications([]);
+    setTransactions([]);
+    setSavedJobIds([]);
+    setJobAlertPrefsState({
+      enabled: true,
+      channels: { platform: true, email: true, telegram: true, sms: false },
+      keyword: "",
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const authenticateCredentials = useCallback(
     async (identifier: string, password: string, targetRole?: "admin" | "employer" | "seeker") => {
       const res = await apiFetch<{ ok?: boolean; user?: UserSession; token?: string; error?: string }>("/api/auth/login", {
@@ -761,8 +818,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       });
       if (res?.ok && res.user) {
         if (res.token) setAuthToken(res.token);
-        applySessionState(res.user, companies);
-        await refreshBootstrap();
+        resetUserScopedState();
+        const boot = await refreshBootstrap();
+        applySessionState(res.user, boot?.companies || companies);
+        if (typeof window !== "undefined") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
         showToast(`Signed in as ${res.user.name}`, "success");
         return { ok: true };
       }
@@ -770,7 +831,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       showToast(errMsg, "error");
       return { ok: false, error: errMsg };
     },
-    [applySessionState, companies, refreshBootstrap, showToast]
+    [applySessionState, companies, refreshBootstrap, resetUserScopedState, showToast]
   );
 
   const registerUserAccount = useCallback(
@@ -813,7 +874,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                       url: uploaded.file.url,
                     },
                   ],
-                  profileCompletion: 80,
+                  profileCompletion: 45,
                 },
               }),
             });
@@ -822,11 +883,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             cvNote = " — upload your CV anytime in My Profile";
           }
         }
-        const freshCompanies = await apiFetch<{ companies?: Company[] }>("/api/companies");
-        const nextCos = freshCompanies?.companies || companies;
-        if (freshCompanies?.companies) setCompanies(freshCompanies.companies);
-        applySessionState(res.user, nextCos);
-        await refreshBootstrap();
+        resetUserScopedState();
+        const boot = await refreshBootstrap();
+        applySessionState(res.user, boot?.companies || companies);
+        if (typeof window !== "undefined") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
         showToast(`Account created! Welcome, ${res.user.name}${cvNote}`, "success");
         return { ok: true };
       }
@@ -834,7 +896,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       showToast(errMsg, "error");
       return { ok: false, error: errMsg };
     },
-    [applySessionState, companies, refreshBootstrap, showToast]
+    [applySessionState, companies, refreshBootstrap, resetUserScopedState, showToast]
   );
 
   const authenticateWithGoogle = useCallback(
@@ -866,14 +928,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (typeof window !== "undefined") {
           window.sessionStorage.removeItem("azm_register_role");
         }
-        const freshCompanies =
-          res.user.role === "employer"
-            ? await apiFetch<{ companies?: Company[] }>("/api/companies")
-            : null;
-        const nextCos = freshCompanies?.companies || companies;
-        if (freshCompanies?.companies) setCompanies(freshCompanies.companies);
-        applySessionState(res.user, nextCos);
-        await refreshBootstrap();
+        resetUserScopedState();
+        const boot = await refreshBootstrap();
+        applySessionState(res.user, boot?.companies || companies);
+        if (typeof window !== "undefined") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
         showToast(
           res.isNewUser
             ? `Account created! Welcome, ${res.user.name}`
@@ -886,32 +946,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       showToast(errMsg, "error");
       return { ok: false, error: errMsg };
     },
-    [applySessionState, companies, refreshBootstrap, showToast]
+    [applySessionState, companies, refreshBootstrap, resetUserScopedState, showToast]
   );
 
   const logout = useCallback(() => {
     setCurrentUser(null);
     setRoleState("guest");
     setTabState("landing");
-    setSeekerState(defaultSeekerState);
     setCompanyState(MOCK_COMPANIES[1] || MOCK_COMPANIES[0]);
-    setRetainerState(null);
-    setSelectedJobId(null);
-    setSelectedCandidateId(null);
-    setEditingJob(null);
-    setApplications([]);
-    setInterviews([]);
-    setNotifications([]);
-    setTransactions([]);
-    setSavedJobIds([]);
+    resetUserScopedState();
     setAuthToken(null);
-    localStorage.removeItem("azm_session");
-    localStorage.removeItem("azm_role");
-    localStorage.setItem("azm_tab", "landing");
-    void apiFetch("/api/auth/logout", { method: "POST" });
+    try {
+      localStorage.removeItem("azm_session");
+      localStorage.removeItem("azm_role");
+      localStorage.setItem("azm_tab", "landing");
+    } catch {
+      // ignore storage errors
+    }
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    void (async () => {
+      await apiFetch("/api/auth/logout", { method: "POST" });
+      await refreshBootstrap();
+    })();
     showToast("Signed out. Switched to Public Visitor mode.", "info");
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showToast]);
+  }, [refreshBootstrap, resetUserScopedState, showToast]);
 
   const setTab = useCallback((newTab: string) => {
     setTabState(newTab);
