@@ -397,7 +397,7 @@ export default function TalentSourcingView() {
                 <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
                   <span className="text-slate-500 flex items-center gap-1">
                     <FileText className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{cand.cvFileName}</span>
+                    <span>{cand.cvFileName?.trim() || "No CV uploaded"}</span>
                   </span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400">
                     {cand.profileCompletion}% Complete

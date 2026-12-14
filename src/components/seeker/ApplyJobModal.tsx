@@ -85,11 +85,23 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
     }
   };
 
+  const validSavedCvs = (seeker.cvList || []).filter((c) => Boolean(c.name?.trim()));
+  const savedCvs =
+    validSavedCvs.length > 0
+      ? validSavedCvs
+      : seeker.cvFileName?.trim()
+        ? [{ id: "cv-default", name: seeker.cvFileName, size: seeker.cvFileSize || "", updatedAt: "Primary CV" }]
+        : [];
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isUploadingCv || isSubmitting) return;
+    if (!selectedCv?.trim()) {
+      showToast("Please upload your CV (PDF or DOCX) before applying.", "error");
+      return;
+    }
     setIsSubmitting(true);
-    const matchingCv = seeker.cvList?.find((cv) => cv.name === selectedCv);
+    const matchingCv = savedCvs.find((cv) => cv.name === selectedCv);
     const resolvedUrl = customCvUrl || matchingCv?.url;
     const ok = await applyToJob(
       job.id,
@@ -193,10 +205,7 @@ export default function ApplyJobModal({ job, onClose }: ApplyJobModalProps) {
 
               <div className="space-y-2">
                 {/* Saved CVs from Profile */}
-                {(seeker.cvList && seeker.cvList.length > 0
-                  ? seeker.cvList
-                  : [{ id: "cv-default", name: seeker.cvFileName, size: seeker.cvFileSize, updatedAt: "Verified" }]
-                ).map((cv) => (
+                {savedCvs.map((cv) => (
                   <button
                     type="button"
                     key={cv.id}

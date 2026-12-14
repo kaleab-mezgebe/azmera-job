@@ -371,15 +371,17 @@ export default function SeekerProfileView() {
       return;
     }
     const newEntry = {
-      id: `cv-${Date.now()}`,
+      id: `cv-${validCvList.length + 1}-${uploaded.file.originalName}`,
       name: uploaded.file.originalName,
       size: uploaded.file.sizeLabel,
       updatedAt: "Just now",
       url: uploaded.file.url,
     };
-    const existing = seeker.cvList && seeker.cvList.length > 0
-      ? seeker.cvList
-      : [{ id: "cv-1", name: seeker.cvFileName, size: seeker.cvFileSize, updatedAt: "Nov 2026" }];
+    const existing = validCvList.length > 0
+      ? validCvList
+      : seeker.cvFileName?.trim()
+        ? [{ id: "cv-1", name: seeker.cvFileName, size: seeker.cvFileSize, updatedAt: "Primary" }]
+        : [];
     persistCandidate({
       ...seeker,
       cvFileName: uploaded.file.originalName,
