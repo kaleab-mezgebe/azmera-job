@@ -616,7 +616,7 @@ export default function LandingView() {
                   key={hub.id}
                   className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 text-center font-semibold text-slate-700 dark:text-slate-200"
                 >
-                  {hub.city} ({hub.countLabel})
+                  {hub.city}{hub.countLabel?.trim() ? ` (${hub.countLabel})` : ""}
                 </div>
               ))}
             </div>

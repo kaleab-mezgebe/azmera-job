@@ -59,10 +59,10 @@ export const DEFAULT_SITE_CMS: SiteCmsConfig = {
     { id: "p-6", name: "Kuraz Technologies", tag: "Design & Software", icon: "Code" },
   ],
   regionalHubs: [
-    { id: "h-1", city: "Addis Ababa", label: "Addis Ababa (Bole, Kazanchis, Summit 72)", countLabel: "3,100+" },
-    { id: "h-2", city: "Mekelle", label: "Mekelle (Tigray Regional Center)", countLabel: "140+" },
-    { id: "h-3", city: "Hawassa", label: "Hawassa (Industrial & Tourism)", countLabel: "280+" },
-    { id: "h-4", city: "Dire Dawa", label: "Dire Dawa (Commercial & Trade)", countLabel: "210+" },
+    { id: "h-1", city: "Addis Ababa", label: "Addis Ababa (Bole, Kazanchis, Summit 72)", countLabel: "" },
+    { id: "h-2", city: "Mekelle", label: "Mekelle (Tigray Regional Center)", countLabel: "" },
+    { id: "h-3", city: "Hawassa", label: "Hawassa (Industrial & Tourism)", countLabel: "" },
+    { id: "h-4", city: "Dire Dawa", label: "Dire Dawa (Commercial & Trade)", countLabel: "" },
   ],
   testimonials: [
     {
