@@ -475,8 +475,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // ignore storage errors
       }
     },
-    [role]
+    []
   );
+
+  const authEpochRef = useRef(0);
+  const didHydrateRef = useRef(false);
 
   const refreshBootstrap = useCallback(async () => {
     const data = await apiFetch<{
@@ -556,6 +559,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // ── Theme, Language & Backend Database Hydration ──
   useEffect(() => {
+    if (didHydrateRef.current) return;
+    didHydrateRef.current = true;
+    const startEpoch = authEpochRef.current;
+
     const saved = localStorage.getItem("azm-theme") as Theme | null;
     if (saved === "dark") {
       document.documentElement.classList.add("dark");
@@ -604,7 +611,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       const data = await refreshBootstrap();
-      if (!data) return;
+      if (!data || authEpochRef.current !== startEpoch) return;
 
       if (data.user && !restoredFromLocal) {
         applySessionState(data.user, data.companies);
@@ -817,6 +824,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ mode: "credentials", identifier, password, role: targetRole }),
       });
       if (res?.ok && res.user) {
+        authEpochRef.current += 1;
         if (res.token) setAuthToken(res.token);
         resetUserScopedState();
         const boot = await refreshBootstrap();
@@ -853,6 +861,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify(registerBody),
       });
       if (res?.ok && res.user) {
+        authEpochRef.current += 1;
         if (res.token) setAuthToken(res.token);
         let cvNote = "";
         if (payload.role === "seeker" && onboardingCvFile) {
@@ -924,6 +933,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }),
       });
       if (res?.ok && res.user) {
+        authEpochRef.current += 1;
         if (res.token) setAuthToken(res.token);
         if (typeof window !== "undefined") {
           window.sessionStorage.removeItem("azm_register_role");
@@ -950,6 +960,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(() => {
+    const logoutEpoch = ++authEpochRef.current;
     setCurrentUser(null);
     setRoleState("guest");
     setTabState("landing");
@@ -964,11 +975,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // ignore storage errors
     }
     if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("job")) {
+        url.searchParams.delete("job");
+        window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     void (async () => {
       await apiFetch("/api/auth/logout", { method: "POST" });
-      await refreshBootstrap();
+      if (authEpochRef.current === logoutEpoch) {
+        await refreshBootstrap();
+      }
     })();
     showToast("Signed out. Switched to Public Visitor mode.", "info");
   // eslint-disable-next-line react-hooks/exhaustive-deps
