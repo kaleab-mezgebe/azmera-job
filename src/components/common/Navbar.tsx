@@ -113,6 +113,11 @@ export default function Navbar() {
       if (role === "employer") {
         setTab("employer-dashboard");
       } else {
+        try {
+          window.sessionStorage.setItem("azm_signin_role", "employer");
+        } catch {
+          // ignore storage errors
+        }
         showToast("Sign in with an Employer account to access the Recruiter Console.", "info");
         setTab("signin");
       }
@@ -842,6 +847,11 @@ export default function Navbar() {
 
                   <button
                     onClick={() => {
+                      try {
+                        window.sessionStorage.setItem("azm_signin_role", "employer");
+                      } catch {
+                        // ignore storage errors
+                      }
                       showToast("Sign in with an Employer account to post a job.", "info");
                       setTab("signin");
                     }}
@@ -1273,6 +1283,11 @@ export default function Navbar() {
                   <button
                     onClick={() => {
                       setHowItWorksModalOpen(false);
+                      try {
+                        window.sessionStorage.setItem("azm_signin_role", "employer");
+                      } catch {
+                        // ignore storage errors
+                      }
                       showToast("Sign in or register an Employer account to post vacancies.", "info");
                       setTab("signin");
                     }}

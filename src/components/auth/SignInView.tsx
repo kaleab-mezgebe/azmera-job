@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import GoogleSignInButton from "./GoogleSignInButton";
@@ -19,8 +19,28 @@ export default function SignInView() {
   const { authenticateCredentials, setRole, setTab, showToast, lang } = useApp();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [userRole, setUserRole] = useState<"seeker" | "employer" | "admin">("seeker");
+  const [userRole, setUserRole] = useState<"seeker" | "employer" | "admin">(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const pendingRole = window.sessionStorage.getItem("azm_signin_role");
+        if (pendingRole === "employer" || pendingRole === "seeker" || pendingRole === "admin") {
+          return pendingRole;
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+    return "seeker";
+  });
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.removeItem("azm_signin_role");
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   const handleDemoPersona = async (persona: "guest" | "seeker" | "employer" | "admin") => {
     if (persona === "guest") {

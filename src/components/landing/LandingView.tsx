@@ -95,6 +95,11 @@ export default function LandingView() {
     if (role === "employer") {
       setTab(targetTab);
     } else {
+      try {
+        window.sessionStorage.setItem("azm_signin_role", "employer");
+      } catch {
+        // ignore storage errors
+      }
       showToast(customMsg || "Please sign in with an Employer account to continue.", "info");
       setTab("signin");
     }
