@@ -12,7 +12,6 @@ import {
   Building2,
   Globe2,
   Zap,
-  ShieldCheck,
 } from "lucide-react";
 
 export default function SignInView() {
@@ -42,24 +41,22 @@ export default function SignInView() {
     }
   }, []);
 
-  const handleDemoPersona = async (persona: "guest" | "seeker" | "employer" | "admin") => {
+  const handleDemoPersona = async (persona: "guest" | "seeker" | "employer") => {
     if (persona === "guest") {
       setRole("guest");
       setTab("landing");
       return;
     }
     const demoEmail =
-      persona === "admin"
-        ? "admin@azmerajobs.com"
-        : persona === "seeker"
-          ? "dawit.bekele@gmail.com"
-          : "recruitment@skylighthotel.et";
+      persona === "seeker"
+        ? "dawit.bekele@gmail.com"
+        : "recruitment@skylighthotel.et";
     const demoPass = "azmera2026";
     setUserRole(persona);
     setEmail(demoEmail);
     setPassword(demoPass);
     setSubmitting(true);
-    await authenticateCredentials(demoEmail, demoPass, persona);
+    await authenticateCredentials(demoEmail, demoPass);
     setSubmitting(false);
   };
 
@@ -70,7 +67,7 @@ export default function SignInView() {
       return;
     }
     setSubmitting(true);
-    await authenticateCredentials(email.trim(), password, userRole);
+    await authenticateCredentials(email.trim(), password);
     setSubmitting(false);
   };
 
@@ -90,44 +87,6 @@ export default function SignInView() {
 
         {/* Standard Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-bold mb-1" style={{ color: "var(--text)" }}>
-              {t(lang, "accountIdentity")}
-            </label>
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80">
-              <button
-                type="button"
-                onClick={() => setUserRole("seeker")}
-                className={`py-2 text-xs rounded-lg transition-all font-semibold cursor-pointer ${userRole === "seeker"
-                    ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0B111B] shadow-xs"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                  }`}
-              >
-                {t(lang, "jobSeeker")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setUserRole("employer")}
-                className={`py-2 text-xs rounded-lg transition-all font-bold cursor-pointer ${userRole === "employer"
-                    ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] shadow-xs"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                  }`}
-              >
-                {t(lang, "employer")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setUserRole("admin")}
-                className={`py-2 text-xs rounded-lg transition-all font-bold cursor-pointer ${userRole === "admin"
-                    ? "bg-[#0A2540] dark:bg-[#F59E0B] text-white dark:text-[#0A2540] shadow-xs"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                  }`}
-              >
-                {t(lang, "adminRoleLabel")}
-              </button>
-            </div>
-          </div>
-
           <div>
             <label htmlFor="signin-identifier" className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">
               {t(lang, "emailOrPhoneLabel")}
@@ -211,7 +170,7 @@ export default function SignInView() {
           <p className="text-[11px] text-slate-300 leading-snug">
             {t(lang, "demoPersonaSubtitle")}
           </p>
-          <div className="grid grid-cols-2 gap-2 pt-0.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
             <button
               type="button"
               disabled={submitting}
@@ -238,15 +197,6 @@ export default function SignInView() {
             >
               <Building2 className="w-3.5 h-3.5 shrink-0" />
               <span>{t(lang, "employer")}</span>
-            </button>
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => void handleDemoPersona("admin")}
-              className="py-2 px-3 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-[#F59E0B] hover:text-[#0A2540] text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 whitespace-nowrap"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" />
-              <span>{t(lang, "adminRoleLabel")}</span>
             </button>
           </div>
         </div>
