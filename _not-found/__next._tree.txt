@@ -1,4 +1,4 @@
 :HL["/azmera-job/_next/static/chunks/32i2t_zlxu0i4.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"5uAwuWQJOSVTgpA6gBAPo","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"jOCUsFOWEInbQGKi71o1V","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
