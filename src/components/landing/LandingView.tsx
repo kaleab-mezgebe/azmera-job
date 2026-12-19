@@ -952,7 +952,22 @@ export default function LandingView() {
                     {item.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {item.desc}
+                    {item.desc.includes("@Azmera_Jobs") ? (
+                      <>
+                        {item.desc.split("@Azmera_Jobs")[0]}
+                        <a
+                          href="https://t.me/Azmera_Jobs"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-bold text-[#0A2540] dark:text-[#F59E0B] underline hover:opacity-80"
+                        >
+                          t.me/Azmera_Jobs
+                        </a>
+                        {item.desc.split("@Azmera_Jobs").slice(1).join("@Azmera_Jobs")}
+                      </>
+                    ) : (
+                      item.desc
+                    )}
                   </p>
                 </div>
               ))}
@@ -994,7 +1009,22 @@ export default function LandingView() {
                     {item.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {item.desc}
+                    {item.desc.includes("@Azmera_Jobs") ? (
+                      <>
+                        {item.desc.split("@Azmera_Jobs")[0]}
+                        <a
+                          href="https://t.me/Azmera_Jobs"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-bold text-[#0A2540] dark:text-[#F59E0B] underline hover:opacity-80"
+                        >
+                          t.me/Azmera_Jobs
+                        </a>
+                        {item.desc.split("@Azmera_Jobs").slice(1).join("@Azmera_Jobs")}
+                      </>
+                    ) : (
+                      item.desc
+                    )}
                   </p>
                 </div>
               ))}

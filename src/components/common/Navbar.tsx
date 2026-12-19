@@ -1211,7 +1211,22 @@ export default function Navbar() {
                         {s.title}
                       </h4>
                       <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
-                        {s.desc}
+                        {s.desc.includes("@Azmera_Jobs") ? (
+                          <>
+                            {s.desc.split("@Azmera_Jobs")[0]}
+                            <a
+                              href="https://t.me/Azmera_Jobs"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-bold text-[#0A2540] dark:text-[#F59E0B] underline hover:opacity-80"
+                            >
+                              t.me/Azmera_Jobs
+                            </a>
+                            {s.desc.split("@Azmera_Jobs").slice(1).join("@Azmera_Jobs")}
+                          </>
+                        ) : (
+                          s.desc
+                        )}
                       </p>
                     </div>
                   </div>
@@ -1273,7 +1288,22 @@ export default function Navbar() {
                         {s.title}
                       </h4>
                       <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
-                        {s.desc}
+                        {s.desc.includes("@Azmera_Jobs") ? (
+                          <>
+                            {s.desc.split("@Azmera_Jobs")[0]}
+                            <a
+                              href="https://t.me/Azmera_Jobs"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-bold text-[#0A2540] dark:text-[#F59E0B] underline hover:opacity-80"
+                            >
+                              t.me/Azmera_Jobs
+                            </a>
+                            {s.desc.split("@Azmera_Jobs").slice(1).join("@Azmera_Jobs")}
+                          </>
+                        ) : (
+                          s.desc
+                        )}
                       </p>
                     </div>
                   </div>
